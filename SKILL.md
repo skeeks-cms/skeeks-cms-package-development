@@ -176,6 +176,10 @@ Read the relevant reference completely before acting:
 
 - For revocable browser/mobile sessions, remember-me and native push ownership,
   read [references/user-sessions-push.md](references/user-sessions-push.md).
+- For «Войти как пользователь» (an administrator works as another user without
+  changing the password: one-time links, the marked short session, the bar,
+  denied routes and protected writes, the journal), read
+  [references/user-impersonation.md](references/user-impersonation.md).
 - For model activity logs, readable relation snapshots, behavior ordering and
   transaction rollback, read [references/model-activity-log.md](references/model-activity-log.md).
 - For how an entry of a CRM activity feed looks (the shared frame, the
