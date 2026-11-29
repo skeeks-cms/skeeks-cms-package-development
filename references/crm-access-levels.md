@@ -774,3 +774,32 @@ filter «Общий пул»).
   and tasks move except the kept ones; «Сотрудник увольняется» removes the
   former main one from the clients and deactivates him. Journal `transfer`
   (and `remove`).
+
+## «Доступны сотруднику»: a list as a chosen employee sees it
+
+An administrator checks what an employee sees with the filter «Доступны
+сотруднику» (`available_for_user_id`) of a list. One implementation for every
+list — `skeeks\cms\crm\WorkerVisibilityFilter` (skeeks/cms 6.4.9.93):
+
+- connect it to the `index` of the controller actions:
+  `return WorkerVisibilityFilter::applyToActions(ArrayHelper::merge(parent::actions(), [...]));`
+  (or `apply($actions['index'])`); a list whose query has no
+  `forManager($user)` passes `$scope = function ($query, $worker)` with the same
+  rule (domains: `HostingDomain::managerQuery($worker)`);
+- only an administrator gets the field and its effect; for anybody else the
+  config is unchanged and the GET value is ignored;
+- the chosen employee's rule is ADDED to the viewer's scope, never replaces it;
+  only active employees (`is_worker`, `is_active`) are offered; `0` or an
+  unknown id gives an empty list, never the unfiltered one;
+- the filters class becomes `skeeks\cms\widgets\admin\WorkerFiltersWidget`
+  (unless the list has its own subclass of it, e.g. cms-shop
+  `PaymentFiltersWidget`): the field stays visible in representations saved
+  before it existed.
+
+A query's `forManager(User $user = null)` must use `$user` all the way down —
+pass it to `CmsDeal::find()->forManager($user)` and check the administrator by
+`\Yii::$app->authManager->checkAccess($user->id, …)` (`user->accessChecker`
+is null in the console and on some stands). A nested `forManager()` without
+`$user` silently returns the current user's records. Verified consumers:
+«Услуги клиентов», «Платежи», cms-hosting «Сайты» (both lists), «VPS», «DNS
+зоны», «SSL», «Домены»; skeeks.com «Продвижение», «Товарные базы».
