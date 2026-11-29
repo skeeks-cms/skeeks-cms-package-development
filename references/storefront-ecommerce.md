@@ -29,6 +29,18 @@ as a number and warns in the console when the amount is not positive. Do not
 drop a purchase because of a zero amount: it hides the defect and loses the
 conversion.
 
+## Cart add/remove
+
+`CartController` builds the `add`/`remove` product through
+`ShopComponent::cartEventProductData($item, $delta)`, where `$delta` is the
+real change of the saved cart line (after `measure_ratio`/`measure_ratio_min`
+rounding), not the requested quantity. The quantity in the event is always
+positive; the sign of `$delta` selects `add` or `remove`. An unchanged quantity
+returns `null`: the response has no product and the JS triggers nothing. The
+price is the line `moneyWithDiscount`, like `purchase`, and fractional
+quantities follow the product-line rule below
+(`ShopComponent::ecommerceProductLine()`). Since `skeeks/cms-shop` 3.2.7.50.
+
 ## Product lines
 
 Build `purchase` products from `ShopOrderItem`, not from the current catalog
