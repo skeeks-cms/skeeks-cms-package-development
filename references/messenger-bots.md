@@ -193,6 +193,15 @@ database, rollback, fake messenger) and in the browser, 2026-10-24:
   person's client link. A group message that became a record is also linked
   to the chat's records on its own: the day summary does not say which
   message became a task.
+- The service (`CmsDeal`) of such a task comes from the same links: only
+  when the chat and the message together are linked to exactly one service,
+  the author sees it (`CrmRecords::find()`) and it belongs to the task's
+  client (same company; a person's service only without a company). With
+  several services nothing is guessed; a service of another client is
+  skipped, never an error of the task. A chat linked only to a service gives
+  the task the service's company or person. The task's service is what
+  counts its time in the service's (project's) hours. Verified 2026-11-29,
+  `cms-communication` 1.21.1.
 - A command in a chat (`/task …`, `/task` in answer to a message, a mention
   of the bot) is a bot event handler. It creates the task through the same
   source factory, keeps a package row (chat, command message, task) so a
