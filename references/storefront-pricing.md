@@ -43,3 +43,6 @@ with recalculated totals and presented for review. Keep this check out of
 ordinary total recalculation and mini-cart rendering. The isolated
 checkout-contacts.php test covers stale prices, repeat submission and
 withdrawn items through the checkout action.
+
+A price outside the storefront (feeds, external checkouts) and orders placed
+by an external checkout: [external-checkouts.md](external-checkouts.md).
