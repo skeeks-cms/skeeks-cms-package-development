@@ -1,0 +1,86 @@
+# Engine step contract for SkeekS AI
+
+## Token usage
+
+An engine step may return `usage` in one shape: `input` (including cached input),
+`cached`, `output`, `model` and, when the vendor reports it, `costUsd`. The service sums
+the steps of a run and reports the total with `agentFinish`. The site stores tokens, model
+calls, tool calls and the model on `cms_ai_run`; the reference cost is the engine's own
+figure when every call reported one, otherwise the price of `ModelCatalog`
+(`params cmsAi.models`, USD per million tokens), otherwise null. A cost is a reference,
+not a bill. Reports group runs by chat, CRM project, employee and installation.
+
+## Model, effort and context
+
+Models of an installation live in `params cmsAi.models`, each with `engine` (the engine
+key before the profile suffix: `codex`, `claude`), `efforts` and `context` (window in
+tokens). A chat stores its model and effort; the service checks them against the catalog
+and passes them to `runStep({…, model, effort})` of every engine. An engine without a
+choice uses its profile default. A step's `usage` and the service's own parts
+(rules, catalog, skills, attachments, conversation, tool results) are saved as the run's
+`context`; the chat API derives the panel «Контекст» from it, the same for every engine.
+
+## Shared project files
+
+`cms-ai-service` stores project files (`ProjectFileStore`): current files and folders
+by project, immutable contents by sha256 revision, and a change log. A change of several
+files runs in one transaction under a per-project lock; a write with a stale revision is a
+conflict. The store checks no rights: `cms-ai` (`ProjectFiles`) checks the site rights and
+exposes the agent tools and the panel endpoints. Chat attachments are read through the
+store, not by the site querying service tables.
+
+Project rules and skills follow the same split: `ProjectRulesStore` in the service reads
+and saves them (revision check, skill format, every edition kept) and serves the SkeekS
+rules and shared skills of its `knowledge/`; `cms-ai` (`ProjectKnowledge`) checks only the
+administrator right.
+
+## Runs and events (API v1, cms-ai-service)
+
+Chats, messages, attachments, runs and run events are tables of `cms-ai-service`
+(`cms_ai_chat`, `cms_ai_chat_message`, `cms_ai_attachment`, `cms_ai_run`,
+`cms_ai_run_event`). The client never waits for the engine inside a request:
+
+- `ChatApi::send()` stores the message and creates a run with a client key;
+  a repeated key returns the same run. A chat is created only with its first
+  message, so empty chats do not accumulate. One active run per chat.
+- Every run is a `cms-ai.run` cms-job. The handler posts the run ID, chat ID and
+  the job lease to the executor with a REST token of the run's author.
+- The token is issued in the author's web request by `RunCredentials` for the
+  REST resource (`cmsMcp->restResourceRoute`; the OAuth server's first resource is
+  MCP), lives one hour, is stored encrypted on the run and revoked when the run
+  finishes. One installation OAuth client `skeeks-ai-service`; no dynamic
+  registration and no interactive sign-in for the panel.
+- The executor reports through the bridge (`RunBridge`: start, event, claim
+  write, write result, finish). Each call is checked against the running job,
+  its lease and the run's author. The event call returns the stop request;
+  the executor stops before its next step. A queued run is cancelled at once.
+- A confirmation is a new run for the same user message with the pending step
+  in `confirmation` (request key `confirm|<pending id>`); rejecting clears the
+  pending step without a run.
+- `ChatApi::reconcile()` settles a run whose job ended without the executor's
+  answer, so a chat never stays busy.
+- Clients read `events(chat, after)` by the event ID cursor; attachments are
+  served by the site directly, never through the executor (nested
+  site → executor → site requests exhausted the PHP pool).
+
+The service loads the configured adapter. An adapter exposes a stable engine ID and an asynchronous runStep method. The input includes the stable chat binding, the engine's opaque session ID (null on first use), the current turn, optional image, visible history, original request and results of prior steps in the request. The output contains the session ID (null is supported) and one step. Supported steps request a schema, execution, skill, attachment or answer. A clarification is an answer in the chat.
+
+The service validates the returned step and keeps authority for REST calls and confirmations. Once a session is bound to an engine and chat, the next step must return that same session ID. The site's authenticated chat store binds a session once per pair of chat and engine. Legacy Codex bindings preserve both the session ID and the working-directory binding derived from the resource and chat ID.
+
+Implementation entry points: engine.mjs in skeeks-ai-runner, chatTurn in the service pilot, and ChatStoreController in cms-ai.
+
+Project sources belong to the site. Use the project-file catalog operations to list, read and save them across chats. The site checks read/write permission on each operation. To publish a personal attachment into this folder, copy its original bytes from the authenticated owner and chat. For a replacement, supply the revision observed when reading the file. A batch becomes visible through one atomic index update. Job workspaces have their own lifecycle.
+
+An engine can return a background step. The service queues the originating chat message. The worker resumes the same engine session under the employee’s REST authorization. A proposed mutation stays pending in the chat until confirmed. Each confirmed operation is claimed once before execution. If a worker loses the response before recording it, the retry asks the employee to check the result.
+
+For draft layout checks the site authorizes the draft against its REST tool and the chat's site, then issues a short-lived preview grant bound to that site and section. The service fetches the guest storefront rendering using the grant and supplies it to an isolated browser. The engine receives the screenshot and DOM measurements. Persist the screenshots as private assistant message attachments in the same transaction as job completion.
+
+Interactive preview opens a fresh guest browser for each capture. A click names a unique button by its accessible name. Capture the resulting viewport without scrolling back to the content. For disclosure controls report the expanded state and visible links alongside the screenshot. Browser requests for site assets carry no preview grant or employee credentials.
+
+A provider credential profile that uses a different session store has its own engine-session key. Bind credential selection to the authenticated owner and the selected chat on the server. Keep provider credentials out of CMS snapshots and model prompts.
+
+Persist the selected engine profile when creating the chat. Interactive and background runs resolve that stored profile under the current authorization. Keep the transcript readable if the profile becomes unavailable; switching providers silently would start a different session.
+
+For published sections the authenticated store resolves the section in the current site and returns the storefront path. Fetch the local guest page without credentials. A gateway profile may use the shared browser and attach images to the chat while receiving only layout measurements.
+
+Шаблоны для новой страницы подбираются по опубликованным разделам текущего сайта, доступным сотруднику через REST. Запись полей в CMS и видимость их значений в выбранном шаблоне проверяются отдельно. Браузерный воркер может проверить фразу в отображаемом тексте на каждом размере экрана.

@@ -102,6 +102,14 @@ core never names a package:
   set or changed); new links are made only within the resource's deal.
   Verified provider: `skeeks/cms-hosting` (site, VPS, SSL, DNS zone; only the
   service's own deal counts).
+  `move()` is the only write `moveResource()` makes to the resource, and it
+  calls the provider directly — model validation does not run. A resource that
+  also keeps its own owner columns (`cms_company_id`/`cms_user_id`, validated
+  against the deal's owner) must update them in `move()` together with
+  `cms_deal_id`, otherwise the moved record no longer passes its own validation.
+  A provider is registered under `dealAccess.resourceProviders` by the owner of
+  the resource, including a project-owned module (the `skeeks.com` promotion
+  project, type `promo_project`, in the application web config).
 
 ## Tasks of a deal
 

@@ -321,7 +321,10 @@ Read the relevant reference completely before acting:
 - For what a person of the client may see and do in a deal (a service): access
   areas and levels, roles, company-wide and deal grants, the owner of a
   personal deal, the `dealAccess` service and RBAC rule, deal resources from
-  package providers, tasks of a deal and client task visibility, read
+  package providers, tasks of a deal and client task visibility, managing it
+  in the deal, company and client cards (openness, effective rights with
+  their origin, composition, moving a resource), the «Каналы связи» extension
+  point and the place of client subscriptions, read
   [references/deal-client-access.md](references/deal-client-access.md).
 - For CRM entity words in the interface («Сделки» = `CmsLead`, «Услуги» =
   `CmsDeal`), what may and may not be renamed, and the shared «Услуги» admin
@@ -361,6 +364,8 @@ Read the relevant reference completely before acting:
   migrations, scripts or API services — handler-owned type and settings,
   content/section bindings, shop flags, enum codes — read
   [references/content-properties.md](references/content-properties.md).
+- For main and additional sections of publications and products, read
+  [references/content-element-sections.md](references/content-element-sections.md).
 - For component settings levels (default/site/user), which record
   administration edits and how programmatic writers must save, read
   [references/component-settings.md](references/component-settings.md).
@@ -448,3 +453,7 @@ Verify in proportion to the blast radius:
 
 For image preview encoding, explicit/default quality and unchanged binary
 responses, read [references/image-preview-response.md](references/image-preview-response.md).
+
+For storefront buyer contacts, authenticated checkout, final form submission,
+required-field scenarios and customer notification tests, read
+[references/storefront-contacts.md](references/storefront-contacts.md).

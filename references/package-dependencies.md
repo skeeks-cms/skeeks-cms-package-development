@@ -62,3 +62,14 @@ Before a release, check the new uses of a neighbour (icons, widgets, methods,
 CSS tokens) against its last tag, e.g. `git -C <neighbour> show
 <tag>:src/helpers/BackendIcon.php`; use what is released, or release the
 neighbour first and raise the requirement.
+
+## Dependency download caches
+
+A shared archive cache must stay inside an existing trust boundary and keep
+consumer credentials and repository settings separate. Composer can overwrite
+or remove its cache entries before verification finishes: never expose a shared
+store inode to Composer through a writable directory, hard link or symlink.
+Use private writable copies and publish fully checked archives only after a
+successful command. Cache failures must preserve the original update outcome.
+The verified hosting implementation, limits and operational rollout belong to
+`skeeks/cms-hosting/COMPOSER-CACHE.md`, not to a project-specific downloader.

@@ -949,7 +949,12 @@ preloader/footer colors.
 The shared administration error action renders its unauthorized layout and
 403 view through package aliases under `@skeeks/cms/admin/views`. Never require
 an `@app/views/error/unauthorized-403.php` project copy merely to turn an
-access-denied exception into a valid response.
+access-denied exception into a valid response. The same holds for staff with
+administration access: the error is rendered in the admin layout through the
+package `error/error` view (a `BackendSurfaceWidget` titled by the HTTP code),
+and `@app/views/error/error.php` is only an optional override used when the
+file exists. A package view must never render a project-only `@app/views`
+path unconditionally: a missing file turns every 403/404 into a 500.
 
 Profile and personal-account screens are CMS domain components. Keep their
 shared presentation and behavior in `skeeks/cms`, not in a project stylesheet

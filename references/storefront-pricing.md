@@ -33,3 +33,13 @@ The total for the selected quantity and its `data-amount` are output only when
 availability check as the main price of the card. The existence of a price
 alone does not permit showing it publicly. The total test covers both
 visibility states; with a hidden price the block emits no HTML or JS.
+
+At storefront order confirmation, cms-shop validates the saved basket in
+the checkout transaction before delivery and order creation. Availability
+uses the current site, publication window, stock visibility setting and
+offer parent. The active order supplies the buyer's price and discounts.
+An unavailable line blocks confirmation. Changed line prices are saved
+with recalculated totals and presented for review. Keep this check out of
+ordinary total recalculation and mini-cart rendering. The isolated
+checkout-contacts.php test covers stale prices, repeat submission and
+withdrawn items through the checkout action.

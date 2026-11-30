@@ -4,6 +4,8 @@ Verified on skeeks.com, 24.10.2026 (`skeeks/cms-mcp`, `skeeks/cms-communication`
 `skeeks/cms-proposal`). Executable sources and `tests/crm-read.php`,
 `tests/mcp-read.php` of these packages are the final truth.
 
+For using catalog tools from a chat engine, see [ai-engine.md](ai-engine.md).
+
 ## Ownership
 
 - `cms-mcp` owns the transport, the client read model (`src/crm`,
