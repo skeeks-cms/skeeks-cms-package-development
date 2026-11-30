@@ -96,3 +96,19 @@ Employee pickers that filter by an executor use `CmsUserQuery::managedBy()`:
 all workers for an administrator, otherwise the viewer and subordinates. Pickers
 that assign an executor keep all workers. Coverage:
 `cms/tests/cms-department-subordinates.php`.
+
+## Validating relation links (RelationalBehavior)
+
+Links assigned through a `RelationalBehavior` relation (form, API, a one-click
+action) are checked in the model: only newly added ids (new minus
+`getOldRelations()[$name]`) must pass the same scope the picker uses (owner of
+the record, `forManager()` for a signed-in employee); existing links are not
+re-checked. Run such a rule only when the relation was explicitly assigned —
+`array_key_exists($name, $behavior->getOldRelations())` — with
+`skipOnEmpty => false` and a `when` callback: reading `$model->$name` in a
+validator (including the `skipOnEmpty` check) lazy-loads the relation, and
+`saveRelations()` then sees a populated relation without an old snapshot and
+deletes and reinserts the junction rows on an ordinary save. Verified consumer:
+`ShopPayment::validateLinkedRecords()` / `isLinkAssigned()` (cms-shop 3.2.7.51),
+regression in `tests/payment-bill-suggestion-db.php` compares junction row ids
+before and after a save.
