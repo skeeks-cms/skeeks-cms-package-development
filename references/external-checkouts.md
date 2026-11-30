@@ -53,6 +53,18 @@ feed: catch and log. Modifications carry `group_id` = parent product id.
   `PaysystemHandler::getShopBill()`, a `ShopPayment` with the transaction id in
   `external_id`, `bill->paid_at`, `order->paid_at` (as
   `cms-shop-paysystem-yapay`).
+- «Канал заказа» (`shop_order.channel`, cms-shop 3.2.7.52): `site`,
+  `one_click`, `cashier`, `admin`, `external` + `external_system` (code of the
+  package, e.g. `ycp`); old orders stay NULL. Set it with
+  `setChannelIfSupported()` (the column may arrive after the code) and name
+  the system for the order list in `params['shopOrderExternalSystems']`. It is
+  where the order was placed, not «Откуда узнали» (`CmsLeadReferral`).
+- VAT of a line: `ShopOrderItem::recalculate()` takes the product `ShopVat`
+  rate only while the order is not placed and only when VAT is included in the
+  price (`vat_included` ≠ `N`); `getMoneyVat()` = price × rate / (100 + rate),
+  empty rate — no tax (the behaviour of every old line). Bills and checks do
+  not read it (`ShopBillItem.vat_name` is separate). Verified by
+  `cms-shop/tests/order-vat-stand.php`.
 - Statuses have no codes in `ShopOrderStatus`: map them in package settings;
   an empty mapping only appends a dated note to the order comment.
 - Repeats of the external system are idempotent by its session/order ids under
