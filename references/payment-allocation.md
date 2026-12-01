@@ -168,3 +168,14 @@ through REST found 20 real mismatches among 129 suspicious bill↔payment pairs)
   With documents the mismatch is shown and the bill appears in the filter «не
   совпадает, есть документы» for the accountant. Online payment never changes
   the bill.
+- **Every entry to a gateway.** The order payment entry (`OrderController::actionPay`)
+  checks before calling the handler: a paid order or an order with a paid or
+  partially paid bill shows a page, not a gateway session. Off-site payment
+  methods (an order paid in Yandex) are not affected: the check runs before the
+  handler.
+- **Gateway notifications.** A provider repeats a notification until it gets
+  «OK»: one provider payment is one `ShopPayment`. The handler locks the bill,
+  looks the payment up by the provider id stored in `external_id` (and the pay
+  system), answers «OK» to a repeat without changes, handles a bill without an
+  order and catches `\Throwable` with a rollback. Verified with
+  `cms-shop-paysystem-tinkoff/tests/notify-repeat.php`.
