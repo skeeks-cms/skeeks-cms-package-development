@@ -346,7 +346,7 @@ Read the relevant reference completely before acting:
 - For applying payments to bills by amounts (one service for forms, API and
   gateways, old links without amounts, partial payment, client advance,
   splitting a bill between services, repeat protection, the «счёт оплачен»
-  event for renewal) and for junction rows that carry data under
+  event for renewal, the payer of a bill = the payer of its payment) and for junction rows that carry data under
   `RelationalBehavior`, read
   [references/payment-allocation.md](references/payment-allocation.md).
 - For durable receipt of external change streams, transactionally committed

@@ -94,3 +94,33 @@ before `init()` handlers, so the rows are already re-inserted when
 - MCP `shop_payment_allocate`: preview without `confirm` runs in a rolled-back
   transaction; `shop_payment_get` returns `allocation` (mode legacy /
   not_allocated / amounts, free amount, links).
+
+## The payer of a bill is the payer of its payment
+
+Verified 2026-12-01 (`cms-shop` `payment\PayerCheck`, test
+`tests/payer-check.php`, 15 checks; a read-only reconciliation of production
+through REST found 20 real mismatches among 129 suspicious bill↔payment pairs).
+
+- The payer of a bill is `shop_bill.sender_contractor_id`; acts and UPDs made
+  from the bill take their buyer from it (`ShopDocument::createFromBill()`). The
+  payer of an incoming payment is its `sender_contractor_id`.
+- A payment payer is *recognised* when it is set and is not a bank intermediary.
+  A card transfer from a person comes with the bank's INN, and statement
+  importers that look contractors up by INN glue all such payments to one
+  contractor named «БАНК//ФИО//ИНН//адрес//». A contractor whose name contains
+  `//` is an intermediary; checks stay silent about it. Importers must not
+  attach such payments to the bank: take the person's 12-digit INN from the name
+  (an existing contractor only), otherwise leave the payer empty.
+- One check (`PayerCheck`) serves every place: a new bill (default payer is the
+  client's contractor that paid last; a warning when the chosen contractor never
+  paid while others did — never a ban), every way a payment is linked (manual
+  allocation, the suggestion, online payment, API), a document made from a bill
+  (a warning at the buyer field) and the bill list filter (`mismatchCondition()`,
+  computed in SQL, no stored flag).
+- «Сделать плательщиком счёта» (`applyPaymentPayer()`, an event key in
+  `shop_payment_allocation_op`) changes the bill payer only while the bill has
+  no non-cancelled documents; it refreshes the payer snapshot explicitly
+  (`ensureSnapshotData()`), because `save(false)` skips validation handlers.
+  With documents the mismatch is shown and the bill appears in the filter «не
+  совпадает, есть документы» for the accountant. Online payment never changes
+  the bill.
