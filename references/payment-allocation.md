@@ -65,11 +65,52 @@ correct the split by assigning lines to services, not by typing shares.
   callers pass `idempotency_key` with `confirm=true`; gateways use
   `gateway:<payment>:<bill>`.
 - `PaymentAllocator::EVENT_BILL_PAID` / `EVENT_BILL_UNPAID` (class-level
-  `yii\base\Event`, `AllocationEvent` with `bill` and `eventKey`
-  `bill-paid:<bill>:<paid_at>`) fire once per transition, after the outermost
-  database transaction commits (`Connection::EVENT_COMMIT_TRANSACTION`); a
-  rollback drops them. Subscribers (service renewal, client notifications)
-  must be idempotent by `eventKey` and re-read the bill.
+  `yii\base\Event`, `AllocationEvent` with `bill` and `eventKey`) fire once per
+  transition after the outermost transaction commits
+  (`Connection::EVENT_COMMIT_TRANSACTION`). Every transition is written to
+  `shop_payment_allocation_op` in the same transaction with its own random key
+  (`bill-paid:<bill>:<random>`: paying again after an unpay is a new
+  transition), and only transitions whose row survived the commit are
+  delivered: a rolled-back savepoint inside the caller's transaction removes the
+  row and the event. Subscribers (service renewal, client notifications) are
+  idempotent by `eventKey` and re-read the bill.
+
+## Invariants found by the independent review (2026-12-01)
+
+Each is covered by `cms-shop/tests/payment-allocation-review.php`.
+
+- **One payment, one bill per kopeck.** The sum of all links of a payment never
+  exceeds the payment, checked after every write, including partial writes that
+  leave other links untouched. An allocation limited to chosen bills first
+  subtracts what the payment already gave to other bills.
+- **Explicit unlink beats the gateway reference.** When the link of the payment
+  in `shop_bill.shop_payment_id` is removed, the reference is cleared too;
+  otherwise the implicit gateway row would keep the old bill paid while the
+  money moved elsewhere. A historical bill with only the reference stays paid
+  on ordinary saves.
+- **Direction.** A client bill is paid by an incoming payment; a bill whose
+  payer is our own contractor (a supplier's bill) by an outgoing one. Manual
+  and API writes refuse the other direction; links made in the form get 0.
+- **Source data changes.** Changing a bill amount recalculates «оплачен», the
+  paid total and service shares. The currency or direction of a payment with
+  amounts, and the currency of a bill with payments, cannot change until the
+  links are removed.
+- **Concurrency.** Inside an allocation transaction the payment, then all
+  touched bills (new and removed links) are locked in id order, and bill links
+  are read with `LOCK IN SHARE MODE`: under REPEATABLE READ a plain read after
+  waiting for a lock would still see the old snapshot.
+- **Rights.** An employee may write only links of bills visible to them —
+  new, kept and removed ones; advance takes only visible payments; API
+  responses show hidden bills of a payment only as an id with `hidden`.
+- **Kopecks.** Money split between services is distributed in whole kopecks
+  with the largest remainders, so the parts always sum to the split amount.
+- **Rolling out.** Code updated before the migration keeps the old rules and
+  never touches the new columns (`PaymentAllocator::isReady()`). The migration
+  refuses `safeDown()` once any link has an amount: the old rules would read
+  every link as the whole payment.
+- **Public pages.** A partially paid bill never sends the client to a gateway
+  for the full amount and shows the bill total, the paid part and the
+  remainder separately.
 
 ## RelationalBehavior and junction rows with data
 
@@ -104,6 +145,9 @@ through REST found 20 real mismatches among 129 suspicious bill↔payment pairs)
 - The payer of a bill is `shop_bill.sender_contractor_id`; acts and UPDs made
   from the bill take their buyer from it (`ShopDocument::createFromBill()`). The
   payer of an incoming payment is its `sender_contractor_id`.
+- The actual payments of a bill are its links plus a historical gateway payment
+  referenced only by `shop_payment_id`; the card, the action and the SQL filter
+  use the same set. Our own contractor (`is_our`) is never a client payer.
 - A payment payer is *recognised* when it is set and is not a bank intermediary.
   A card transfer from a person comes with the bank's INN, and statement
   importers that look contractors up by INN glue all such payments to one
