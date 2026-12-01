@@ -210,3 +210,24 @@ Covered by the «второе ревью» part of `payment-allocation-review.ph
   Only the same provider payment id is a repeat; another confirmed payment for an
   already paid bill is recorded as a separate unlinked payment (an overpayment
   for the accountant), never dropped.
+
+## Invariants from the third independent review (2026-12-01)
+
+- **Online payment allocations are fixed.** Automatic allocation (with or without
+  a bill list) first reserves what the payment gave by online payment — a
+  historical `shop_payment_id` reference or a link with source `gateway` — and
+  never moves it; writes keep the `gateway` source.
+- **A gateway confirmation covers only the remainder.** If part of the bill was
+  paid another way, the gateway payment gets the remainder on the bill and the
+  rest stays its unallocated part (client advance); the bill total never exceeds
+  the bill.
+- **Old provider records count as repeats.** Before treating a confirmation as a
+  new payment, payments of the bill whose `external_data` holds the same provider
+  payment id (written before `external_id` was filled) are matched, and the id
+  is written to `external_id`.
+- **One split of a bill's payments between services** (`dealPaymentSplit()`): all
+  payments of the bill as the bill counts them (amount links, old links as the
+  whole payment, a historical gateway reference), in order, capped at the bill
+  amount, each split in whole kopecks by the still unpaid part of each service
+  share. Both `cms_deal2payment.amount` and the service card use it, and a change
+  of one payment of a bill recalculates all its payments.
