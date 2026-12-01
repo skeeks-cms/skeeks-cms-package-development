@@ -59,7 +59,10 @@ feed: catch and log. Modifications carry `group_id` = parent product id.
   `setChannelIfSupported()` (the column may arrive after the code) and name
   the system for the order list in `params['shopOrderExternalSystems']`. It is
   where the order was placed, not «Откуда узнали» (`CmsLeadReferral`).
-- VAT of a line: `ShopOrderItem::recalculate()` takes the product `ShopVat`
+- Not released (cms-shop branch `ycp-order-item-vat`, held back from 3.2.7.52
+  until the theme labels the line «в т.ч. НДС»; in master a non-zero
+  `vat_rate` is still taxed as 18 %, so a package must not write it there).
+  VAT of a line: `ShopOrderItem::recalculate()` takes the product `ShopVat`
   rate only while the order is not placed and only when VAT is included in the
   price (`vat_included` ≠ `N`); `getMoneyVat()` = price × rate / (100 + rate),
   empty rate — no tax (the behaviour of every old line). Bills and checks do
