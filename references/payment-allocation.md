@@ -179,3 +179,34 @@ through REST found 20 real mismatches among 129 suspicious bill↔payment pairs)
   system), answers «OK» to a repeat without changes, handles a bill without an
   order and catches `\Throwable` with a rollback. Verified with
   `cms-shop-paysystem-tinkoff/tests/notify-repeat.php`.
+
+## Invariants from the second independent review (2026-12-01)
+
+Covered by the «второе ревью» part of `payment-allocation-review.php` and by
+`cms-shop-paysystem-tinkoff/tests/notify-repeat.php`.
+
+- **Old data counts as spent money.** A historical gateway payment referenced
+  only by `shop_bill.shop_payment_id` is turned into an ordinary amount link
+  (`implicitGatewayBills()` / `materializeGatewayRefs()`) before any allocation
+  of that payment, and plans subtract it. A payment with old links without
+  amounts cannot get a new bill through the form or API (`bills` validator):
+  the old rule would count the whole payment for the new bill as well; amounts
+  are set explicitly first. Keeping the old list is allowed.
+- **Every «paid» transition is recorded**, also when a gateway or other code sets
+  `paid_at` itself: the bill records a transition on its own update unless the
+  allocator made it (`PaymentAllocator::isInternalUpdate()`).
+- **Every event is tied to a journal row.** `allocated` carries the operation key;
+  a rolled-back preview or savepoint removes the row and the event.
+- **Reducing a bill releases money.** The excess above the new amount is cut from
+  the newest amount links and becomes the payments' unallocated rest (advance).
+- **Cards show what is recorded.** «Оплачено за услугу» sums the per-link kopeck
+  split, the same numbers as `cms_deal2payment.amount`.
+- **Bill lines are identified by id.** The bill form posts the line id; the line's
+  service is restored by id only (a foreign or unknown id gives no service, names
+  are matched only for rows without an id).
+- **Gateway notifications are authenticated** before any status is processed:
+  the terminal key of the bill's pay system and the provider signature over the
+  root fields with the terminal password (`TinkoffPaysystemHandler::isNotificationValid()`).
+  Only the same provider payment id is a repeat; another confirmed payment for an
+  already paid bill is recorded as a separate unlinked payment (an overpayment
+  for the accountant), never dropped.
