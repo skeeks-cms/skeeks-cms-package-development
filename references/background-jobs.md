@@ -1010,7 +1010,11 @@ the stored stage. The cursor holds only data of one run.
 - Record the intended name before creating, but mark an object as owned only
   after proof: a marker inside it (an operation id in the created database,
   a root-owned file the site user can delete but never create) plus the
-  identity recorded before a move (an inode alone can be reused). «Убрать
+  identity recorded before a move (an inode alone can be reused); for an
+  account without a place for a marker, the hash of a credential this
+  operation set. Keep every proof until cleanup can no longer be offered
+  (drop markers in a final step), and create a marker as a fresh exclusive
+  file after any ownership change of its tree. «Убрать
   созданное» removes only proven-owned objects, keeps anything ambiguous and
   reports it; a failed cleanup stays a cleanup state and never offers a new
   creation over a partly removed one.
@@ -1025,7 +1029,11 @@ the stored stage. The cursor holds only data of one run.
 - Publish a retry or cleanup in one transaction with the row locked: state
   check, push and the run reference commit together.
 - Output of code you do not own (a project's migration) stays on the remote
-  side; return exit codes and fixed messages, never its text.
+  side, scrubbed of the values the operation itself wrote; return exit codes
+  and fixed messages, never its text.
+- A check that cannot be evaluated (a failed query, a missing table) is a
+  failure, never a pass; a deadline covers the process until it exits, not
+  only while its output is open.
 - A run that dies outside the handler (lease, cancel) leaves the domain row in
   a running state: reconcile it from the finished run when the page or report
   is read.
