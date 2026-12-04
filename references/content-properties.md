@@ -26,6 +26,15 @@ The package's `AGENTS.md` owns the tool contract.
 - `getHandler()` caches the handler on the model. Set `component` and
   `component_settings` before anything reads `$model->handler`, or reload the
   model; otherwise save derives the type from the stale handler.
+- Read `$model->handler` once after setting the final settings and before
+  `save()` (on an already cached model, reset the cache first). The
+  `Serialize` behavior is attached before the model's own before-save handler,
+  so it turns `component_settings` into a string first; a handler built for
+  the first time inside `_processBeforeSave` then loads nothing and uses
+  defaults. Symptom: a list with `fieldElement=selectMulti` is stored with
+  `is_multiple=0`, and saving a multi property loaded from the database without
+  touching the handler resets it to 0. Administration avoids this only because
+  its form reads the handler before saving.
 - Bind contents and sections through the `cmsContents` / `cmsTrees` relations
   (`RelationalBehavior` rewrites `cms_content_property2content` /
   `cms_content_property2tree` after save). `cmsContents` is required; trees
