@@ -105,6 +105,15 @@ that maps it to null, and put the related validation error on that
 attribute. Verified 2026-10-22: `cms-communication` `CmsCommTemplate::$scope`
 (`SCOPE_OWN` ↔ `cms_comm_account_id = null`).
 
+`NumberField` (`skeeks/yii2-form`) renders `<input type="number">` with
+`step = 1` by default, so the browser refuses `4373,99` («Ближайшие: 4373 и
+4374») before the server sees it. Give every money field `'step' => 0.01`
+(or `step="any"` in raw inputs); keep the default only for integers
+(priorities, counts). A number input submits a dot whatever the locale; for
+amounts that also arrive from the API or text inputs, normalize the comma and
+digit-group spaces in a `filter` rule before `number`, as
+`cms-shop` `ShopPayment::amount` does (verified 2026-12-04).
+
 ## Single-record domain operation forms
 
 When an operation on one record needs its own input (for example "the call
