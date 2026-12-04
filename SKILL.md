@@ -337,7 +337,8 @@ Read the relevant reference completely before acting:
 - For background jobs, the queue, run history, progress reporting, resource
   locking, overlap and retry policy, domain run reports in the operation card
   (never a package `controllerMap` override), user actions on an external
-  system (asked-for state shown at once, a coalescing job per resource), and
+  system (asked-for state shown at once, a coalescing job per resource),
+  multi-step external creation with «Повторить» and «Убрать созданное», and
   the active-record base-class rules for high-write tables, read
   [references/background-jobs.md](references/background-jobs.md).
 - For external payment attempt identities, ambiguous HTTP results and safe

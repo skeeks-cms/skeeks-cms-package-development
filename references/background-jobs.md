@@ -992,6 +992,36 @@ a durable domain-owned stop latch. Queue overlap/dedup alone only protects
 active executions and is not that latch. Domain-specific eligibility,
 acknowledgement and failure policies belong in the consuming package.
 
+### Multi-step external creation with «Повторить» and «Убрать созданное»
+
+When a user operation creates several external resources in order (files,
+a database, configuration on a server) and must neither leave garbage nor
+repeat blindly, keep its durable state in a domain row, not only in the job
+cursor: the current stage, the created resource ids, warnings and the error.
+A job type with `maxAttempts = 1` executes stages and saves the stage after
+each one; «Повторить» pushes a new run of the same type that continues from
+the stored stage. The cursor holds only data of one run.
+
+- Every remote action takes a stable operation id and is repeatable: a lost
+  answer is followed by the same request, which recognises work already done
+  (an inode recorded before a rename, a resource name recorded before
+  creation). A secret generated on the remote side is regenerated on repeat,
+  never read back.
+- Record ownership before creating; «Убрать созданное» removes only what is
+  recorded as owned and still matches (same inode, same record location), in
+  reverse order, and keeps everything else.
+- Reserve the target with a unique «active» key on the domain row (null when
+  done or cleaned) instead of a read-then-insert check.
+- A run that dies outside the handler (lease, cancel) leaves the domain row in
+  a running state: reconcile it from the finished run when the page or report
+  is read.
+- A dependent long operation runs as a child (`pushChild`) and is awaited by
+  requeue, as in serial workflows above; a retry after a failed child publishes
+  a new child.
+
+Verified consumer: `cms-hosting` site creation,
+[SITE-PROVISIONING.md](../../cms-hosting/SITE-PROVISIONING.md).
+
 ### Domain run reports
 
 Every run gets the standard operation card. A job type that needs a domain
