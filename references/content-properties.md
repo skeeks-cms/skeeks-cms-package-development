@@ -26,15 +26,16 @@ The package's `AGENTS.md` owns the tool contract.
 - `getHandler()` caches the handler on the model. Set `component` and
   `component_settings` before anything reads `$model->handler`, or reload the
   model; otherwise save derives the type from the stale handler.
-- Read `$model->handler` once after setting the final settings and before
-  `save()` (on an already cached model, reset the cache first). The
-  `Serialize` behavior is attached before the model's own before-save handler,
-  so it turns `component_settings` into a string first; a handler built for
-  the first time inside `_processBeforeSave` then loads nothing and uses
-  defaults. Symptom: a list with `fieldElement=selectMulti` is stored with
-  `is_multiple=0`, and saving a multi property loaded from the database without
-  touching the handler resets it to 0. Administration avoids this only because
-  its form reads the handler before saving.
+- The `Serialize` behavior is attached before the model's own before-save
+  handler, so `component_settings` is already a string inside
+  `_processBeforeSave`. Since `skeeks/cms` 6.4.9.96 `getHandler()` builds the
+  handler from `getComponentSettingsArray()`, which unserializes a string
+  (`allowed_classes=false`; empty or broken → `[]`), so a plain
+  `findOne()` → change → `save(false)` keeps `is_multiple`/`property_type`.
+  Before 6.4.9.96 such a save loaded nothing, used handler defaults and stored a
+  `selectMulti` list with `is_multiple=0`; writers that must support older
+  cores keep reading `$model->handler` before `save()`. Stand test:
+  `tests/related-property-handler-settings-stand.php`.
 - Bind contents and sections through the `cmsContents` / `cmsTrees` relations
   (`RelationalBehavior` rewrites `cms_content_property2content` /
   `cms_content_property2tree` after save). `cmsContents` is required; trees
