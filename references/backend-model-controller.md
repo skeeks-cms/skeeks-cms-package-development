@@ -303,6 +303,18 @@ Prefer `backendAction` over a manual URL. It preserves visibility, URL,
 opening behavior. A string entry such as `'create'` is shorthand for
 `['backendAction' => 'create']`.
 
+When «create» of a section is not a model form (a queued operation with its
+own page), keep it the controller's standard `create` action: a
+`BackendAction` with `isOpenNewWindow => true`, `accessCallback` and a
+callback that redirects to the operation page, copying the backend window
+parameter `BackendUrlHelper::BACKEND_PARAM_NAME` (`_sxb`) from the request.
+The section tab and `backendAction` then open it in the shared drawer. The
+target page must keep `_sxb` in every form action, redirect and internal link,
+otherwise the next request leaves the drawer layout. Do not add a manual page
+header button with a plain URL for it. Verified consumer: `cms-hosting`
+«Создать сайт» (`AdminVpsSiteController::create`,
+`AdminSiteProvisionController::windowUrl()`).
+
 The shared `BackendSectionHeader` renders the page title, description and
 actions. Prefer semantic `BackendIcon` names while preserving legacy icon-class
 compatibility. The first resolved action is primary and later actions are
