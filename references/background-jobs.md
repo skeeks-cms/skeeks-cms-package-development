@@ -1026,6 +1026,12 @@ the stored stage. The cursor holds only data of one run.
   done or cleaned) — one per thing that must be unique (the name, the
   location) — instead of a read-then-insert check; take capacity decisions
   under a named lock and count unfinished operations.
+- Cleanup reconciles the actual objects by their proofs, never only the saved
+  «created» flags: a stop right after the create statement leaves the object
+  without a flag. Re-check an object's proof right before giving it rights or
+  secrets on a repeat. Removing the proofs is a saved stage of its own: once
+  entered, cleanup is refused and only that stage is repeated; its success is
+  written only after the removal is confirmed.
 - Publish a retry or cleanup in one transaction with the row locked: state
   check, push and the run reference commit together.
 - Output of code you do not own (a project's migration) stays on the remote
