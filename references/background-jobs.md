@@ -1007,11 +1007,25 @@ the stored stage. The cursor holds only data of one run.
   (an inode recorded before a rename, a resource name recorded before
   creation). A secret generated on the remote side is regenerated on repeat,
   never read back.
-- Record ownership before creating; «Убрать созданное» removes only what is
-  recorded as owned and still matches (same inode, same record location), in
-  reverse order, and keeps everything else.
-- Reserve the target with a unique «active» key on the domain row (null when
-  done or cleaned) instead of a read-then-insert check.
+- Record the intended name before creating, but mark an object as owned only
+  after proof: a marker inside it (an operation id in the created database,
+  a root-owned file the site user can delete but never create) plus the
+  identity recorded before a move (an inode alone can be reused). «Убрать
+  созданное» removes only proven-owned objects, keeps anything ambiguous and
+  reports it; a failed cleanup stays a cleanup state and never offers a new
+  creation over a partly removed one.
+- Reserve names durably (the operation's own state record) so no other
+  operation takes a name between the reservation and its creation; generate
+  names from characters that are not patterns in the target (`_` in MySQL
+  database grants).
+- Reserve the target with unique «active» keys on the domain row (null when
+  done or cleaned) — one per thing that must be unique (the name, the
+  location) — instead of a read-then-insert check; take capacity decisions
+  under a named lock and count unfinished operations.
+- Publish a retry or cleanup in one transaction with the row locked: state
+  check, push and the run reference commit together.
+- Output of code you do not own (a project's migration) stays on the remote
+  side; return exit codes and fixed messages, never its text.
 - A run that dies outside the handler (lease, cancel) leaves the domain row in
   a running state: reconcile it from the finished run when the page or report
   is read.
