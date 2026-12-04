@@ -1024,8 +1024,17 @@ the stored stage. The cursor holds only data of one run.
   for a manual check — neither move to a new name (the first object would be
   lost) nor remove it. Only an explicit «already exists» refusal of the create
   itself means someone else took the name. The final step drops only its own
-  marker: a foreign marker is a refusal, a missing one is accepted only on a
-  repeat after the final step had been recorded as started.
+  marker, with one statement (a two-statement removal can leave an emptied
+  marker that a repeat takes for a foreign one): a foreign marker is a
+  refusal, a missing one is accepted only on a repeat after the final step had
+  been recorded as started.
+- A remote cleanup writes its result (what was removed, what was kept) before
+  it deletes its state, and a repeat with the same operation id returns that
+  result: a lost answer must never turn «kept for a manual check» into
+  «nothing left». A cleaned operation id is never prepared again.
+- A schema repair migration that may already be recorded as applied in an
+  earlier variant gets a successor calling the same idempotent routine; never
+  rely on editing an applied migration.
 - Reserve names durably (the operation's own state record) so no other
   operation takes a name between the reservation and its creation; generate
   names from characters that are not patterns in the target (`_` in MySQL
