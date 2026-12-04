@@ -1018,6 +1018,14 @@ the stored stage. The cursor holds only data of one run.
   созданное» removes only proven-owned objects, keeps anything ambiguous and
   reports it; a failed cleanup stays a cleanup state and never offers a new
   creation over a partly removed one.
+- Record the attempt before a create whose proof is written in a later
+  statement (`CREATE DATABASE`, then the marker). An object found under that
+  name without proof after such an attempt may be ours: keep the name and stop
+  for a manual check — neither move to a new name (the first object would be
+  lost) nor remove it. Only an explicit «already exists» refusal of the create
+  itself means someone else took the name. The final step drops only its own
+  marker: a foreign marker is a refusal, a missing one is accepted only on a
+  repeat after the final step had been recorded as started.
 - Reserve names durably (the operation's own state record) so no other
   operation takes a name between the reservation and its creation; generate
   names from characters that are not patterns in the target (`_` in MySQL
