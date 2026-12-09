@@ -20,6 +20,21 @@ choice uses its profile default. A step's `usage` and the service's own parts
 (rules, catalog, skills, attachments, conversation, tool results) are saved as the run's
 `context`; the chat API derives the panel «Контекст» from it, the same for every engine.
 
+## Stateless engines, capabilities and refusals
+
+An adapter may declare `stateless: true`: the service then passes no session ID and sends
+the request, the steps of this run and the recent conversation with every call. An adapter
+declares what it supports in `capabilities` (tools, images, sessions, effort, usage, cost).
+An error with `engineFailure: true` is a refusal of the engine or its provider (a spent
+limit, 429, an unavailable model): the executor finishes the run as failed with that message
+instead of letting the job retry, and never switches the chat to another engine.
+
+A CLI engine on the executor host (OpenCode, `opencode-engine.mjs`) runs with its own home,
+config, data and temporary folders and with all of its own tools denied. With the host's
+folders it would take the host user's permissions and providers and send that user's
+global `CLAUDE.md`, `AGENTS.md` and skills to the provider. The model returns the same JSON step
+through stdin and stdout; CRM tools and confirmations stay with the service.
+
 ## Shared project files
 
 `cms-ai-service` stores project files (`ProjectFileStore`): current files and folders
