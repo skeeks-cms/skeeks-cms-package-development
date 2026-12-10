@@ -64,12 +64,27 @@ writes a feed entry:
 | Method | Effect |
 |---|---|
 | `markSent($contract, $data)` | a `CmsContractSend` row, the summary, a file with role `sent` |
-| `signOur()` / `signParty()` | the date, a file (`signed_our`, `signed_both`, or `scan` for a copy signed only by the other side); both signatures turn a draft into `active`, `start_at` defaults to the day of the second one |
+| `signOur()` / `signParty()` | the date, a file (`signed_our`, `signed_both`, or `scan` for a copy signed only by the other side); both signatures turn a draft into `active`, `start_at` defaults to the day of the second one; the second one is refused without a confirmation (below) |
 | `refuse($contract, $at, $side, $endsAt)` | `refusal`; `ends_at_planned` defaults to `end_at`, a contract without a term needs the date |
 | `terminate($contract, $at, $reason)` | `terminated`; draft children are closed with it, signed ones are not touched |
 | `reopen($contract)` | administrator only: back to `draft`, signatures, refusal, termination and the snapshot are cleared, the history of sendings stays |
 | `changeParentTerm($addendum, $start, $end)` | only an `addendum`: new dates of the parent and «Срок изменён доп. соглашением №» in its feed; no other term is ever merged |
 
+- Both signatures need a confirmation (owner's decision 10.12.2026):
+  `CmsContract::hasSignProof()` — a file with a role of
+  `CmsContractFile::SIGN_PROOF_ROLES` (`signed_both`, `scan`) or a sending
+  through ЭДО with `edo_external_id`. `needsSignProof()` is true for the second
+  of the two marks and for a new contract entered as `active` at once (main and
+  child documents alike); the first signature and a draft need nothing. The one
+  text is `CmsContract::SIGN_PROOF_ERROR`, said in three places because each
+  saves differently: the model rule `validateSignProof` (the form and any
+  validated save; it counts `newFiles` / `fileRoles` of the same request, so the
+  file and the status come together), `ContractActionForm::validateSignProof`
+  (the window: its own file counts) and `ContractService::sign()` after it
+  attached the files — the service saves without validation, so the rule must
+  be asked there explicitly. An API tool goes through the form and the service
+  and cannot bypass it. A scan attached with the other side's first signature
+  confirms ours later. Removing the confirming file afterwards is not refused.
 - `denyReason($action, $contract, $user)` / `can()` is the one rule of what is
   allowed: card buttons, `accessCallback` of the actions and the service's own
   guard all ask it. Refusals are `ContractException` (a `UserException`).
@@ -191,7 +206,10 @@ writes a feed entry:
   added or changed by people ([package-migrations.md](package-migrations.md)).
 - Tests of `skeeks/cms` (stand database, rolled back, shared fixture
   `tests/support/contract-stand.php`): `contract-states.php`,
-  `contract-access-stand.php`, `contract-snapshot.php`; a separate database:
+  `contract-access-stand.php`, `contract-snapshot.php` (the fixture opens a
+  cookie-less session before any output, so `$stand->token()` can put a file
+  into the temporary upload area; it creates an `active` contract the way the
+  service saves, not through the form rule); a separate database:
   `contract-migrations-repeat-stand.php` (every interruption point); contracts
   are part of `crm-leak-audit.php` (sections, cards, every action, card tabs,
   personal contracts of a person).
