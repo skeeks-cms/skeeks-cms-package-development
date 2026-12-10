@@ -84,7 +84,13 @@ writes a feed entry:
   attached the files — the service saves without validation, so the rule must
   be asked there explicitly. An API tool goes through the form and the service
   and cannot bypass it. A scan attached with the other side's first signature
-  confirms ours later. Removing the confirming file afterwards is not refused.
+  confirms ours later.
+- The confirmation stays: for a contract that is not a draft the form may not
+  remove the last confirming file or give it another role
+  (`CmsContract::losesSignProof()`, `SIGN_PROOF_KEEP_ERROR`, the same model
+  rule). A replacement in the same request, an ЭДО number, or a contract that
+  never had a confirmation (entered before the rule) leave the files free;
+  «Вернуть в работу» makes a draft and frees them too.
 - `denyReason($action, $contract, $user)` / `can()` is the one rule of what is
   allowed: card buttons, `accessCallback` of the actions and the service's own
   guard all ask it. Refusals are `ContractException` (a `UserException`).
