@@ -2,9 +2,9 @@
 
 Verified 2026-12-10 on the skeeks.com Windows stand (`skeeks/cms`, steps Д1-1:
 tables, section, card tabs, marks, Д1-2: the contract of a service, control
-lists, the daily job, reminders, and Д1-3 in `skeeks/cms-shop`: the basis of a
-bill and a document; an administrator and an ordinary employee, light and
-dark). The plan, the stages and the owner's decisions are in the
+lists, the daily job, reminders, Д1-3 in `skeeks/cms-shop`: the basis of a
+bill and a document, and Д1-5: the fixes of the independent review in the
+three packages; an administrator and an ordinary employee, light and dark). The plan, the stages and the owner's decisions are in the
 platform plan (`platform-plan` `crm/contracts.md`, `crm/contracts-technical.md`,
 `crm/contracts-technical-d2.md`); here — only what the code does.
 
@@ -31,9 +31,10 @@ It is a different thing from a service (`CmsDeal`): see
 - Sendings: `CmsContractSend` (`cms_contract_send`), one row per sending;
   `sent_at` / `send_method` of the contract are the summary of the latest one
   by its date.
-- `CmsContract::ready()` tells whether the tables exist: menu items, card tabs
-  and the card action «Договор» are shown only then (the code may be installed
-  before the migration).
+- `CmsContract::ready()` tells whether all four tables exist (a migration
+  interrupted before the files and the sendings is not ready): menu items,
+  card tabs and the card action «Договор» are shown only then (the code may be
+  installed before the migration).
 
 ## Status, state and days
 
@@ -57,18 +58,34 @@ It is a different thing from a service (`CmsDeal`): see
 ## Actions
 
 `skeeks\cms\contract\ContractService` (through `ContractService::instance()`,
-i.e. the DI container) is the only writer of marks. Each method is one
-transaction, saves through the model (`save()`, so the model events run) and
-writes a feed entry:
+i.e. the DI container) is the only writer of marks, and the model enforces it:
+
+- `CmsContract::serviceAttributes()` — the marks of sending, signatures,
+  refusal and termination and the snapshot columns. `safeAttributes()` removes
+  them together with `cms_site_id`, `created_by`, `updated_by` and the
+  timestamps, so `load()` of a form or an API never fills them whatever a rule
+  says (a rule that must validate a mark names it as `!attribute`). A validated
+  save that changed one answers with an error (`validateServiceAttributes`), a
+  `save(false)` throws `InvalidCallException` in `beforeSave()`.
+- `allowTransition()` permits exactly one save: `afterSave()` takes it back,
+  and the service calls `endTransition()` in `finally` when the save did not
+  happen. A fixture that writes marks directly does what the service does.
+- `sign()`, `refuse()`, `terminate()` and `reopen()` lock the row inside their
+  transaction, refresh the object and ask `denyReason()` again
+  (`lockedGuard()`): of two requests that read the same unsigned contract the
+  second sees the first signature and needs the confirmation.
+
+Each method is one transaction, saves through the model (`save()`, so the
+model events run) and writes a feed entry:
 
 | Method | Effect |
 |---|---|
-| `markSent($contract, $data)` | a `CmsContractSend` row, the summary, a file with role `sent` |
+| `markSent($contract, $data)` | a `CmsContractSend` row, the summary, a file with role `sent`; `storage_file_id` of another contract is refused (`FOREIGN_FILE_ERROR`), in the window as a field error |
 | `signOur()` / `signParty()` | the date, a file (`signed_our`, `signed_both`, or `scan` for a copy signed only by the other side); both signatures turn a draft into `active`, `start_at` defaults to the day of the second one; the second one is refused without a confirmation (below) |
 | `refuse($contract, $at, $side, $endsAt)` | `refusal`; `ends_at_planned` defaults to `end_at`, a contract without a term needs the date |
 | `terminate($contract, $at, $reason)` | `terminated`; draft children are closed with it, signed ones are not touched |
 | `reopen($contract)` | administrator only: back to `draft`, signatures, refusal, termination and the snapshot are cleared, the history of sendings stays |
-| `changeParentTerm($addendum, $start, $end)` | only an `addendum`: new dates of the parent and «Срок изменён доп. соглашением №» in its feed; no other term is ever merged |
+| `changeParentTerm($addendum, $start, $end)` | only an `addendum`: new dates of the parent and «Срок изменён доп. соглашением №» in its feed; no other term is ever merged. The acting employee must see the parent (`visibleParent()`, `PARENT_HIDDEN_ERROR`): being the responsible of the agreement is not enough — the model rule `validateParentTerm` and the service both ask |
 
 - Both signatures need a confirmation (owner's decision 10.12.2026):
   `CmsContract::hasSignProof()` — a file with a role of
@@ -113,11 +130,15 @@ writes a feed entry:
 `our_contractor` and `contractor`.
 
 - `ensureSnapshot()` fixes both sides once — at the first sending or
-  signature; later marks and edits do not rewrite it. Read through
+  signature, and at the insert of a contract entered as `active` (it is a
+  signed one); later marks and edits do not rewrite it. Read through
   `getOurRequisites()` / `getPartyRequisites()` («the snapshot, otherwise the
   live contractor», `is_snapshot` tells which).
 - With a snapshot, or with child documents, the side and the contractors of a
-  main contract cannot be changed (`validateSide`).
+  main contract cannot be changed (`validateSide`); with linked services the
+  side cannot (a service is provided to the client of its contract). When the
+  side of a draft changes, an unchanged `contractor_id` is checked again — it
+  belongs to the previous side.
 - `ShopBill` and `ShopDocument` keep their own code; moving them to the trait
   is a separate task.
 
@@ -137,12 +158,50 @@ writes a feed entry:
   availability of the client is checked and a hidden client is never named);
   the parent and the replaced contract through `forManager()` of the acting
   employee; `contractor_id` among the requisites of the chosen side;
-  `our_contractor_id` — one of ours.
+  `our_contractor_id` — one of ours; the kind belongs to the site of the
+  contract (`validateType`).
+- Related contracts follow the same rule as the contract itself. The parent,
+  the child documents, «заменяет» and «заменён» are read for a person only
+  through `visibleParent()`, `visibleChildren()`, `visibleReplaces()`,
+  `visibleReplacedBy()` (`forManager()` of the viewer; system work without a
+  viewer sees all). A card, a form, a list cell and the API name only these;
+  about a hidden one they say that it exists — «К основному договору, который
+  вам недоступен», «И ещё документов, недоступных вам: N» — with no number, no
+  id and no link. For the same reason `parent_id` and `replaces_contract_id`
+  are in `no_log_fields` of the feed, and «Последний номер этого вида»
+  (`lastNumberOfType()`) is taken from the contracts the employee sees.
+  `hasNumberDuplicate()` stays a check over all contracts on purpose (a number
+  must not repeat whoever sees the other one): it answers only yes or no.
+- A replacement is one chain (`validateReplaces`): a contract is replaced by
+  one contract, never by itself or by a contract it replaced (a cycle). The
+  date the replaced contract ends is not set — an open owner's question.
 - Deleting: `CmsContract::deleteError()` — only a draft without children (and
   without services once `cms_deal.cms_contract_id` exists), and only its
   author or an administrator (`ContractService::ACTION_DELETE`). The model
   refuses in `EVENT_BEFORE_DELETE` too and removes the storage files of the
   contract after it.
+- Files of a contract follow the access to the contract
+  ([resumable-file-uploads.md](resumable-file-uploads.md), «Private files»):
+  - the download is the action `file` of `AdminCmsContractController`
+    (`pk` — the contract through `ManagerScopedModel`, `file` — a storage file
+    attached to it or named by its sending; `sendFile()` of `rootSrc`, always
+    as a download). `AdminCmsContractController::fileUrl()` is the one address
+    the card, the form and the API give; `src` / `absoluteSrc` and the generic
+    `admin-storage-files/download` are never rendered for these files, and that
+    generic download refuses a file whose contracts the employee does not see
+    (`CmsContractFile::storageFileDenied()`);
+  - a file of a contract is removed only by the form of the contract:
+    `CmsContractFile::onStorageFileDelete()` listens to
+    `StorageFile::EVENT_BEFORE_STORAGE_DELETE` and refuses with a
+    `UserException`, the key `cms_contract_file.storage_file_id` is `RESTRICT`
+    (migration `m261210_140000` corrects a database where it was `CASCADE`).
+    The model removes the link first, so its own removals pass;
+  - the form attaches new files before it removes or re-roles the old ones
+    (`_saveFormFiles`): a replacement that fails in the storage leaves the old
+    confirmation in place;
+  - the bytes still lie in the public cluster (the storage has no private
+    one): whoever knows the storage path reaches the file. Closing that is a
+    storage decision, not a contract one.
 - «Виды договоров» (`AdminCmsContractTypeController`) — administrators; a
   kind with contracts is switched off, not deleted.
 
@@ -182,6 +241,8 @@ writes a feed entry:
   договор» is the key `contract` of `CrmCardActionsWidget::recordActions()`
   ([crm-card-blocks.md](crm-card-blocks.md)). Employees who work with a client
   only through their deals get no «Договор» action: a contract has no deal.
+- `notice_days` and `remind_days`: zero is a value («отказ — до последнего дня
+  срока», «напомнить в последний день»), only an empty field is «not set».
 - The form: «Компания / Клиент» are two selects with fixed ids, both always
   rendered ([entity-search.md](entity-search.md)); the kind of a new contract
   reloads the form and `applyTypeDefaults()` replaces the term and the
@@ -220,7 +281,11 @@ writes a feed entry:
   `CmsDeal::contractSide()`: the company of the service, and only for a service
   without a company its person. The match with the client is checked on every
   save, so a service moved to another client is refused until its contract is
-  changed or removed. Any status of the contract may be linked (a service often
+  changed or removed. An employee who changes the link gets one answer
+  (`CmsDeal::CONTRACT_UNAVAILABLE_ERROR`) for a contract that does not exist,
+  is hidden, belongs to another client or is a child document — availability
+  is asked first, the exact reasons are told only to an administrator and for
+  an unchanged link. Any status of the contract may be linked (a service often
   starts while the contract is being signed); «only an acting signed contract»
   is the rule of the consumer that prints a basis, not of the link.
 - What an employee may choose is `CmsDeal::availableContracts($user)`:
@@ -259,11 +324,19 @@ described in `cms-shop/AGENTS.md`):
   (`ShopBillItem.cms_deal_id`); a row without a service takes the contract of
   the only service of the bill, or the one contract all services of the bill
   share. Rows without services under different contracts have none;
+- only services and contracts of the client of the bill or the document count
+  (`BillContracts::dealOfClient()`: the same company, and for a record without
+  a company the same person and a service without a company). A service of
+  another client — linked to the bill or named by a row — gives the row
+  neither a service nor a contract, so a bill of one company never prints a
+  contract of another. Writing asks the same: `ShopBill` refuses such a row
+  (`billItemsData`), `ShopBillItem::validateDeal` refuses it on its own save;
 - only `BillContracts::isBasis()` is printed as «Договор №… от …»: the shown
-  state is `STATE_ACTIVE` and both signatures are there — by the marks
-  (`SIGN_BOTH`) or by `hasSignProof()` (an old contract entered as active with
-  a scan has no marks). Any other consumer that prints or exports a basis asks
-  this method instead of repeating the condition;
+  state is `STATE_ACTIVE` and the signatures of both sides are confirmed —
+  the one rule of the signature mark, `hasSignProof()` (an old contract
+  entered as active with a scan has no marks; a contract with both marks whose
+  confirmation is gone is not a basis). Any other consumer that prints or
+  exports a basis asks this method instead of repeating the condition;
 - one contract for every row replaces the bill as the basis; several, or a
   contract not for every row, print a list and never a split by rows;
 - a bill computes its basis at every print; a document made from a bill stores
@@ -338,6 +411,19 @@ are described in `cms-mcp/AGENTS.md`, «CRM contracts»).
 - A related contract (the parent, the replaced one) is named only inside
   `forManager()`; the services of a contract are `getDeals()->forManager()`
   plus the number of hidden ones, as the card.
+- A hidden related contract leaves no trace in an answer, in a card and in a
+  list alike: `parent_id` / `replaces_contract_id` are removed from the record
+  (`parent_hidden`, `replaces_hidden`, `is_child` tell what is there),
+  `children_hidden` and `replaced_by_hidden` are numbers, and a hidden
+  contract is not accepted as a `parent_id` / `replaces_contract_id` filter.
+- A file is given with `download_url` — the protected download of the contract
+  card (it needs the session of the employee in the CRM), never the public
+  address of the storage. The generic storage tools follow:
+  `cms_storage_file_list` has no contract files, `cms_storage_file_get`
+  answers «not found» for a file of a hidden contract and gives no address or
+  storage path for a visible one.
+- A date argument is a real calendar day (`2026-12-10`) or a unix time;
+  `2026-02-30` and relative words are refused, not turned into some day.
 - No new OAuth scope (`cms.deal.*`, `cms.deal_reference.read`): a new one
   would make every client authorize again.
 - An older core: the tools are registered only when the contract classes exist
@@ -348,8 +434,13 @@ are described in `cms-mcp/AGENTS.md`, «CRM contracts»).
 
 `contract\ContractDaily::run($now)` — the agent `cms/contract/daily`
 (`cmsAgent.commands` with `jobType` `cms.contract-daily`, the pattern of
-`cms/crm/protection`: with cms-job the scheduler pushes the job, without it the
-same route runs as a console command `php yii cms/contract/daily`):
+`cms/crm/protection`). It is a cms-job schedule: the scheduler pushes the job,
+and without the `jobs` component cms-agent refuses a schedule with a job type
+(`CmsAgentModel::validateJobConfiguration()`) and never runs its name as a
+command ([background-jobs.md](background-jobs.md), «Scheduler bridge»). An
+installation without cms-job starts `php yii cms/contract/daily` by its own
+cron entry. Every step reads its contracts by batches in the order of the id
+(the rows leave their selection while it is walked):
 
 1. `ContractService::endRefusal()` — a refusal whose `ends_at_planned` day has
    passed becomes terminated on that day (draft children are closed);
@@ -371,7 +462,13 @@ employees): `contract.prolonged`, `contract.expired` (important),
 `contract.refusal_deadline` (important; `CmsContractQuery::CONTROL_REFUSAL_SOON`,
 the text names the last day to refuse — `ContractDaily::refusalDeadline()`),
 `contract.unsigned` (sent and not signed by both sides for 7 days, then once
-every 7 days).
+every 7 days for `UNSIGNED_WINDOW_DAYS` = 84 days after the sending; later the
+document only stays in the list «Отправлены, не подписаны». Child documents
+are reminded too, the text names what was sent).
+
+The refusal reminder counts days of the last day to refuse (`end_at −
+notice_days`): with the term through 31.12, notice 10 and remind 7 that day is
+21.12 and the contract is in `refusal_soon` from 14.12 through 21.12.
 
 - The recipient is `ContractDaily::recipient()`: the responsible, otherwise the
   author — an active employee who is in `forManager($user)` of the contract. In
@@ -422,4 +519,23 @@ every 7 days).
   hidden contract.
 - `m261210_120000` (`RepeatableMigrationTrait`) refuses its rollback while a
   service is linked to a contract; `m261210_130000` restores the saved views
-  and removes its tabs on rollback.
+  and removes its tabs on rollback. A rollback of ready tabs (`m261210_110000`,
+  `m261210_130000`) removes only rows without an author (`created_by` is null
+  for the rows of a migration): a public tab a person made under the same name
+  stays, on every site.
+- Step Д1-5: `contract-review-stand.php` — requests of the real controller
+  actions (a POST of the form, the card, the download) as a limited employee:
+  the term of a hidden parent, related contracts in the card, marks and the
+  author in a POST, the number hint, files (a foreign one, after the access is
+  taken away, removal through the storage, a failed replacement of the only
+  scan), replacement chains, the snapshot of a contract entered as active, two
+  signatures on stale objects, the schedule without cms-job, a department head
+  and a neighbour department; `contract-daily.php` — the first and the last
+  day of a reminder, zeros, the New Year, the window of «не подписан».
+- A check must tell a refusal from a breakage: `crm-leak-audit.php` reports an
+  HTTP 5xx, an empty answer or a tool that threw a PHP or database error as
+  `FAIL` («не проверено»), never as «no leak»; `refused()` of
+  `cms-mcp/tests/contract-tools.php` accepts only what a service says to the
+  caller (exactly `yii\base\Exception` or a `UserException`). The audit
+  contract is a real basis of a bill, has a file, a child document of the
+  employee and a replacement.

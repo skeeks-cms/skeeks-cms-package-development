@@ -94,6 +94,18 @@ raster images by the stored type, send everything else as a download with
 `AdminCmsCommMessageController::file()` and `services\MailFiles`. A private
 cluster outside the webroot would be a `skeeks/cms` configuration decision.
 
+Verified 2026-12-10 (CRM contracts, [crm-contracts.md](crm-contracts.md)): an
+owner that must keep its files forbids their removal through the storage by
+listening to `StorageFile::EVENT_BEFORE_STORAGE_DELETE` — a `ModelEvent`
+triggered at the start of `StorageFile::delete()`, before the bytes leave the
+cluster (`EVENT_BEFORE_DELETE` comes after them and is too late). The handler
+sets `isValid = false` or throws a `UserException`; the owner removes its link
+row first, so its own removals pass. Pair it with a `RESTRICT` foreign key
+from the link table: a cascade would silently take the link away. The generic
+`admin-storage-files/download` and the API storage tools give any file by its
+id, so an owner of non-public files also refuses them there by its own rule
+(`CmsContractFile::storageFileDenied()`).
+
 ## Uploads before the owner is saved: the temporary area first
 
 Owner decision of 2026-10-21, for every form that takes files before its
