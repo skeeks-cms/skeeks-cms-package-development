@@ -3,8 +3,8 @@
 Verified 2026-12-10 on the skeeks.com Windows stand (`skeeks/cms`, steps Д1-1:
 tables, section, card tabs, marks, Д1-2: the contract of a service, control
 lists, the daily job, reminders, Д1-3 in `skeeks/cms-shop`: the basis of a
-bill and a document, and Д1-5: the fixes of the independent review in the
-three packages; an administrator and an ordinary employee, light and dark). The plan, the stages and the owner's decisions are in the
+bill and a document, Д1-5: the fixes of the independent review in the
+three packages, and Д1-6: the clarity of the card; an administrator and an ordinary employee, light and dark). The plan, the stages and the owner's decisions are in the
 platform plan (`platform-plan` `crm/contracts.md`, `crm/contracts-technical.md`,
 `crm/contracts-technical-d2.md`); here — only what the code does.
 
@@ -80,13 +80,24 @@ model events run) and writes a feed entry:
 
 | Method | Effect |
 |---|---|
-| `markSent($contract, $data)` | a `CmsContractSend` row, the summary, a file with role `sent`; `storage_file_id` of another contract is refused (`FOREIGN_FILE_ERROR`), in the window as a field error |
+| `markSent($contract, $data)` | a record that a person sent the contract (nothing is sent): a `CmsContractSend` row, the summary, a file with role `sent`; needs a file (below); `storage_file_id` of another contract is refused (`FOREIGN_FILE_ERROR`), in the window as a field error |
+| `attach($contract, $tokens, $role)` | «Прикрепить файл» of the card: files with a role (`draft` by default) and the feed entry `contract_file`; allowed to whoever may edit the contract (`ACTION_ATTACH` answers as `ACTION_UPDATE`) |
 | `signOur()` / `signParty()` | the date, a file (`signed_our`, `signed_both`, or `scan` for a copy signed only by the other side); both signatures turn a draft into `active`, `start_at` defaults to the day of the second one; the second one is refused without a confirmation (below) |
 | `refuse($contract, $at, $side, $endsAt)` | `refusal`; `ends_at_planned` defaults to `end_at`, a contract without a term needs the date |
 | `terminate($contract, $at, $reason)` | `terminated`; draft children are closed with it, signed ones are not touched |
 | `reopen($contract)` | administrator only: back to `draft`, signatures, refusal, termination and the snapshot are cleared, the history of sendings stays |
 | `changeParentTerm($addendum, $start, $end)` | only an `addendum`: new dates of the parent and «Срок изменён доп. соглашением №» in its feed; no other term is ever merged. The acting employee must see the parent (`visibleParent()`, `PARENT_HIDDEN_ERROR`): being the responsible of the agreement is not enough — the model rule `validateParentTerm` and the service both ask |
 
+- A sending is marked only with a file (owner's decision 10.12.2026, step
+  Д1-6; the owner took a mark without a file for a letter sent by the CRM):
+  `CmsContract::sentFileError($hasNewFiles, $storageFileId)` is the one rule —
+  a file attached by the mark, a chosen file of the contract, or its only file
+  (`defaultSentFileId()`, taken by the window in `init()` and by the service);
+  several files are never guessed. The texts are `SENT_FILE_ERROR` (no file)
+  and `SENT_FILE_CHOOSE_ERROR` (several, none chosen), for every method — ЭДО
+  and paper too. Asked by `ContractActionForm::validateSentFile` (the error of
+  `files`) and by `markSent()` itself, so an API call cannot bypass it. A
+  sending written before the rule may have no file: readers do not assume one.
 - Both signatures need a confirmation (owner's decision 10.12.2026):
   `CmsContract::hasSignProof()` — a file with a role of
   `CmsContractFile::SIGN_PROOF_ROLES` (`signed_both`, `scan`) or a sending
@@ -212,7 +223,8 @@ model events run) and writes a feed entry:
 - Marks: `contract\ContractFeed::write()` — one log type per mark
   (`contract_sent`, `contract_signed_our`, `contract_signed_party`,
   `contract_refusal`, `contract_terminated`, `contract_reopened`,
-  `contract_term_changed`), registered in `Skeeks::bootstrap()` as labels
+  `contract_term_changed`, `contract_prolonged`, and `contract_file` for files
+  attached from the card), registered in `Skeeks::bootstrap()` as labels
   (`logTypes`), a renderer (`log\ContractLogRenderer`) and activity types. An
   entry is written to the feed of the **client** (the company or the person)
   with the contract as the sub-record (`sub_model_code`, `sub_model_id`), so it
@@ -241,6 +253,18 @@ model events run) and writes a feed entry:
   договор» is the key `contract` of `CrmCardActionsWidget::recordActions()`
   ([crm-card-blocks.md](crm-card-blocks.md)). Employees who work with a client
   only through their deals get no «Договор» action: a contract has no deal.
+- The card of a draft shows three steps (file → sent → signatures), each
+  marked done from the contract itself (`contractFiles`, `sent_at`, the two
+  signature marks); a child document says «документ». The styles are in the
+  card view, no section-wide asset. Until Д2 nothing is sent from the CRM, and
+  the card says so: the window «Отметить отправку» starts with that note, its
+  button has a mark icon (not a paper plane), and the block «Файлы» has
+  «Прикрепить файл» — the hidden action `attach` (`ContractActionForm` with
+  `role`), so a file never needs the form of the contract.
+- The files field of an action window is an `HtmlBlock`, not an `ActiveField`:
+  a refused save names its error at the save button, and
+  `actionFields()` repeats the error of `files` under the field from the
+  `data.validation` of the AJAX answer.
 - `notice_days` and `remind_days`: zero is a value («отказ — до последнего дня
   срока», «напомнить в последний день»), only an empty field is «not set».
 - The form: «Компания / Клиент» are two selects with fixed ids, both always
@@ -396,7 +420,10 @@ are described in `cms-mcp/AGENTS.md`, «CRM contracts»).
   are not tools.
 - Files are read only. A form attaches a file by a `TemporaryUploads` token of
   a web session; a bearer request has no session, so the API has no way to
-  attach one. A second signature therefore passes through the API only when the
+  attach one. `sent` therefore passes only for a contract that already has a
+  file attached by a person (the only one is taken, of several
+  `cms_storage_file_id` names one); its preview says that the CRM sends
+  nothing. A second signature therefore passes through the API only when the
   confirmation is already there (a file attached by a person, or a sending
   through ЭДО with the document number, which the API can mark).
 - A service serialized anywhere says only «указан» about a contract the
@@ -532,6 +559,14 @@ notice_days`): with the term through 31.12, notice 10 and remind 7 that day is
   signatures on stale objects, the schedule without cms-job, a department head
   and a neighbour department; `contract-daily.php` — the first and the last
   day of a reminder, zeros, the New Year, the window of «не подписан».
+- Step Д1-6: `contract-states.php` 7b — a sending without a file is refused
+  by the window and by the service for every method, with a file of the
+  window, with the only file, with several files; the card attachment (role,
+  right, feed entry, a terminated contract); `contract-review-stand.php`
+  «Д1-6» — the same through requests of the controller (the steps of the card,
+  the note of the window, a hidden contract is 404); `contract-tools.php` —
+  `sent` without a file through the API. A test that marks a sending gives it
+  a file (`$stand->token()`).
 - A check must tell a refusal from a breakage: `crm-leak-audit.php` reports an
   HTTP 5xx, an empty answer or a tool that threw a PHP or database error as
   `FAIL` («не проверено»), never as «no leak»; `refused()` of
