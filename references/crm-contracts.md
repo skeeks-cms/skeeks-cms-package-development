@@ -80,39 +80,57 @@ model events run) and writes a feed entry:
 
 | Method | Effect |
 |---|---|
-| `markSent($contract, $data)` | a record that a person sent the contract (nothing is sent): a `CmsContractSend` row, the summary, a file with role `sent`; needs a file (below); `storage_file_id` of another contract is refused (`FOREIGN_FILE_ERROR`), in the window as a field error |
+| `markSent($contract, $data)` | a record that a person sent the contract (nothing is sent): a `CmsContractSend` row, the summary, a file with role `sent`; by mail and on paper it needs a file, through ЭДО the operator and the document number (below); `storage_file_id` of another contract is refused (`FOREIGN_FILE_ERROR`), in the window as a field error |
 | `attach($contract, $tokens, $role)` | «Прикрепить файл» of the card: files with a role (`draft` by default) and the feed entry `contract_file`; allowed to whoever may edit the contract (`ACTION_ATTACH` answers as `ACTION_UPDATE`) |
-| `signOur()` / `signParty()` | the date, a file (`signed_our`, `signed_both`, or `scan` for a copy signed only by the other side); both signatures turn a draft into `active`, `start_at` defaults to the day of the second one; the second one is refused without a confirmation (below) |
+| `signOur()` / `signParty()` | the date, a file (`signed_our`, `signed_both`, or `scan` for a copy signed only by the other side); both signatures turn a draft into `active`, `start_at` defaults to the day of the second one; the second one is refused without a confirmation (below); `$edo` (operator, document number) records a sending through ЭДО in the same transaction as that confirmation |
 | `refuse($contract, $at, $side, $endsAt)` | `refusal`; `ends_at_planned` defaults to `end_at`, a contract without a term needs the date |
 | `terminate($contract, $at, $reason)` | `terminated`; draft children are closed with it, signed ones are not touched |
 | `reopen($contract)` | administrator only: back to `draft`, signatures, refusal, termination and the snapshot are cleared, the history of sendings stays |
 | `changeParentTerm($addendum, $start, $end)` | only an `addendum`: new dates of the parent and «Срок изменён доп. соглашением №» in its feed; no other term is ever merged. The acting employee must see the parent (`visibleParent()`, `PARENT_HIDDEN_ERROR`): being the responsible of the agreement is not enough — the model rule `validateParentTerm` and the service both ask |
 
-- A sending is marked only with a file (owner's decision 10.12.2026, step
-  Д1-6; the owner took a mark without a file for a letter sent by the CRM):
-  `CmsContract::sentFileError($hasNewFiles, $storageFileId)` is the one rule —
-  a file attached by the mark, a chosen file of the contract, or its only file
-  (`defaultSentFileId()`, taken by the window in `init()` and by the service);
-  several files are never guessed. The texts are `SENT_FILE_ERROR` (no file)
-  and `SENT_FILE_CHOOSE_ERROR` (several, none chosen), for every method — ЭДО
-  and paper too. Asked by `ContractActionForm::validateSentFile` (the error of
-  `files`) and by `markSent()` itself, so an API call cannot bypass it. A
-  sending written before the rule may have no file: readers do not assume one.
+- A sending names what was sent (owner's decisions 10.12.2026 and
+  11.12.2026, step Д1-6; the owner took a mark without a file for a letter
+  sent by the CRM). The one rule is `CmsContract::sentFileError($hasNewFiles,
+  $storageFileId, $method, $edoOperator, $edoExternalId)`:
+  - by mail and on paper — a file: one attached by the mark, a chosen file of
+    the contract, or its only file (`defaultSentFileId()`, taken by the window
+    in `init()` and by the service); several files are never guessed
+    (`SENT_FILE_ERROR`, `SENT_FILE_CHOOSE_ERROR`);
+  - through ЭДО — the operator and the number of the document
+    (`CmsContract::isEdoDocument()`): the signed document lies at the
+    operator, a file is optional. Without them and without a file —
+    `SENT_EDO_ERROR`, at the field of the number.
+  Asked by `ContractActionForm::validateSentFile` and by the service itself
+  (`recordSend()`), so an API call cannot bypass it. A sending may have no
+  file (ЭДО, or written before the rule): readers do not assume one;
+  `CmsContract::edoDocument()` is the latest ЭДО sending with a number.
 - Both signatures need a confirmation (owner's decision 10.12.2026):
   `CmsContract::hasSignProof()` — a file with a role of
   `CmsContractFile::SIGN_PROOF_ROLES` (`signed_both`, `scan`) or a sending
   through ЭДО with `edo_external_id`. `needsSignProof()` is true for the second
   of the two marks and for a new contract entered as `active` at once (main and
-  child documents alike); the first signature and a draft need nothing. The one
-  text is `CmsContract::SIGN_PROOF_ERROR`, said in three places because each
-  saves differently: the model rule `validateSignProof` (the form and any
-  validated save; it counts `newFiles` / `fileRoles` of the same request, so the
-  file and the status come together), `ContractActionForm::validateSignProof`
-  (the window: its own file counts) and `ContractService::sign()` after it
-  attached the files — the service saves without validation, so the rule must
-  be asked there explicitly. An API tool goes through the form and the service
-  and cannot bypass it. A scan attached with the other side's first signature
-  confirms ours later.
+  child documents alike); the first signature and a draft need nothing. The
+  rule is said in three places because each saves differently: the model rule
+  `validateSignProof` (the form and any validated save; it counts `newFiles` /
+  `fileRoles` of the same request, so the file and the status come together;
+  the text is `CmsContract::SIGN_PROOF_ERROR`), `ContractActionForm::validateSignProof`
+  (the window) and `ContractService::sign()` after it attached the files — the
+  service saves without validation, so the rule must be asked there
+  explicitly. An API tool goes through the form and the service and cannot
+  bypass it. A scan attached with the other side's first signature confirms
+  ours later.
+- The window of the second signature gives the confirmation itself
+  (11.12.2026): when `ContractActionForm::needsProof()` it shows «Чем
+  подтверждается» (`proof`: `PROOF_FILE` — a signed copy or a scan of the
+  window, `PROOF_EDO` — `edo_operator` and `edo_external_id` of the same
+  window). With ЭДО `sign()` records a sending through ЭДО on the day of the
+  signature (`recordSend()`: the history row, the summary, the snapshot, the
+  feed entry) inside its own transaction, after the row lock, and then asks
+  `hasSignProof()` as always — nothing about the rule is special-cased. The
+  ЭДО fields are ignored when no confirmation is asked. The window says one
+  short line at the field of the chosen confirmation:
+  `SIGN_PROOF_WINDOW_ERROR` (no file) or `SIGN_PROOF_EDO_ERROR` (the operator
+  or the number is missing).
 - The confirmation stays: for a contract that is not a draft the form may not
   remove the last confirming file or give it another role
   (`CmsContract::losesSignProof()`, `SIGN_PROOF_KEEP_ERROR`, the same model
@@ -255,16 +273,23 @@ model events run) and writes a feed entry:
   only through their deals get no «Договор» action: a contract has no deal.
 - The card of a draft shows three steps (file → sent → signatures), each
   marked done from the contract itself (`contractFiles`, `sent_at`, the two
-  signature marks); a child document says «документ». The styles are in the
+  signature marks); a child document says «документ». A contract without
+  files that has `edoDocument()` shows the first step done as «Документ в ЭДО:
+  оператор № …» — the document is at the operator, not missing. The styles are in the
   card view, no section-wide asset. Until Д2 nothing is sent from the CRM, and
   the card says so: the window «Отметить отправку» starts with that note, its
   button has a mark icon (not a paper plane), and the block «Файлы» has
   «Прикрепить файл» — the hidden action `attach` (`ContractActionForm` with
   `role`), so a file never needs the form of the contract.
 - The files field of an action window is an `HtmlBlock`, not an `ActiveField`:
-  a refused save names its error at the save button, and
-  `actionFields()` repeats the error of `files` under the field from the
-  `data.validation` of the AJAX answer.
+  `actionFields()` puts the error of `files` under the field from the
+  `data.validation` of the AJAX answer. The shell repeats every error at the
+  save button; when each error is shown at a visible field the same script
+  cuts that line to «Не удалось сохранить: исправьте отмеченное поле», so a
+  text is read once. An error of an `ActiveField` is also listed by the
+  standard error summary of the form. A permanent hint never repeats the
+  error; the hints of the sending window follow the chosen method
+  (`data-sx-send-need`).
 - `notice_days` and `remind_days`: zero is a value («отказ — до последнего дня
   срока», «напомнить в последний день»), only an empty field is «not set».
 - The form: «Компания / Клиент» are two selects with fixed ids, both always
@@ -420,12 +445,14 @@ are described in `cms-mcp/AGENTS.md`, «CRM contracts»).
   are not tools.
 - Files are read only. A form attaches a file by a `TemporaryUploads` token of
   a web session; a bearer request has no session, so the API has no way to
-  attach one. `sent` therefore passes only for a contract that already has a
-  file attached by a person (the only one is taken, of several
-  `cms_storage_file_id` names one); its preview says that the CRM sends
-  nothing. A second signature therefore passes through the API only when the
-  confirmation is already there (a file attached by a person, or a sending
-  through ЭДО with the document number, which the API can mark).
+  attach one. `sent` by mail or on paper therefore passes only for a contract
+  that already has a file attached by a person (the only one is taken, of
+  several `cms_storage_file_id` names one); through ЭДО with the operator and
+  the number it needs none. Its preview says that the CRM sends nothing. A
+  second signature passes through the API with a confirmation that is already
+  there (a file attached by a person, an ЭДО sending with the number) or with
+  `edo_operator` and `edo_external_id` in the signature call itself — the
+  tool sets `proof` to ЭДО and the sending is recorded with the signature.
 - A service serialized anywhere says only «указан» about a contract the
   employee does not see: the serializer of the package removes
   `cms_contract_id` (it does not null it — a record sent back would unlink the
@@ -560,8 +587,10 @@ notice_days`): with the term through 31.12, notice 10 and remind 7 that day is
   and a neighbour department; `contract-daily.php` — the first and the last
   day of a reminder, zeros, the New Year, the window of «не подписан».
 - Step Д1-6: `contract-states.php` 7b — a sending without a file is refused
-  by the window and by the service for every method, with a file of the
-  window, with the only file, with several files; the card attachment (role,
+  by the window and by the service by mail and on paper, through ЭДО it needs
+  the operator and the number and no file; with a file of the window, with
+  the only file, with several files; the second signature confirmed by ЭДО in
+  its window (active, the sending recorded, one error otherwise); the card attachment (role,
   right, feed entry, a terminated contract); `contract-review-stand.php`
   «Д1-6» — the same through requests of the controller (the steps of the card,
   the note of the window, a hidden contract is 404); `contract-tools.php` —
