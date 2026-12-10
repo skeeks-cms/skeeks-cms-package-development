@@ -333,7 +333,9 @@ Read the relevant reference completely before acting:
 - For CRM contracts («Договоры», `CmsContract`): child documents, the stored
   status versus the shown state, day values and their time zone, the actions
   of `ContractService`, the snapshot of requisites, files with roles, marks in
-  the client feed, visibility and the card tabs, read
+  the client feed, visibility and the card tabs, the contract of a service
+  (`cms_deal.cms_contract_id`), control lists of services without a contract,
+  the daily job (auto-prolongation, reminders by `eventKey`), read
   [references/crm-contracts.md](references/crm-contracts.md).
 - For adding requisites (contractors) to a company, lead or other owner with
   INN deduplication and optional DaData, and for records owned by a lead

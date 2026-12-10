@@ -1,14 +1,14 @@
 # CRM contracts («Договоры»)
 
-Verified 2026-12-10 on the skeeks.com Windows stand (`skeeks/cms`, step Д1-1:
-tables, section, card tabs, marks; an administrator and an ordinary employee,
+Verified 2026-12-10 on the skeeks.com Windows stand (`skeeks/cms`, steps Д1-1:
+tables, section, card tabs, marks, and Д1-2: the contract of a service, control
+lists, the daily job, reminders; an administrator and an ordinary employee,
 light and dark). The plan, the stages and the owner's decisions are in the
 platform plan (`platform-plan` `crm/contracts.md`, `crm/contracts-technical.md`,
 `crm/contracts-technical-d2.md`); here — only what the code does.
 
-Not built yet, so not described: the link of a service to a contract, the
-daily job (auto-prolongation, reminders), the bill and act basis (`cms-shop`),
-the API tools (`cms-mcp`), templates and numbering (Д2).
+Not built yet, so not described: the bill and act basis (`cms-shop`), the API
+tools (`cms-mcp`), templates and numbering (Д2).
 
 ## What a contract is
 
@@ -203,6 +203,120 @@ writes a feed entry:
   договора» (`parentStartAt`, `parentEndAt`), applied after the save by
   `changeParentTerm()`.
 
+## The contract of a service
+
+`cms_deal.cms_contract_id` (migration `m261210_120000`, foreign key with
+`SET NULL`): a service (`CmsDeal`) points to the contract it is provided under;
+`CmsDeal::getContract()`, `CmsContract::getDeals()`.
+
+- The column comes with a later migration than the code: every reader —
+  rules, form fields, card rows, queries, other packages — asks
+  `CmsDeal::hasContractColumn()` first (it also requires the contract tables);
+  `cms-shop` and `cms-mcp` read the attribute the same way
+  ([package-migrations.md](package-migrations.md), «New columns read by other
+  packages»).
+- The rule is `CmsDeal::validateContract()`: the contract exists, is a main one
+  (not an appendix or an agreement) and has the side of the service —
+  `CmsDeal::contractSide()`: the company of the service, and only for a service
+  without a company its person. The match with the client is checked on every
+  save, so a service moved to another client is refused until its contract is
+  changed or removed. Any status of the contract may be linked (a service often
+  starts while the contract is being signed); «only an acting signed contract»
+  is the rule of the consumer that prints a basis, not of the link.
+- What an employee may choose is `CmsDeal::availableContracts($user)`:
+  `CmsContractQuery::forManager()` + `main()` + the side, and for a
+  non-administrator a draft only when it is his own (author or responsible) or
+  already linked. It is asked only when the link changes, so a colleague can
+  edit a service linked by someone else. The form field, the card window and an
+  API tool take their lists from this one method.
+- A contract the employee does not see is never named: the list column says
+  «Указан, вам недоступен», the card «Договор указан», the form replaces the
+  field with a note, the window keeps it as an unnamed chosen option (saving the
+  window must not unlink it), the error of a refused choice does not quote it.
+  For the same reason `cms_contract_id` is **not** in the `relation_map` of the
+  service's `CmsLogBehavior`: the feed of a service is read by employees who may
+  not see the contract, so a change is logged by the id.
+- The contract card counts all services and lists only those in
+  `CmsDealQuery::forManager()` («И ещё услуг, недоступных вам: N»); a contract
+  with services is not deleted (`CmsContract::deleteError()`).
+- Interface: the field «Договор» in the block «Клиент» of the service form — an
+  `AjaxSelectModel` whose `ajax.data` sends the visible client input, as
+  `LeadLinkField` does ([entity-search.md](entity-search.md)); the third card of
+  «Участники» with «Выбрать» / «Изменить» opening the hidden action `contract`
+  — a `BackendModelUpdateAction` over a `DynamicModel` whose inline rule calls
+  `$deal->validate(['cms_contract_id'])` and whose `beforeSave` saves only that
+  attribute, so unrelated fields of an old service cannot block the link. Yii
+  binds an inline rule closure to the form model: it cannot be `static` and
+  must take the record through `use`, not through `$this`.
+
+## Control lists
+
+Lists a person works through; there are no «нет договора» notifications.
+
+- `CmsDealQuery::contractControl()`: `none`, `active_none`, `ended` (an acting
+  service whose contract is expired or terminated — the shown state through
+  `CmsContractQuery::stateCondition()`), `has`; `acting()` is «switched on and
+  not past its end». The filter «Договор» of «Услуги» and its two ready tabs
+  («Действующие без договора», «Договор истёк или расторгнут») use it.
+- Companies: the option «Есть услуги без договора» of the existing ready filter
+  (`custom` = `deals_no_contract`) and the column «Договоры» (`countContracts`,
+  acting main contracts) — correlated subqueries that keep `forManager()`
+  inside, so a number never counts records the employee does not see. Clients:
+  only the filter `deals_no_contract` (personal services, without a company).
+- A saved view keeps its own columns and filters, so migration `m261210_130000`
+  adds the column after its anchor column and appends the filter in the views
+  already saved, and inserts the two tabs once per site (a site that already has
+  a public tab with that name keeps it). A view without the anchor column (an
+  export view) is not changed. An option added to an existing select filter
+  needs no migration.
+
+## Daily job and reminders
+
+`contract\ContractDaily::run($now)` — the agent `cms/contract/daily`
+(`cmsAgent.commands` with `jobType` `cms.contract-daily`, the pattern of
+`cms/crm/protection`: with cms-job the scheduler pushes the job, without it the
+same route runs as a console command `php yii cms/contract/daily`):
+
+1. `ContractService::endRefusal()` — a refusal whose `ends_at_planned` day has
+   passed becomes terminated on that day (draft children are closed);
+2. `ContractService::prolong()` — an active main contract with
+   `is_auto_prolong` and `prolong_months` whose term is over gets the next term
+   from the day after the last one; a missed period is caught up in one feed
+   entry (`ContractFeed::TYPE_PROLONGED`, «Продлён»); a refusal, a draft, an
+   empty `prolong_months` are not prolonged;
+3. reminders (below).
+
+Both service methods re-read the row under `FOR UPDATE` and check the
+condition themselves, so two runs never prolong twice and a caller needs no
+guard. A contract without auto-prolongation is not changed when its term ends:
+«Истёк» is only the shown state.
+
+Notification kinds are core ones (`ContractDaily::notifyKinds()` inside
+`Notifications::coreKinds()`, category «Клиенты и предложения», audience
+employees): `contract.prolonged`, `contract.expired` (important),
+`contract.refusal_deadline` (important; `CmsContractQuery::CONTROL_REFUSAL_SOON`,
+the text names the last day to refuse — `ContractDaily::refusalDeadline()`),
+`contract.unsigned` (sent and not signed by both sides for 7 days, then once
+every 7 days).
+
+- The recipient is `ContractDaily::recipient()`: the responsible, otherwise the
+  author — an active employee who is in `forManager($user)` of the contract. In
+  the console that check needs a session-less `user` component set for the call
+  ([backend-notifications.md](backend-notifications.md), «Notifications created
+  by background jobs»). Today «своё» is seen without a link to the client, so
+  the check passes for both; it guards a change of that rule.
+- One event is told once by `eventKey`: `contract.<kind>:<id>:<the date the
+  event is about>` — the new `end_at`, the expired `end_at`, the `end_at` of the
+  refusal deadline; for `contract.unsigned` also the number of the 7-day step,
+  which is what makes the reminder repeat weekly and never twice in a week.
+- «Договор истёк» is told only within 30 days after the term
+  (`EXPIRED_WINDOW_DAYS`): the first run on a site with old contracts does not
+  flood, and a read notification removed by the retention does not come back.
+- The row refers to the contract by `model` (no stored URL).
+- In SQL a negation of a condition over a nullable column is written out
+  (`is_auto_prolong = 0 OR prolong_months IS NULL OR …`): `NOT (a AND b)` is
+  NULL for an empty `prolong_months` and silently hides the row.
+
 ## Migrations and tests
 
 - `m261210_100000__create_tables__cms_contract` (`RepeatableMigrationTrait`):
@@ -218,4 +332,15 @@ writes a feed entry:
   service saves, not through the form rule); a separate database:
   `contract-migrations-repeat-stand.php` (every interruption point); contracts
   are part of `crm-leak-audit.php` (sections, cards, every action, card tabs,
-  personal contracts of a person).
+  personal contracts of a person; an own service under a hidden contract).
+- Step Д1-2: `contract-deal-link-stand.php` (the rule of the link, what an
+  employee may choose, the control selections, deleting), `contract-daily.php`
+  (prolongation, the end after a refusal, every reminder once, the weekly
+  repeat; the moment of every run is passed explicitly);
+  `contract-migrations-repeat-stand.php` also covers `m261210_120000` (every
+  interruption point, the rollback refused while services are linked — on rows
+  of the test, the stand copy of `cms_deal` first loses the column) and
+  `m261210_130000` (views, tabs, a repeat, the rollback).
+- `m261210_120000` (`RepeatableMigrationTrait`) refuses its rollback while a
+  service is linked to a contract; `m261210_130000` restores the saved views
+  and removes its tabs on rollback.
