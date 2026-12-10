@@ -166,11 +166,18 @@ writes a feed entry:
   reloads the form and `applyTypeDefaults()` replaces the term and the
   prolongation; the number is typed by hand with the hint «Последний номер
   этого вида» and a warning (not a refusal) for a repeated one.
-- Files of the form: one `AttachmentsInputWidget` per role, posted as
-  `CmsContract[roleFiles][<role>][]` (`drop => false`: several fields share
-  one form). The model keeps ids, stores tokens and deletes the files removed
-  from a role in its after-save handler — not `HasStorageFileMulti`, which
+- Files of the form (owner's decision 10.12.2026 — one field, not one per
+  role): a single `AttachmentsInputWidget` posts tokens as
+  `CmsContract[newFiles][]` with the role `newFilesRole` («Проект» by
+  default); attached files are listed with a role select each,
+  `CmsContract[fileRoles][<storage file id>]` = a role or
+  `CmsContract::FILE_DELETE`. The model applies both in its after-save handler
+  and touches only files of the contract — not `HasStorageFileMulti`, which
   cannot set a role on the link row ([form-attachments.md](form-attachments.md)).
+  «Отправленный» and the signed copies normally come from the action windows.
+- The field always posts an empty value too (`<name>=''`): a form model that
+  takes its tokens turns the value into a list with a `filter` rule before
+  anything reads it (a mark without a file was a 500 otherwise).
 - An additional agreement has the optional block «Изменить срок основного
   договора» (`parentStartAt`, `parentEndAt`), applied after the save by
   `changeParentTerm()`.
