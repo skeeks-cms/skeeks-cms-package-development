@@ -330,6 +330,11 @@ Read the relevant reference completely before acting:
   `CmsDeal`), what may and may not be renamed, and the shared «Услуги» admin
   menu group, read
   [references/crm-entity-names.md](references/crm-entity-names.md).
+- For CRM contracts («Договоры», `CmsContract`): child documents, the stored
+  status versus the shown state, day values and their time zone, the actions
+  of `ContractService`, the snapshot of requisites, files with roles, marks in
+  the client feed, visibility and the card tabs, read
+  [references/crm-contracts.md](references/crm-contracts.md).
 - For adding requisites (contractors) to a company, lead or other owner with
   INN deduplication and optional DaData, and for records owned by a lead
   (phones, emails, addresses, links) and their transfer to a company, read
