@@ -1,14 +1,14 @@
 # CRM contracts («Договоры»)
 
 Verified 2026-12-10 on the skeeks.com Windows stand (`skeeks/cms`, steps Д1-1:
-tables, section, card tabs, marks, and Д1-2: the contract of a service, control
-lists, the daily job, reminders; an administrator and an ordinary employee,
-light and dark). The plan, the stages and the owner's decisions are in the
+tables, section, card tabs, marks, Д1-2: the contract of a service, control
+lists, the daily job, reminders, and Д1-3 in `skeeks/cms-shop`: the basis of a
+bill and a document; an administrator and an ordinary employee, light and
+dark). The plan, the stages and the owner's decisions are in the
 platform plan (`platform-plan` `crm/contracts.md`, `crm/contracts-technical.md`,
 `crm/contracts-technical-d2.md`); here — only what the code does.
 
-Not built yet, so not described: the bill and act basis (`cms-shop`), the API
-tools (`cms-mcp`), templates and numbering (Д2).
+Not built yet, so not described: templates and numbering (Д2).
 
 ## What a contract is
 
@@ -249,6 +249,36 @@ writes a feed entry:
   binds an inline rule closure to the form model: it cannot be `static` and
   must take the record through `use`, not through `$this`.
 
+## The basis of a bill and a document
+
+A bill and a document have no link to a contract. `cms-shop`
+`contract\BillContracts` derives it from services (the code of the package is
+described in `cms-shop/AGENTS.md`):
+
+- the contract of a bill row is the contract of its service
+  (`ShopBillItem.cms_deal_id`); a row without a service takes the contract of
+  the only service of the bill, or the one contract all services of the bill
+  share. Rows without services under different contracts have none;
+- only `BillContracts::isBasis()` is printed as «Договор №… от …»: the shown
+  state is `STATE_ACTIVE` and both signatures are there — by the marks
+  (`SIGN_BOTH`) or by `hasSignProof()` (an old contract entered as active with
+  a scan has no marks). Any other consumer that prints or exports a basis asks
+  this method instead of repeating the condition;
+- one contract for every row replaces the bill as the basis; several, or a
+  contract not for every row, print a list and never a split by rows;
+- a bill computes its basis at every print; a document made from a bill stores
+  it (`document_data`) and is not recalculated when the contract ends; a manual
+  edit of the basis fields of a document wins;
+- the other package reads `cms_contract_id` through
+  `$deal->hasAttribute('cms_contract_id')` and guards the contract class with
+  `class_exists()`: with an older `skeeks/cms` there are no contracts and every
+  form prints as before;
+- a printed form names the contract to the client and to any employee who may
+  print the bill — that is the purpose of the form. A card is different: the
+  bill and document cards list «Договор» through `BillContracts::visible()`
+  (`forManager()` of the employee, never for a guest) with a note when the
+  contract is not printed; a hidden contract is not named.
+
 ## Control lists
 
 Lists a person works through; there are no «нет договора» notifications.
@@ -269,6 +299,50 @@ Lists a person works through; there are no «нет договора» notificat
   a public tab with that name keeps it). A view without the anchor column (an
   export view) is not changed. An option added to an existing select filter
   needs no migration.
+
+## API tools (`cms-mcp`)
+
+Verified 2026-12-10 (step Д1-4: `cms-mcp` `services\CmsContractService`,
+`CmsDealService`, `tests/contract-tools.php`; the tools and their arguments
+are described in `cms-mcp/AGENTS.md`, «CRM contracts»).
+
+- The tools take the screen's path and add no rule of their own: records
+  through `forManager()` of the OAuth employee, create and update through a
+  validated `save()`, a mark through `ContractActionForm` →
+  `ContractService`. So the sign-proof rule answers `SIGN_PROOF_ERROR`
+  through the API too — for a second signature and for a contract entered as
+  active at once. The test compares lists with the model's selections
+  (`forManager()`, `state()`, `signed()`, `contractControl()`,
+  `availableContracts()`) instead of repeating their conditions.
+- A status-changing action is a dry run without `confirm`: the form is
+  validated and the answer says what will happen (the contract becomes active,
+  draft children are closed); nothing is written.
+- Marks, the snapshot and files are refused by name in create and update
+  arguments: a silently ignored `signed_party_at` would look saved.
+- Deleting and the dated actions of the daily job (`prolong`, `endRefusal`)
+  are not tools.
+- Files are read only. A form attaches a file by a `TemporaryUploads` token of
+  a web session; a bearer request has no session, so the API has no way to
+  attach one. A second signature therefore passes through the API only when the
+  confirmation is already there (a file attached by a person, or a sending
+  through ЭДО with the document number, which the API can mark).
+- A service serialized anywhere says only «указан» about a contract the
+  employee does not see: the serializer of the package removes
+  `cms_contract_id` (it does not null it — a record sent back would unlink the
+  contract) and sets `contract_hidden`. On writing, an id outside
+  `forManager()` is refused before the model with one text for a hidden and a
+  missing contract: `CmsDeal::validateContract()` words «не найден», «с другим
+  клиентом» and «недоступен» differently, which suits a form whose select
+  offers only available contracts and would tell an API caller which ids
+  exist. A hidden contract is not accepted as a list filter of services either.
+- A related contract (the parent, the replaced one) is named only inside
+  `forManager()`; the services of a contract are `getDeals()->forManager()`
+  plus the number of hidden ones, as the card.
+- No new OAuth scope (`cms.deal.*`, `cms.deal_reference.read`): a new one
+  would make every client authorize again.
+- An older core: the tools are registered only when the contract classes exist
+  and answer «migrations are not applied» without the tables; the deal tools
+  ask `CmsDeal::hasContractColumn()` through `method_exists()`.
 
 ## Daily job and reminders
 
@@ -341,6 +415,11 @@ every 7 days).
   interruption point, the rollback refused while services are linked — on rows
   of the test, the stand copy of `cms_deal` first loses the column) and
   `m261210_130000` (views, tabs, a repeat, the rollback).
+- Step Д1-3: `cms-shop/tests/bill-contract-basis.php` (which contract is a
+  basis, rows and bills, the prints, documents and the XML, the stored basis
+  after a termination, a core without the column, visibility in cards);
+  `crm-leak-audit.php` opens the own bill and document of a service under a
+  hidden contract.
 - `m261210_120000` (`RepeatableMigrationTrait`) refuses its rollback while a
   service is linked to a contract; `m261210_130000` restores the saved views
   and removes its tabs on rollback.
