@@ -337,6 +337,9 @@ Read the relevant reference completely before acting:
   (`cms_deal.cms_contract_id`), control lists of services without a contract,
   the daily job (auto-prolongation, reminders by `eventKey`), read
   [references/crm-contracts.md](references/crm-contracts.md).
+- For an ЭДО operator in any record or form (one list of codes for the CRM,
+  how a value is stored and matched, our operator by default), read
+  [references/edo-operators.md](references/edo-operators.md).
 - For adding requisites (contractors) to a company, lead or other owner with
   INN deduplication and optional DaData, and for records owned by a lead
   (phones, emails, addresses, links) and their transfer to a company, read

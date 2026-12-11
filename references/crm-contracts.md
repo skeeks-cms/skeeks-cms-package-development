@@ -90,6 +90,13 @@ model events run) and writes a feed entry:
 | `reopen($contract)` | administrator only: back to `draft`, signatures, refusal, termination and the snapshot are cleared, the history of sendings stays |
 | `changeParentTerm($addendum, $start, $end)` | only an `addendum`: new dates of the parent and «Срок изменён доп. соглашением №» in its feed; no other term is ever merged. The acting employee must see the parent (`visibleParent()`, `PARENT_HIDDEN_ERROR`): being the responsible of the agreement is not enough — the model rule `validateParentTerm` and the service both ask |
 
+- The ЭДО operator of a sending is a value of the common list
+  ([edo-operators.md](edo-operators.md)): `recordSend()` stores it through
+  `EdoOperators::normalize()`, the card, the history and the feed show
+  `CmsContractSend::$edoOperatorName`. The windows have a select and a name
+  field for «Другой» (`ContractActionForm::$edo_operator`,
+  `$edo_operator_name`, `edoOperator()`); «the operator and the number» of the
+  rules below means a code or the name of another operator.
 - A sending names what was sent (owner's decisions 10.12.2026 and
   11.12.2026, step Д1-6; the owner took a mark without a file for a letter
   sent by the CRM). The one rule is `CmsContract::sentFileError($hasNewFiles,
