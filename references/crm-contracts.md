@@ -216,7 +216,18 @@ model events run) and writes a feed entry:
   `SIGN_PROOF_KEEP_ERROR`, the same model rule), and `_saveFormFiles()` asks
   `hasSignProof()` once more after every change of the files — the save is a
   transaction on a row it has just written, so the check sees the final
-  state and a refusal rolls everything back. To replace the last copy, attach
+  state and a refusal rolls everything back. A file of a contract leaves the
+  storage only when the removal is final (step Д1-13): code that removes a
+  link — the form, a deleted draft — never calls `StorageFile::delete()`
+  itself, it calls `contract\ContractFileRemoval::schedule($storageFileId)`.
+  The link is a row a rollback brings back; the bytes are not. The file is
+  deleted after the commit of the outermost transaction
+  (`Connection::EVENT_COMMIT_TRANSACTION` — Yii raises it only there, not for
+  a savepoint) and only if no contract links to it at that moment, so a
+  nested transaction rolled back inside a committed outer one keeps its
+  file; a rollback of the outermost one drops the list; without a
+  transaction the file goes at once. The check of the confirmation runs
+  before anything is scheduled. To replace the last copy, attach
   the new one by «Подписанный экземпляр» and then remove the old one. An ЭДО
   sending with an operator, or a contract that never had a confirmation
   (entered before the rule) leave the files free; «Вернуть в работу» makes a
@@ -753,6 +764,34 @@ described in `cms-shop/AGENTS.md`):
   `dataFromBill()`, `documentBasis()` for a document without stored basis
   fields), stores it (`document_data`) and is not recalculated when the
   contract ends; a manual edit of the basis fields of a document wins;
+- the document stores the sources of that basis too (step Д1-13): the
+  service key `document_data.basis_source` = `['ids' => [contract ids]]`
+  (`BillContracts::SOURCE_KEY`, `documentSource()`). The access to the stored
+  number and date is asked of these contracts, not of the bills and services
+  the document has now — a service may be moved to another contract and the
+  basis of the bill refreshed after the document was issued
+  (`documentDataFor()`; `documentContractIds()` only tells what the document
+  relates to now). An empty list is a known «no contracts»: a basis typed by
+  hand stays visible. No key is an unknown source (a document older than the
+  rule): it is looked for among the current links only when the stored
+  number matches a contract there (`storedContractBasis()`,
+  `sourceCandidates()`, `matchSource()`), otherwise the basis is named to an
+  administrator only. m261211_170000 sets the key for older documents while
+  their links are intact and guesses nothing. The key is written by the
+  model at the insert (the contracts of the bills or services whose number
+  and date are stored), is never taken from a request, never leaves through
+  `fields()` / the API, and printing and XML do not read it;
+- a new document prefilled from a bill follows the same rule: the form of an
+  employee who does not see the contract shows the note instead of the basis
+  fields, and the insert takes the basis from the bills itself when the form
+  sent none;
+- the client of a stored document changes only when it has no bills of the
+  former client (step Д1-13): `validateBillsClient()` then checks the stored
+  links and the source bills of the rows too (`BILL_CLIENT_ERROR` at the
+  client field, nothing named). When the move is allowed, the stored
+  contract basis does not survive it: it is cleared (`withBasisSource()`),
+  the sources become «none», and the print computes the basis for the new
+  client;
 - the other package reads `cms_contract_id` through
   `$deal->hasAttribute('cms_contract_id')` and guards the contract class with
   `class_exists()`: with an older `skeeks/cms` there are no contracts and every
@@ -977,6 +1016,16 @@ notice_days`): with the term through 31.12, notice 10 and remind 7 that day is
   type, search and record, `cms_log_get`, `cms_log_stats`, the ids in the data
   of an entry, `cms_company_timeline_get`); `crm-leak-audit.php` (the journal
   calls with the proof under the administrator).
+- Step Д1-13: `bill-contract-basis.php` (the sources of a document basis
+  after the basis of the bill is refreshed: one and several contracts, the
+  source replaced by a visible contract, an unknown source, a manual basis,
+  the migration; a change of the client of an УПД, an act and a waybill),
+  `contract-review-stand.php` (the forms of a new and a stored document, the
+  card, `shop_bill_get` / `shop_document_get`), `crm-leak-audit.php` (the
+  own УПД after the recalculation, in a transaction that is rolled back) and
+  `contract-file-removal-stand.php` — the only contract test with real
+  commits (a rollback, the regular refusal, a commit, a nested transaction,
+  a deleted draft); it works on its own records and removes them.
 - Step Д1-3: `cms-shop/tests/bill-contract-basis.php` (which contract is a
   basis, rows and bills, the prints, documents and the XML, the stored basis
   after a termination, a core without the column, visibility in cards);
