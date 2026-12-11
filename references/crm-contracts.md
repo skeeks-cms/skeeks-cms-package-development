@@ -119,12 +119,20 @@ model events run) and writes a feed entry:
     ссылка на документ» (`edo_external_id`, up to
     `CmsContract::edoDocumentMax()` characters — 2000 after m261211_130000)
     is optional (owner's decision 11.12.2026): a number or a link is an
-    extra detail and decides nothing. Without the operator and without a
-    file — `SENT_EDO_ERROR`, at the field of the operator
+    extra detail and decides nothing. The operator is required on every
+    path — with a file of the window, with the only file of the contract
+    taken by itself, without files, through the API (step Д1-11): the
+    service asks it before any file is attached. Without the operator —
+    `SENT_EDO_ERROR`, at the field of the operator
     (`ContractActionForm::edoOperatorField()`: the name when «Другой» is
     chosen). A value that is an http/https link
     (`CmsContractSend::getEdoDocumentUrl()`) is shown as a link in a new
     window; a text uses `getEdoDocumentText()`.
+  The file a sending may name comes from one selection —
+  `CmsContract::sendableFiles()` / `isSendableFile()`: a file of this
+  contract, not «Другое» and not a copy signed before the sides were changed
+  (`stale_at`). The file taken by itself, the list of the window and an id
+  given by an API call all use it; the history keeps every file with its mark.
   Asked by `ContractActionForm::validateSentFile` and by the service itself
   (`recordSend()`), so an API call cannot bypass it. A sending may have no
   file (ЭДО, or written before the rule): readers do not assume one;
@@ -149,8 +157,11 @@ model events run) and writes a feed entry:
   ours later.
 - A sending and a signature need the requisites of both sides (owner's
   decision 11.12.2026): `CmsContract::requisitesError()` — the contract names
-  `contractor_id` and `our_contractor_id` (a snapshot written earlier counts;
-  a child document takes the sides of its contract and is not asked).
+  `contractor_id` and `our_contractor_id` (a snapshot written earlier counts).
+  A child document is signed and sent by the sides of its contract: for it
+  the actual requisites and the snapshot of the parent are asked — an appendix
+  or an agreement of a contract without the requisites of both sides is
+  neither signed nor sent (owner's decision 11.12.2026).
   `ContractService::markSent()` and `sign()` ask it (`requisitesGuard()`), so
   the API follows; the texts are `REQUISITES_PARTY_ERROR` /
   `REQUISITES_OUR_ERROR`. It is **not** a part of `denyReason()`: the buttons
@@ -189,12 +200,37 @@ model events run) and writes a feed entry:
   short line at the field of the chosen confirmation:
   `SIGN_PROOF_WINDOW_ERROR` (no file) or `SIGN_PROOF_EDO_ERROR` (the operator
   or the number is missing).
+- The role of a file is set by the action that attaches it and never comes
+  from a request (step Д1-11: a project sent as «scan» would confirm the
+  signatures). `CmsContract::$newFilesRole` and the role of
+  `ContractActionForm` are not safe attributes; `fileRoles` of the form is
+  filtered to removals only (`CmsContract::fileRemovals()`), and only files
+  the contract had before the save are removed (`_saveFormFiles()` reads them
+  before it attaches the new ones). What each action may give:
+  «Прикрепить файл» — the text of the contract or «Другое»
+  (`ContractService::attach()` refuses any other role), a signature window —
+  the signed copy of that signature, «Подписанный экземпляр» of a signed
+  contract — `signed_both`, a contract entered as active — its signed copy.
 - The confirmation stays: for a contract that is not a draft the form may not
-  remove the last confirming file or give it another role
-  (`CmsContract::losesSignProof()`, `SIGN_PROOF_KEEP_ERROR`, the same model
-  rule). A replacement in the same request, an ЭДО number, or a contract that
-  never had a confirmation (entered before the rule) leave the files free;
-  «Вернуть в работу» makes a draft and frees them too.
+  remove the last confirming file (`CmsContract::losesSignProof()`,
+  `SIGN_PROOF_KEEP_ERROR`, the same model rule), and `_saveFormFiles()` asks
+  `hasSignProof()` once more after every change of the files — the save is a
+  transaction on a row it has just written, so the check sees the final
+  state and a refusal rolls everything back. To replace the last copy, attach
+  the new one by «Подписанный экземпляр» and then remove the old one. An ЭДО
+  sending with an operator, or a contract that never had a confirmation
+  (entered before the rule) leave the files free; «Вернуть в работу» makes a
+  draft and frees them too.
+- Every action re-reads the contract under a row lock and asks its rules of
+  what is stored (`lockedGuard()` + `requisitesGuard()` inside the
+  transaction): the status, the requisites and the file. An object read
+  before another request signed or terminated the contract writes nothing —
+  a sending, a signature and «Прикрепить файл» alike.
+- The status of a stored contract is changed only by the service, `save(false)`
+  included: `beforeSave()` refuses a changed status and a new contract entered
+  as active without its confirmation and requisites.
+  `allowTransition(ContractService $service)` takes the service as its key —
+  it is not a lever for other code.
 - `denyReason($action, $contract, $user)` / `can()` is the one rule of what is
   allowed: card buttons, `accessCallback` of the actions and the service's own
   guard all ask it. Refusals are `ContractException` (a `UserException`).
@@ -257,6 +293,34 @@ old one acts as before.
   the windows, the service and the API refuse alike. A contract that is only
   to be replaced from a future day still acts and keeps both actions; after
   «Отменить замену» the usual rules return.
+- The start of an acting contract that has replaced another one is not
+  changed until the replacement is cancelled (owner's decision 11.12.2026):
+  the old contract was ended on the day before that start and nothing
+  recalculates it. `CmsContract::startChangeError()` is the one rule — the
+  rule of `start_at` in the form and the API, `beforeSave()` past the rules,
+  and `changeParentTerm()` / `validateParentTerm` for an agreement of the term
+  (`REPLACER_START_ERROR` says what to do: return the contract to work, cancel
+  the replacement in the old contract, sign again). The end of the term is
+  changed as before.
+- A replacement is within one side — the company, or the person client of a
+  contract without a company — one site and between main contracts
+  (`CmsContract::replaceableBy()`; the kind may differ). It is the integrity
+  of the link, asked whoever sees the other contract and without naming it:
+  when the link is set; when the side of a contract changes — the outgoing
+  link (`REPLACES_SIDE_ERROR`) and the incoming one (`REPLACED_SIDE_ERROR`: a
+  contract another one replaces keeps its side); and once more under the lock
+  in `applyReplacement()`, where a broken link stops what made the new
+  contract active (`REPLACEMENT_BROKEN_ERROR`) — a contract of one client
+  never ends a contract of another.
+- One replacer per contract is also a unique index on the non-empty
+  `replaces_contract_id` (m261211_140000, refused while the data has
+  conflicts): two drafts saved at once cannot both keep the link;
+  `CmsContract::save()` turns the refusal of the database into the error of
+  the field.
+- A database without the columns of this step does not pass the dependent
+  transitions halfway: a change of a side of a contract with signed copies or
+  sendings and the activation of a replacing contract are refused with
+  `CmsContract::NOT_MIGRATED_ERROR`. Everything else works without them.
 - `replaced_end_at` is a service attribute (`serviceAttributes()`): only the
   service writes it. The column came after the tables — read it through
   `CmsContract::hasColumn('replaced_end_at')` / `getReplacedLastDay()`.
@@ -284,6 +348,36 @@ confirmations were with other sides:
   the subject was corrected) the confirmation acts as before.
 - Any new code that reads the files or the sendings of a contract as a proof
   adds `actualCondition()`; code that only lists them shows the mark.
+
+## Hidden records in forms, feeds and answers
+
+A related record the employee does not see is not named — and not carried
+either (step Д1-11):
+
+- a form never holds the id of a hidden record in an `input` or an `option`.
+  The form of a stored child document does not post `parent_id` (it never
+  changes — the model keeps it); the window «Договор услуги» shows a hidden
+  current contract as the value `AdminCmsDealController::CONTRACT_KEEP`
+  («оставить текущий»), resolved on the server and accepted only for a service
+  that really has a hidden contract. A value from the request that names a
+  record outside what the form may offer is dropped before the fields are
+  built — on a dynamic POST reload too (`partyContractorOptions()`);
+- the text of a feed entry holds the fact and the dates; the other record is
+  in the data (`other_contract_id`, `addendum_id`) and the renderer adds it as
+  a link for a viewer who sees it. «Срок договора изменён» does not name the
+  agreement (m261211_150000 took the number out of the stored texts);
+- a column or a JSON that stores numbers of related records is filtered for
+  every serialization: `ShopBill::fields()` drops `contract_basis`, and the
+  basis stored in a document (`document_data.upd.base_document_number`, the
+  list `base_documents`, `waybill.base_document`) is given through
+  `BillContracts::documentDataFor()` — to an employee who does not see a
+  contract of the document it comes without the number
+  (`contract_basis_hidden`), in the API and in the form of the document alike;
+  a form that does not send the basis keeps the stored one. Printing and XML
+  print the contract as before;
+- `crm-leak-audit.php` looks for the numbers, for links to the cards and for
+  the ids in `input` / `option` values of the fields that name such records,
+  also inside a JSON answer, and reads the whole nested answer of a tool.
 
 ## Errors in the action windows
 
@@ -362,8 +456,8 @@ above, the text at the field. The shell itself is not changed from here.
   `hasNumberDuplicate()` stays a check over all contracts on purpose (a number
   must not repeat whoever sees the other one): it answers only yes or no.
 - A replacement is one chain (`validateReplaces`): a contract is replaced by
-  one contract, never by itself or by a contract it replaced (a cycle). The
-  date the replaced contract ends is not set — an open owner's question.
+  one contract, never by itself or by a contract it replaced (a cycle). When
+  the replaced contract ends — «Replacement of a contract» above.
 - Deleting: `CmsContract::deleteError()` — only a draft without children (and
   without services once `cms_deal.cms_contract_id` exists), and only its
   author or an administrator (`ContractService::ACTION_DELETE`). The model
@@ -385,9 +479,13 @@ above, the text at the field. The shell itself is not changed from here.
     `UserException`, the key `cms_contract_file.storage_file_id` is `RESTRICT`
     (migration `m261210_140000` corrects a database where it was `CASCADE`).
     The model removes the link first, so its own removals pass;
-  - the form attaches new files before it removes or re-roles the old ones
-    (`_saveFormFiles`): a replacement that fails in the storage leaves the old
+  - the form attaches new files before it removes the old ones
+    (`_saveFormFiles`): a save that fails in the storage leaves the old
     confirmation in place;
+  - the common list of the storage (`AdminStorageFilesController`) gives the
+    address and the preview of a file, so it follows the same rule:
+    `CmsContractFile::storageListCondition()` leaves out the files of the
+    contracts the employee does not see;
   - the bytes still lie in the public cluster (the storage has no private
     one): whoever knows the storage path reaches the file. Closing that is a
     storage decision, not a contract one.
@@ -598,6 +696,13 @@ described in `cms-shop/AGENTS.md`):
   a separate owner's decision) writes the record again by the current state —
   `BillContracts::refresh()` — with an entry in the feed of the bill that
   names no contract;
+- a document and its bills are of one client (step Д1-11):
+  `BillContracts::documentBills()` / `billOfClient()` — the basis of a
+  document, its rows and the fallback bill come only from bills of its own
+  client, so a bill of another company found in its links gives nothing. A new
+  link of that kind is refused when it is written
+  (`ShopDocument::validateBillsClient`, `ShopDocumentItem::validateSourceBill`,
+  `BILL_CLIENT_ERROR`); links already stored are neither repaired nor removed;
 - a document made from a bill takes the basis of the bill (`billBasis()` in
   `dataFromBill()`, `documentBasis()` for a document without stored basis
   fields), stores it (`document_data`) and is not recalculated when the
@@ -736,8 +841,10 @@ employees): `contract.prolonged`, `contract.expired` (important),
 `contract.refusal_deadline` (important; `CmsContractQuery::CONTROL_REFUSAL_SOON`,
 the text names the last day to refuse — `ContractDaily::refusalDeadline()`),
 `contract.unsigned` (sent and not signed by both sides for 7 days, then once
-every 7 days for `UNSIGNED_WINDOW_DAYS` = 84 days after the sending; later the
-document only stays in the list «Отправлены, не подписаны». Child documents
+every 7 days for `UNSIGNED_WINDOW_DAYS` = 84 days (12 weekly reminders) after
+the sending — the limit is the owner's decision of 11.12.2026; later the
+document only stays in the list «Отправлены, не подписаны». A replaced contract
+is not reminded at all. Child documents
 are reminded too, the text names what was sent).
 
 The refusal reminder counts days of the last day to refuse (`end_at −
@@ -804,6 +911,19 @@ notice_days`): with the term through 31.12, notice 10 and remind 7 that day is
   `contract-tools.php` (the state, `unreplace`, `stale`). A test that leaves a
   refused action re-reads the contract: the object keeps the mark the rolled
   back transaction did not store.
+- Step Д1-11 (the fixes of the release review; m261211_140000 — the unique
+  replacer, m261211_150000 — the feed texts): `contract-states.php` 7j (a
+  replacement between clients, a role in a request, stale objects, `save(false)`,
+  the ЭДО operator on every path, the files a sending may name, a database
+  without the columns, the feed of a term change),
+  `contract-review-stand.php` «Д1-11» (the ids in forms, a foreign contractor
+  in the creation form, the form and the API answer of an УПД),
+  `contract-daily.php` (В8, В9), `bill-contract-basis.php` (Б1, Б6),
+  `contract-migrations-repeat-stand.php` (the migrations of 11.12: every
+  interruption point, the rollback refused with stored marks, the readiness of
+  the columns on the real schema between two statements). A check added for a
+  fix must fail without the fix: several of these gaps were tests that took
+  the wrong behaviour for a success.
 - Step Д1-3: `cms-shop/tests/bill-contract-basis.php` (which contract is a
   basis, rows and bills, the prints, documents and the XML, the stored basis
   after a termination, a core without the column, visibility in cards);
