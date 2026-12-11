@@ -251,6 +251,12 @@ old one acts as before.
   `unreplace`, the right of editing the contract; refused while a replacer
   that is not a draft exists (`CmsContract::actingReplacer()`). A reopened
   contract loses its own `replaced_end_at` with its other marks.
+- A contract in the state `replaced` has no «Заявлен отказ» and «Расторгнуть»
+  (owner's decision 11.12.2026): `denyReason()` answers
+  `CmsContract::REPLACED_ERROR` for `refuse` and `terminate`, so the buttons,
+  the windows, the service and the API refuse alike. A contract that is only
+  to be replaced from a future day still acts and keeps both actions; after
+  «Отменить замену» the usual rules return.
 - `replaced_end_at` is a service attribute (`serviceAttributes()`): only the
   service writes it. The column came after the tables — read it through
   `CmsContract::hasColumn('replaced_end_at')` / `getReplacedLastDay()`.
