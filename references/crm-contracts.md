@@ -45,11 +45,20 @@ It is a different thing from a service (`CmsDeal`): see
   other change of the status goes through `contract\ContractService`
   (`validateStatus` refuses a changed status of an ordinary save).
 - What a person sees is `CmsContract::getState()`: draft, pending (active, the
-  start is ahead), active, refusal, expired, terminated. The list filter is
-  the same rule in SQL — `CmsContractQuery::state()` / `stateCondition()`.
-  Change both together; `tests/contract-states.php` compares them on one set.
-- `end_at` and `ends_at_planned` are the **last day**: the term is over when
-  the next day begins (`CmsContract::DAY`, `dayEnd()`, `getLastDay()`).
+  start is ahead), active, refusal, expired, replaced, terminated. The list
+  filter is the same rule in SQL — `CmsContractQuery::state()` /
+  `stateCondition()`. Change both together; `tests/contract-states.php`
+  compares them on one set.
+- `end_at`, `ends_at_planned` and `replaced_end_at` are the **last day**: the
+  term is over when the next day begins (`CmsContract::DAY`, `dayEnd()`).
+  `getOwnLastDay()` is the earlier of the term and the refusal,
+  `getReplacedLastDay()` the day a replacement ends the contract,
+  `getLastDay()` the earliest of all. A day before another day is
+  `CmsContract::dayBefore()`, never `− 86400`.
+- A contract in a refusal acts until its last day inclusive (owner's decision
+  11.12.2026): its state is `refusal` up to that day and `expired` after it.
+  Code that asks «does the contract act now» accepts both `active` and
+  `refusal` (see the basis of a bill).
 - Day values (`start_at`, `end_at`, the dates of the marks) are midnights of
   the time zone of the date field — the formatter's one. PHP's default zone
   may differ (on the stand a card built with `date()` showed the previous
@@ -188,6 +197,77 @@ model events run) and writes a feed entry:
 - An action that explains a changed attribute in its own entry passes it as
   «quiet» to the service's `save()`, so the generic «Изменение данных» entry
   does not repeat it (`start_at` at activation, both dates of a changed term).
+
+## Replacement of a contract
+
+Owner's decision 11.12.2026. `replaces_contract_id` alone changes nothing:
+while the new contract is a draft, is sent or waits for its confirmation, the
+old one acts as before.
+
+- When the new contract becomes active, `ContractService::applyReplacement()`
+  writes `replaced_end_at` of the old one — the day before the start of the
+  new one (`start_at`; without it the day the contract became active). It is
+  called in the transaction of what made the contract active: the second
+  signature (`applySign()`), a contract entered as active at once or the link
+  put into an active contract (`CmsContract::afterSave()`; a save of a
+  contract is a transaction — `transactions()`). The row of the old contract
+  is locked. Only a main contract in `active` / `refusal` is ended; child
+  documents take no part.
+- The own term of the old contract is never rewritten. The earlier of the two
+  acts, so a replacement only shortens: a contract that ends earlier anyway
+  stays «Истёк» by its own date, and auto-prolongation goes on until the
+  replacement (`prolong()` and the daily selections stop at
+  `CmsContractQuery::prolongableCondition()`: replaced on or before the last
+  day of the term — nothing to prolong, nothing to tell as expired, no
+  reminder of the refusal deadline; `endRefusal()` leaves a contract replaced
+  earlier as «Заменён»).
+- State `replaced` («Заменён»): the day of the replacement is over and it is
+  not later than the contract's own last day. Before that day the contract is
+  `active` (or `refusal`) and the card says «Заменяется … с <дата>».
+- The acting employee is not asked whether he sees the old contract: the
+  replacement was checked when the link was set (`validateReplaces()`), so a
+  signature of the new one is never blocked. Nothing is revealed either: the
+  feed entries (`contract_replaced` in the old contract, `contract_replaces`
+  in the new one) do not name the other contract in their text; its id is in
+  the data of the entry (`other_contract_id`) and `ContractLogRenderer` adds
+  it as a link only for a viewer who sees it. Texts of refusals and windows
+  follow the same rule.
+- «Вернуть в работу» of the new contract does not restore the old one (an
+  interpretation of the architecture session, not a separate owner's
+  decision): the window warns, the feed of the old contract gets a word
+  (`replacementLeft()`), and the same happens when the link is taken away
+  from an active contract. The old contract is restored by its own action
+  «Отменить замену» — `ContractService::unreplace()`, the hidden action
+  `unreplace`, the right of editing the contract; refused while a replacer
+  that is not a draft exists (`CmsContract::actingReplacer()`). A reopened
+  contract loses its own `replaced_end_at` with its other marks.
+- `replaced_end_at` is a service attribute (`serviceAttributes()`): only the
+  service writes it. The column came after the tables — read it through
+  `CmsContract::hasColumn('replaced_end_at')` / `getReplacedLastDay()`.
+
+## Confirmations after a change of the sides
+
+Owner's decision 11.12.2026. After «Вернуть в работу» the sides may be
+corrected. If a side changed — the company, the person client, or filled
+requisites of either side (`CmsContract::sidesChanged()`) — the earlier
+confirmations were with other sides:
+
+- `ContractService::resetProofs()` (called from `afterSave()`, so the form,
+  the service and the API share it) marks every signed copy and scan and
+  every sending of the contract with `stale_at`. Nothing is removed: the card
+  and the API show them with the mark «до смены сторон» (`isStale`, `stale`).
+- `hasSignProof()`, `edoDocument()`, `hasEdoSend()`, the summary of the
+  sending and the control list «Нет нашего экземпляра» count only what
+  `CmsContractFile::actualCondition()` / `CmsContractSend::actualCondition()`
+  leave. The second signature therefore needs a new copy or a new ЭДО
+  document; `BillContracts::isBasis()` uses the same `hasSignProof()`. The
+  summary `sent_at` / `send_method` is cleared: the contract with the new
+  side has not been sent.
+- Requisites put into an empty field are a completion, not a change (the rule
+  of step Д1-8): nothing is marked. Without a change of the sides (the term or
+  the subject was corrected) the confirmation acts as before.
+- Any new code that reads the files or the sendings of a contract as a proof
+  adds `actualCondition()`; code that only lists them shows the mark.
 
 ## Snapshot of requisites
 
@@ -458,16 +538,41 @@ described in `cms-shop/AGENTS.md`):
   contract of another. Writing asks the same: `ShopBill` refuses such a row
   (`billItemsData`), `ShopBillItem::validateDeal` refuses it on its own save;
 - only `BillContracts::isBasis()` is printed as «Договор №… от …»: the shown
-  state is `STATE_ACTIVE` and the signatures of both sides are confirmed —
-  the one rule of the signature mark, `hasSignProof()` (an old contract
-  entered as active with a scan has no marks; a contract with both marks whose
-  confirmation is gone is not a basis). Any other consumer that prints or
-  exports a basis asks this method instead of repeating the condition;
+  state is `STATE_ACTIVE` or `STATE_REFUSAL` (a contract in a refusal acts
+  until its last day inclusive — owner's decision 11.12.2026; the next day it
+  is `expired`) and the signatures of both sides are confirmed — the one rule
+  of the signature mark, `hasSignProof()` (an old contract entered as active
+  with a scan has no marks; a contract with both marks whose confirmation is
+  gone is not a basis; a replaced contract is not a basis). Any other consumer
+  that prints or exports a basis asks this method instead of repeating the
+  condition;
 - one contract for every row replaces the bill as the basis; several, or a
   contract not for every row, print a list and never a split by rows;
-- a bill computes its basis at every print; a document made from a bill stores
-  it (`document_data`) and is not recalculated when the contract ends; a manual
-  edit of the basis fields of a document wins;
+- the basis is written into the bill when it is issued (owner's decision
+  11.12.2026): `BillContracts::fix()` after the insert of a `ShopBill` stores
+  `shop_bill.contract_basis` (JSON: when, a fingerprint of the composition,
+  the kind, and per contract its id, name, number, date) — an empty basis too,
+  so a bill issued before the contract was signed stays with the basis «счёт».
+  The print and everything made from the bill read `BillContracts::billBasis()`
+  (the record, else the live state), never `rows()` directly: a later refusal,
+  termination, replacement, «Вернуть в работу» or another contract of the
+  service does not change an issued bill;
+- a change of the composition of the bill — its rows, services or client
+  (`BillContracts::signature()`) — is a new issue: the record is computed
+  again (`fix()` after an update of the bill; code that changes the service of
+  a row past `save()` calls `fix()` itself, as the card action «Распределение
+  по услугам» does). A save that changes nothing of the composition keeps the
+  record. A bill without a record (issued before the rule) stays without it
+  and is computed live as before — no mass migration;
+- «Обновить основание» of the bill card (`admin-cms-bill/contract-basis`, POST,
+  the right of editing the bill; an addition of the architecture session, not
+  a separate owner's decision) writes the record again by the current state —
+  `BillContracts::refresh()` — with an entry in the feed of the bill that
+  names no contract;
+- a document made from a bill takes the basis of the bill (`billBasis()` in
+  `dataFromBill()`, `documentBasis()` for a document without stored basis
+  fields), stores it (`document_data`) and is not recalculated when the
+  contract ends; a manual edit of the basis fields of a document wins;
 - the other package reads `cms_contract_id` through
   `$deal->hasAttribute('cms_contract_id')` and guards the contract class with
   `class_exists()`: with an older `skeeks/cms` there are no contracts and every
@@ -476,7 +581,15 @@ described in `cms-shop/AGENTS.md`):
   print the bill — that is the purpose of the form. A card is different: the
   bill and document cards list «Договор» through `BillContracts::visible()`
   (`forManager()` of the employee, never for a guest) with a note when the
-  contract is not printed; a hidden contract is not named.
+  contract is not printed; a hidden contract is not named. The line «Основание
+  в счёте» of the bill card and the API (`contract_basis` of a bill) come from
+  `BillContracts::cardBasis()`: the text of the contracts the employee sees
+  and only a count of the rest; the raw column is never given out:
+  `ShopBill::fields()` drops it, so `toArray()` and every API answer that
+  serializes a bill as a relation (a service, a payment, a document) cannot
+  carry the number of a hidden contract. The leak audit caught exactly this —
+  a column that stores numbers or names of related records is removed from
+  `fields()` in the same change that adds it.
 
 ## Control lists
 
@@ -643,6 +756,24 @@ notice_days`): with the term through 31.12, notice 10 and remind 7 that day is
   interruption point, the rollback refused while services are linked — on rows
   of the test, the stand copy of `cms_deal` first loses the column) and
   `m261210_130000` (views, tabs, a repeat, the rollback).
+- Step Д1-10 (m261211_110000 of `skeeks/cms`: `cms_contract.replaced_end_at`,
+  `stale_at` of files and sendings; m261211_120000 of `skeeks/cms-shop`:
+  `shop_bill.contract_basis`): `contract-states.php` section 1 (the state
+  «Заменён» in the function and in SQL), 7h (replacement: signed / not signed,
+  the start ahead, an earlier own end, auto-prolongation, the feeds without
+  the other contract, an employee who does not see the old one, reopen,
+  «Отменить замену», child documents), 7i (a change of a side after reopen:
+  old copies and the old ЭДО number do not confirm, a new copy does; no change
+  — the confirmation acts; a completion is not a change);
+  `contract-daily.php` (replaced contracts are not prolonged, told or
+  terminated); `contract-review-stand.php` «Д1-10» (the cards and windows
+  through the controller, the bill card and «Обновить основание»);
+  `bill-contract-basis.php` (a refusal up to the last day, the record of a
+  bill and everything that must not change it, the recalculation, a bill
+  without a record, the document of a bill); `cms-mcp`
+  `contract-tools.php` (the state, `unreplace`, `stale`). A test that leaves a
+  refused action re-reads the contract: the object keeps the mark the rolled
+  back transaction did not store.
 - Step Д1-3: `cms-shop/tests/bill-contract-basis.php` (which contract is a
   basis, rows and bills, the prints, documents and the XML, the stored basis
   after a termination, a core without the column, visibility in cards);
