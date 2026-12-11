@@ -121,6 +121,16 @@ model events run) and writes a feed entry:
   explicitly. An API tool goes through the form and the service and cannot
   bypass it. A scan attached with the other side's first signature confirms
   ours later.
+- A sending and a signature need the requisites of both sides (owner's
+  decision 11.12.2026): `CmsContract::requisitesError()` — the contract names
+  `contractor_id` and `our_contractor_id` (a snapshot written earlier counts;
+  a child document takes the sides of its contract and is not asked).
+  `ContractService::markSent()` and `sign()` ask it (`requisitesGuard()`), so
+  the API follows; the texts are `REQUISITES_PARTY_ERROR` /
+  `REQUISITES_OUR_ERROR`. It is **not** a part of `denyReason()`: the buttons
+  of the card stay, `ContractActionForm::validateAllowed()` says the refusal
+  and the window shows it at once. A contract entered as active needs them
+  too (the model rule `validateRequisites`).
 - Through ЭДО the sending and our signature are one action (owner's decision
   11.12.2026, step Д1-8): at an operator the signature is put when the
   document is sent, there is no stamp and no scan. `markSent()` takes
@@ -185,6 +195,18 @@ model events run) and writes a feed entry:
   signed one); later marks and edits do not rewrite it. Read through
   `getOurRequisites()` / `getPartyRequisites()` («the snapshot, otherwise the
   live contractor», `is_snapshot` tells which).
+- The requisites of the sides are put by the model, not typed every time
+  (`beforeValidate()`, so the form, the service and the API alike): the only
+  requisites of the chosen side (`partyContractorIds()`) and our default ones
+  (`defaultOurContractorId()`). Several requisites of the side need a choice
+  (`REQUISITES_CHOOSE_ERROR` at the field); a side without requisites may
+  have a draft — the form and the card warn with a link to the client.
+- Filling an empty value is not a change of the sides: a contract with a
+  snapshot (or with child documents) whose `contractor_id` or
+  `our_contractor_id` is empty — sent before the requisites were asked for —
+  can be completed, `beforeSave()` then writes the missing side of the
+  snapshot and leaves the other side and `snapshot_at` alone; the form keeps
+  only the empty select open. A filled value is never changed or emptied.
 - With a snapshot, or with child documents, the side and the contractors of a
   main contract cannot be changed (`validateSide`); with linked services the
   side cannot (a service is provided to the client of its contract). When the
@@ -644,6 +666,12 @@ notice_days`): with the term through 31.12, notice 10 and remind 7 that day is
   the note of the window, a hidden contract is 404); `contract-tools.php` —
   `sent` without a file through the API. A test that marks a sending gives it
   a file (`$stand->token()`).
+- The form of a contract keeps «Файлы» right under the sides and the subject,
+  above the term and the reminders; a file is optional at creation.
+- The fixture `$stand->contract()` gives the side requisites unless the test
+  names `contractor_id` itself (null — a side without chosen requisites):
+  most tests mark sendings and signatures. `contract-states.php` 7f and
+  `contract-review-stand.php` «Д1-8. реквизиты…» check the rule itself.
 - Step Д1-8: `contract-states.php` 7e — ЭДО with the mark (both records, one
   transaction, no file), without it, another method, a contract signed by us,
   the other side signed first (active with the ЭДО document, refused and
