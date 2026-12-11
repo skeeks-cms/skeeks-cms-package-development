@@ -27,7 +27,9 @@ It is a different thing from a service (`CmsDeal`): see
   `getReplacedBy()`.
 - Files: `CmsContractFile` (`cms_contract_file`) with `role` — a **string**
   (`draft`, `sent`, `signed_our`, `signed_both`, `scan`, `other`); a later stage
-  or a package adds its own roles without a migration.
+  or a package adds its own roles without a migration. A role is written by
+  the action that attached the file; a person sees only the kind («Договор»,
+  «Подписанный экземпляр», «Другое» — «Interface» below).
 - Sendings: `CmsContractSend` (`cms_contract_send`), one row per sending;
   `sent_at` / `send_method` of the contract are the summary of the latest one
   by its date.
@@ -297,15 +299,41 @@ model events run) and writes a feed entry:
   reloads the form and `applyTypeDefaults()` replaces the term and the
   prolongation; the number is typed by hand with the hint «Последний номер
   этого вида» and a warning (not a refusal) for a repeated one.
+- The kind of a file is set by the action, a person never chooses it (owner's
+  decision 11.12.2026, step Д1-7; the roles in the database, the rules of the
+  confirmation and of a sending, and the API are unchanged):
+  - what a person sees is the kind, not the role —
+    `CmsContractFile::kindName()`: `draft` and `sent` are «Договор»,
+    `signed_both` and `scan` are «Подписанный экземпляр», `signed_our` is
+    «Подписанный экземпляр (только нами)», `other` and any unknown role are
+    «Другое». The card groups by it (`CmsContract::getFilesByKind()`); a role
+    list (`roles()`, `roleName()`) is for the API and code, not for a screen;
+  - a regular upload — the form of the contract and «Прикрепить файл» of the
+    card — is the text of the contract (`draft`). The only choice is the
+    checkbox «Это не текст договора» (`CmsContract::$newFilesOther`,
+    `ContractActionForm::$other`) → `other`;
+  - a signed copy comes from an action: the windows of the signatures (the
+    role by which signature it is), the form of a contract entered as active
+    at once (`newFilesResolvedRole()` gives `signed_both` — that file is its
+    confirmation), and, once both sides have signed and those windows are
+    gone, «Подписанный экземпляр» of the card (`ContractService::attachSigned()`,
+    `ACTION_ATTACH_SIGNED`; refused for a draft). Without the last one the
+    list «Нет нашего экземпляра» and a replacement of the only scan had no way
+    to be resolved;
+  - `other` is not what is sent: `CmsContract::sendableFiles()` leaves it out
+    of `defaultSentFileId()`, of «several files» in `sentFileError()` and of
+    the select of the sending window.
 - Files of the form (owner's decision 10.12.2026 — one field, not one per
   role): a single `AttachmentsInputWidget` posts tokens as
-  `CmsContract[newFiles][]` with the role `newFilesRole` («Проект» by
-  default); attached files are listed with a role select each,
-  `CmsContract[fileRoles][<storage file id>]` = a role or
-  `CmsContract::FILE_DELETE`. The model applies both in its after-save handler
-  and touches only files of the contract — not `HasStorageFileMulti`, which
-  cannot set a role on the link row ([form-attachments.md](form-attachments.md)).
-  «Отправленный» and the signed copies normally come from the action windows.
+  `CmsContract[newFiles][]`; attached files are listed with their kind and a
+  remove button that writes `CmsContract::FILE_DELETE` into the hidden
+  `CmsContract[fileRoles][<storage file id>]` (empty — the file stays; the
+  file is removed when the form is saved, a second click takes the mark back).
+  `fileRoles` still accepts a role from code. The model applies both in its
+  after-save handler and touches only files of the contract — not
+  `HasStorageFileMulti`, which cannot set a role on the link row
+  ([form-attachments.md](form-attachments.md)). The rule of the last
+  confirmation (`losesSignProof()`) answers a removal as before.
 - The field always posts an empty value too (`<name>=''`): a form model that
   takes its tokens turns the value into a list with a `filter` rule before
   anything reads it (a mark without a file was a 500 otherwise).
@@ -596,6 +624,12 @@ notice_days`): with the term through 31.12, notice 10 and remind 7 that day is
   the note of the window, a hidden contract is 404); `contract-tools.php` —
   `sent` without a file through the API. A test that marks a sending gives it
   a file (`$stand->token()`).
+- Step Д1-7: `contract-states.php` 7d — the caption of every role, an upload
+  of the form without a role, the checkbox, `other` and a sending, a signed
+  copy only from an action, the removal mark and the rule of the last
+  confirmation; `contract-review-stand.php` «Д1-7» — the same through
+  requests (no role select in the form and the windows, the captions of the
+  card, `attach-signed`).
 - A check must tell a refusal from a breakage: `crm-leak-audit.php` reports an
   HTTP 5xx, an empty answer or a tool that threw a PHP or database error as
   `FAIL` («не проверено»), never as «no leak»; `refused()` of
