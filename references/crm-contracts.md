@@ -715,13 +715,28 @@ described in `cms-shop/AGENTS.md`):
   (the record, else the live state), never `rows()` directly: a later refusal,
   termination, replacement, «Вернуть в работу» or another contract of the
   service does not change an issued bill;
-- a change of the composition of the bill — its rows, services or client
-  (`BillContracts::signature()`) — is a new issue: the record is computed
-  again (`fix()` after an update of the bill; code that changes the service of
-  a row past `save()` calls `fix()` itself, as the card action «Распределение
-  по услугам» does). A save that changes nothing of the composition keeps the
-  record. A bill without a record (issued before the rule) stays without it
-  and is computed live as before — no mass migration;
+- the record is computed again automatically only when what the basis
+  depends on changes (owner's decision 11.12.2026, step Д1-12): the client of
+  the bill, the services of the bill, the service of a row — a row with a
+  service added or removed too. That is all `BillContracts::signature()`
+  holds (`SIGNATURE_VERSION` 2). The name, quantity, price, amount and product
+  of a row, the order of rows and rows without a service do not touch the
+  record: a typo corrected after a termination keeps the printed basis.
+  `fix()` runs after an update of the bill; code that changes the service of a
+  row past `save()` calls `fix()` itself, as the card action «Распределение по
+  услугам» does. A recalculation that changed the basis leaves an entry in the
+  feed of the bill (`BillContracts::note()`, no contract numbers — the feed is
+  read by employees who may not see the contract); one that gave the same
+  basis writes nothing;
+- a record without a version keeps the earlier signature (whole rows —
+  `legacySignature()`). It is moved to the new one without a recalculation
+  when the bill has not changed since the record was made (`upgrade()`): by
+  m261211_160000 in advance and by `fix()` at the first save. A record whose
+  earlier signature does not match is recalculated by the next save, as the
+  earlier rule would have done. When a signature formula changes again: a new
+  version, the old formula kept for this comparison, and a migration — never
+  a recalculation caused by the formula itself. A bill without a record
+  (issued before the rule) stays without it and is computed live as before;
 - «Обновить основание» of the bill card (`admin-cms-bill/contract-basis`, POST,
   the right of editing the bill; an addition of the architecture session, not
   a separate owner's decision) writes the record again by the current state —
