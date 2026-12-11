@@ -114,18 +114,28 @@ model events run) and writes a feed entry:
     the contract, or its only file (`defaultSentFileId()`, taken by the window
     in `init()` and by the service); several files are never guessed
     (`SENT_FILE_ERROR`, `SENT_FILE_CHOOSE_ERROR`);
-  - through ЭДО — the operator and the number of the document
-    (`CmsContract::isEdoDocument()`): the signed document lies at the
-    operator, a file is optional. Without them and without a file —
-    `SENT_EDO_ERROR`, at the field of the number.
+  - through ЭДО — the operator (`CmsContract::isEdoDocument()`): the signed
+    document lies at the operator, a file is optional. The field «Номер или
+    ссылка на документ» (`edo_external_id`, up to
+    `CmsContract::edoDocumentMax()` characters — 2000 after m261211_130000)
+    is optional (owner's decision 11.12.2026): a number or a link is an
+    extra detail and decides nothing. Without the operator and without a
+    file — `SENT_EDO_ERROR`, at the field of the operator
+    (`ContractActionForm::edoOperatorField()`: the name when «Другой» is
+    chosen). A value that is an http/https link
+    (`CmsContractSend::getEdoDocumentUrl()`) is shown as a link in a new
+    window; a text uses `getEdoDocumentText()`.
   Asked by `ContractActionForm::validateSentFile` and by the service itself
   (`recordSend()`), so an API call cannot bypass it. A sending may have no
   file (ЭДО, or written before the rule): readers do not assume one;
-  `CmsContract::edoDocument()` is the latest ЭДО sending with a number.
+  `CmsContract::edoDocument()` is the latest ЭДО sending that names its
+  operator (`CmsContractSend::edoDocumentCondition()`).
 - Both signatures need a confirmation (owner's decision 10.12.2026):
   `CmsContract::hasSignProof()` — a file with a role of
   `CmsContractFile::SIGN_PROOF_ROLES` (`signed_both`, `scan`) or a sending
-  through ЭДО with `edo_external_id`. `needsSignProof()` is true for the second
+  through ЭДО that names the operator (11.12.2026: the number is no longer a
+  condition, so every ЭДО sending with an operator confirms — older ones
+  too). `needsSignProof()` is true for the second
   of the two marks and for a new contract entered as `active` at once (main and
   child documents alike); the first signature and a draft need nothing. The
   rule is said in three places because each saves differently: the model rule
@@ -170,8 +180,8 @@ model events run) and writes a feed entry:
 - The window of the second signature gives the confirmation itself
   (11.12.2026): when `ContractActionForm::needsProof()` it shows «Чем
   подтверждается» (`proof`: `PROOF_FILE` — a signed copy or a scan of the
-  window, `PROOF_EDO` — `edo_operator` and `edo_external_id` of the same
-  window). With ЭДО `sign()` records a sending through ЭДО on the day of the
+  window, `PROOF_EDO` — `edo_operator` of the same window, `edo_external_id`
+  optional). With ЭДО `sign()` records a sending through ЭДО on the day of the
   signature (`recordSend()`: the history row, the summary, the snapshot, the
   feed entry) inside its own transaction, after the row lock, and then asks
   `hasSignProof()` as always — nothing about the rule is special-cased. The
@@ -268,6 +278,19 @@ confirmations were with other sides:
   the subject was corrected) the confirmation acts as before.
 - Any new code that reads the files or the sendings of a contract as a proof
   adds `actualCondition()`; code that only lists them shows the mark.
+
+## Errors in the action windows
+
+The windows of the actions are `BackendModelUpdateAction` over
+`ContractActionForm`. The shell (`cms-backend`: `actions/views/model-update.php`
+prints `errorSummary` above the fields and again under the buttons;
+`widgets/ActiveFormAjaxBackend` puts `.sx-form-submit-error` beside the save
+button) is made for long forms. A short window would show one refusal four
+times, so `AdminCmsContractController::actionFields()` registers for every
+action window: CSS that hides the second summary and puts the line under the
+button, and the script that cuts that line to «Не удалось сохранить: исправьте
+отмеченное поле.» when every error is shown at a visible field. One summary
+above, the text at the field. The shell itself is not changed from here.
 
 ## Snapshot of requisites
 
@@ -637,11 +660,12 @@ are described in `cms-mcp/AGENTS.md`, «CRM contracts»).
   a web session; a bearer request has no session, so the API has no way to
   attach one. `sent` by mail or on paper therefore passes only for a contract
   that already has a file attached by a person (the only one is taken, of
-  several `cms_storage_file_id` names one); through ЭДО with the operator and
-  the number it needs none. Its preview says that the CRM sends nothing. A
+  several `cms_storage_file_id` names one); through ЭДО with the operator it
+  needs none. Its preview says that the CRM sends nothing. A
   second signature passes through the API with a confirmation that is already
-  there (a file attached by a person, an ЭДО sending with the number) or with
-  `edo_operator` and `edo_external_id` in the signature call itself — the
+  there (a file attached by a person, an ЭДО sending with the operator) or
+  with `edo_operator` (and optionally `edo_external_id`) in the signature
+  call itself — the
   tool sets `proof` to ЭДО and the sending is recorded with the signature.
 - A service serialized anywhere says only «указан» about a contract the
   employee does not see: the serializer of the package removes
