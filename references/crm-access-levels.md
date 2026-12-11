@@ -186,6 +186,14 @@ One place decides, everything uses it:
   `model_code` values of `cms_log` (the class of the record), short id lists
   through `CmsLogQuery::feedIds()`. New code that reads `cms_log` across
   records for an employee adds this condition instead of a filter of its own;
+- `feedReadCondition($user, $record, $table)` — the feed of a company or a
+  person read outside its card (`cms_crm_history_get`,
+  `FeedHistorySource`): the limit of the card (`feedCondition()`) and, for
+  everybody but an administrator, the entries of other records (contracts,
+  proposals — `foreignEntryConditions()`) only for records the employee
+  sees. A reader of a client feed that applies neither gave a «Свои сделки»
+  employee the comments of the client and the marks of hidden contracts
+  (step Д1-14);
 - `canPinLog($user, $log)` (`AdminCmsLogController::togglePin()`): a deal
   comment — `CmsLead::canBeWorkedBy()`, a company or person comment —
   `canEditClientRecord()`, other records keep their rules;

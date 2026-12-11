@@ -412,6 +412,45 @@ either (step Д1-11):
   filter that selects nothing (`model_code` of `cms_log` is the class of the
   record, not a short code) looked like «no leak» until step Д1-12.
 
+## Where the requisites of a contract are kept or copied
+
+The number, the date and the id of a contract are never named to an employee
+who does not see the contract (`CmsContractQuery::forManager()`); printing
+and XML of a document are the exception. Step Д1-14 went through every place
+they leave the row of the contract — check this list at any new output, and
+add the new place here and to `crm-leak-audit.php`:
+
+| Place | What is there | Read by | Rule |
+|---|---|---|---|
+| `shop_bill.contract_basis` | id, number, date | card, API | `BillContracts::cardBasis()`; never raw: `ShopBill::fields()`, `recordData()`; not searched (`ShopBillQuery::search()`), not a grid column (`gridAutoColumnsExcluded()`), not journalled (`no_log_fields`) |
+| `shop_document.document_data` (the basis, `basis_source`) | number, date, ids | form, card, API | `BillContracts::documentDataFor()` by the stored sources; `ShopDocument::fields()` drops the key |
+| journal of a document (`cms_log`) | — | feed, `cms_log_*` | the contract basis and the sources are not written at all (`ShopDocument::documentDataForLog()`, a fact «Основание-договор: изменено»); m261211_190000 cleaned the stored entries |
+| `cms_deal.cms_contract_id` | id | card, list, form, API | `seesContract()`, `CONTRACT_KEEP`, `recordData()` masks it; not an automatic column |
+| journal of a service | — | feed, `cms_log_*` | no id: `no_log_fields` + the fact «Договор: указан / не указан / указан другой» (`CmsDeal::contractChangeForLog()`); m261211_200000 |
+| `cms_contract.parent_id`, `replaces_contract_id` | ids | card, API, list | `visible*()`; `no_log_fields`; not automatic columns; m261211_200000 took them out of older entries |
+| marks of a contract (`ContractFeed`) | `sub_model_as_text`, the text, `other_contract_id`, `addendum_id` | client feed, contract card, `cms_log_*`, `cms_company_timeline_get`, `cms_crm_history_get` | `CmsLogFeedVisibilityInterface` in `feedCondition()`, `journalCondition()` and `feedReadCondition()`; `ContractLogRenderer::visibleContract()`; `CmsActivityService::entryData()` |
+| notifications of the daily job | the contract as a label, the text of «не подписан» | bell, deliveries | sent to who sees the contract at that moment; not asked again later (open, below) |
+| files of a contract | names with the number | card, storage list, API | `CmsContractFile::storageFileDenied()` / `storageListCondition()`; the storage itself is public by address until the private storage |
+| printing, PDF, XML | number, date | print | allowed; rendered per request, nothing is stored |
+
+Mechanisms to reuse instead of a filter of one's own:
+
+- a part of a journalled value that names another record:
+  `CmsLogBehavior::$log_value_filters` (applied to the new and the former
+  value before they are compared) and `$log_extra_changes` (a fact without
+  values, asked also when nothing else changed);
+- a service column or an id that must not become a grid column or reach the
+  export: `gridAutoColumnsExcluded()` of the model (`GridView`);
+- a search over all columns (`CmsActiveQuery::search()`) reads service
+  columns too — a query of a model with such a column overrides it;
+- a feed read outside a card: `CrmAccess::feedReadCondition()` (the limit of
+  the card plus the entries of other records only for records the employee
+  sees) — `cms_crm_history_get`.
+
+Open, named and not changed: a notification about a contract keeps the label
+of the contract for an employee who has lost the access since it was sent;
+the public print of a document by its code works for a draft too.
+
 ## Errors in the action windows
 
 The windows of the actions are `BackendModelUpdateAction` over
@@ -765,8 +804,24 @@ described in `cms-shop/AGENTS.md`):
   fields), stores it (`document_data`) and is not recalculated when the
   contract ends; a manual edit of the basis fields of a document wins;
 - the document stores the sources of that basis too (step Д1-13): the
-  service key `document_data.basis_source` = `['ids' => [contract ids]]`
-  (`BillContracts::SOURCE_KEY`, `documentSource()`). The access to the stored
+  service key `document_data.basis_source` (`BillContracts::SOURCE_KEY`,
+  `documentSource()`) with an explicit state (step Д1-14) — `known` (the list
+  of contract ids), `manual` (no contracts: the basis was typed by hand, or
+  the document has no contract basis), `unknown` (an older document whose
+  contract was not found). An empty list alone means nothing: a contract may
+  have no number, and a match by the number then finds nobody. At the insert
+  the contracts of the basis of the bills are carried over by their ids from
+  the record of the bill, not recognised by the number; what was typed by
+  hand is matched only against contracts the acting employee sees (a guess
+  of a hidden number is neither stored nor confirmed). m261211_180000 gives
+  the state to documents written before, and a list of ids kept by an
+  earlier format is accepted only when its contracts cover every stored row
+  of the basis (`BillContracts::confirmedSource()`): step Д1-13 kept a
+  partial match too, so a basis of two contracts could keep one id — and an
+  employee who sees that one contract would get both rows. Not confirmed —
+  `unknown`. m261211_210000 re-checks what was already marked `known`. A
+  migration of a stored access rule never promotes a partial record to a
+  complete one. The access to the stored
   number and date is asked of these contracts, not of the bills and services
   the document has now — a service may be moved to another contract and the
   basis of the bill refreshed after the document was issued
@@ -1026,6 +1081,17 @@ notice_days`): with the term through 31.12, notice 10 and remind 7 that day is
   `contract-file-removal-stand.php` — the only contract test with real
   commits (a rollback, the regular refusal, a commit, a nested transaction,
   a deleted draft); it works on its own records and removes them.
+- Step Д1-14: `bill-contract-basis.php` (a contract without a number: the
+  source by the id of the bill basis, several contracts, a manual date, the
+  states and their migration; the journal of a document and of a bill, the
+  stored entries; the search of bills; a guessed number),
+  `contract-review-stand.php` (a limited employee through the real
+  controller and the API services: the journal of an УПД, an УПД by a
+  contract without a number), `contract-deal-link-stand.php` (the journal of
+  a service, the migration of the ids), `contract-tools.php`
+  (`cms_crm_history_get` by levels), `crm-leak-audit.php` (the journal of the
+  own УПД, an УПД by a contract without a number, the history of the client).
+  A check of a list proves itself under the administrator.
 - Step Д1-3: `cms-shop/tests/bill-contract-basis.php` (which contract is a
   basis, rows and bills, the prints, documents and the XML, the stored basis
   after a termination, a core without the column, visibility in cards);
