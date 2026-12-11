@@ -121,6 +121,26 @@ model events run) and writes a feed entry:
   explicitly. An API tool goes through the form and the service and cannot
   bypass it. A scan attached with the other side's first signature confirms
   ours later.
+- Through ЭДО the sending and our signature are one action (owner's decision
+  11.12.2026, step Д1-8): at an operator the signature is put when the
+  document is sent, there is no stamp and no scan. `markSent()` takes
+  `sign_our`: for the method ЭДО it locks the row, records the sending
+  (`recordSend()`) and our signature of the same day (`applySign()`, shared
+  with `sign()`) in one transaction, with no signed file; the feed gets the
+  two ordinary entries. The rules stay where they were:
+  - both rights are asked — `ACTION_SENT` and `ACTION_SIGN_OUR`
+    (`denyReason()`); without the second the whole mark is refused;
+  - another method with `sign_our` is refused (`SIGN_WITH_SEND_ERROR`); a
+    contract we have signed already just gets the sending;
+  - when the other side signed earlier, this signature is the second one and
+    needs the usual confirmation — the ЭДО document of the same mark
+    (operator and number) gives it; without it the mark is refused and the
+    sending is not left behind.
+  `ContractActionForm::$sign_our` is **off** by default: the window of the
+  card switches it on when it builds the form (`canSignWithSend()`), an API
+  call asks for it explicitly, so existing calls do not start signing.
+  `signsWithSend()` is what the form passes on — the mark left on with
+  another method in the window is simply not used.
 - The window of the second signature gives the confirmation itself
   (11.12.2026): when `ContractActionForm::needsProof()` it shows «Чем
   подтверждается» (`proof`: `PROOF_FILE` — a signed copy or a scan of the
@@ -624,6 +644,19 @@ notice_days`): with the term through 31.12, notice 10 and remind 7 that day is
   the note of the window, a hidden contract is 404); `contract-tools.php` —
   `sent` without a file through the API. A test that marks a sending gives it
   a file (`$stand->token()`).
+- Step Д1-8: `contract-states.php` 7e — ЭДО with the mark (both records, one
+  transaction, no file), without it, another method, a contract signed by us,
+  the other side signed first (active with the ЭДО document, refused and
+  nothing left without it), no right to sign (the service replaced in the
+  container for the check); `contract-review-stand.php` «Д1-8» — the window
+  and the steps of the card through requests; `contract-tools.php` — the API
+  default is off.
+- The steps of a draft card name both ways before a sending («Через ЭДО:
+  подпишите и отправьте у оператора… печать и скан не нужны. Почтой или на
+  бумаге: подпишите, приложите скан…»); after an ЭДО sending signed by us the
+  third step is «Дождитесь подписи контрагента в ЭДО и отметьте её». A
+  signature window of a contract with an ЭДО sending (`hasEdoSend()`) says
+  that no file is needed.
 - Step Д1-7: `contract-states.php` 7d — the caption of every role, an upload
   of the form without a role, the checkbox, `other` and a sending, a signed
   copy only from an action, the removal mark and the rule of the last
