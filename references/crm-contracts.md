@@ -259,6 +259,24 @@ old one acts as before.
   contract is a transaction — `transactions()`). The row of the old contract
   is locked. Only a main contract in `active` / `refusal` is ended; child
   documents take no part.
+- The replacement is applied whichever of the two contracts becomes active
+  later (step Д1-12). When the old one becomes active while its replacer acts
+  already — the replacer was signed first, or the replaced contract was
+  returned to work and signed again — `applySign()` calls
+  `applyReplacementOf()`: it finds the acting replacer and runs the same
+  `applyReplacement()` with all its checks. The date is by the current start
+  of the replacer, so a start that has come makes the contract «Заменён» at
+  once; both feeds get the usual entries. A draft becomes active only by its
+  second signature, and a contract entered as active at once is new — nothing
+  refers to it yet. In this order a link that is not within one side is not
+  applied and does not stop the signature of the old contract (its signer
+  cannot repair a link of another contract). «Вернуть в работу» of a replaced
+  contract is therefore not a way around «Отменить замену»: the mark goes
+  with the draft and comes back with the second signature.
+- The row of a contract under a lock is read by the locking query itself
+  (`CmsContract::findLocked()`, `refreshLocked()`): a plain read after
+  `SELECT id … FOR UPDATE` comes from the snapshot of a transaction that has
+  read before and misses what was committed while it waited.
 - The own term of the old contract is never rewritten. The earlier of the two
   acts, so a replacement only shortens: a contract that ends earlier anyway
   stays «Истёк» by its own date, and auto-prolongation goes on until the
@@ -378,6 +396,10 @@ either (step Д1-11):
 - `crm-leak-audit.php` looks for the numbers, for links to the cards and for
   the ids in `input` / `option` values of the fields that name such records,
   also inside a JSON answer, and reads the whole nested answer of a tool.
+  A check of a list proves itself: the same call under the administrator must
+  return the control record, otherwise the place counts as not checked — a
+  filter that selects nothing (`model_code` of `cms_log` is the class of the
+  record, not a short code) looked like «no leak» until step Д1-12.
 
 ## Errors in the action windows
 
@@ -508,6 +530,15 @@ above, the text at the field. The shell itself is not changed from here.
   sub-record is the contract, so the contract card shows them too.
 - The renderer implements `CmsLogFeedVisibilityInterface`: a limited client
   feed shows only the marks of contracts in `forManager($user)`.
+- The journal read without a card (the API tools `cms_log_list`,
+  `cms_log_get`, `cms_log_stats`) gives a mark of a contract only to who sees
+  the contract — `CrmAccess::journalCondition()`, the one rule of the journal
+  across records ([crm-access-levels.md](crm-access-levels.md)); an entry
+  outside it is answered as a missing one.
+- The data of an entry is filtered too: `other_contract_id` and `addendum_id`
+  of a contract the employee does not see are not given by the API
+  (`CmsActivityService::entryData()`), like `replaces_contract_id` and
+  `parent_id` of the contract tools.
 - The «Активность» tab of a company and of a person (`getLogs()`) includes the
   contracts' own entries as an id list (`CmsLogQuery::feedIds()`).
 
@@ -924,6 +955,13 @@ notice_days`): with the term through 31.12, notice 10 and remind 7 that day is
   the columns on the real schema between two statements). A check added for a
   fix must fail without the fix: several of these gaps were tests that took
   the wrong behaviour for a success.
+- Step Д1-12: `contract-states.php` 7k (the old contract signed after the new
+  one: returned to work and signed again, a draft signed second, a terminated
+  and a draft replacer, the start of the replacer before and after);
+  `cms-mcp` `contract-tools.php` «the journal» (every level: `cms_log_list` by
+  type, search and record, `cms_log_get`, `cms_log_stats`, the ids in the data
+  of an entry, `cms_company_timeline_get`); `crm-leak-audit.php` (the journal
+  calls with the proof under the administrator).
 - Step Д1-3: `cms-shop/tests/bill-contract-basis.php` (which contract is a
   basis, rows and bills, the prints, documents and the XML, the stored basis
   after a termination, a core without the column, visibility in cards);

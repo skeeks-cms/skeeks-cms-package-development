@@ -165,6 +165,27 @@ One place decides, everything uses it:
   proposal id in `data` among `CmsProposalQuery::forManager()`) adds the
   condition for `deal`/`edit` and for a client without the main one seen by a
   head;
+- `journalCondition($user, $table)` — the journal across records, read
+  without a card (the API tools `cms_log_list`, `cms_log_get`,
+  `cms_log_stats` of `cms-mcp`, `CmsActivityService::journalQuery()`): an
+  entry is given to who sees it in the feed of a card, never wider; null — no
+  limit (an administrator). An entry of a record with a card of its own (a
+  deal, a service, a task, a project, a bill, a payment, a document, a
+  contract) — by the `forManager()` scope of that record; an entry of a
+  company or a person — when the employee sees the whole client (a `full`
+  link of him or a subordinate; an employee card is not limited, as in
+  `feedCondition()`); an entry of a `CmsLogFeedVisibilityInterface` type —
+  only of a record the employee sees, and then also in a client he does not
+  see whole (the card of that record shows it). A limited feed of one client
+  (`deal`/`edit`, a client without the main one) needs the client and stays a
+  rule of the card: its client's own entries are read through the card tools
+  (`cms_company_timeline_get`, `cms_crm_history_get`), not through the
+  journal. A record whose query has no `forManager()` (site content) is not
+  limited; an entry of an unknown record is not given; an entry outside the
+  rule is answered as a missing one. The record classes are the distinct
+  `model_code` values of `cms_log` (the class of the record), short id lists
+  through `CmsLogQuery::feedIds()`. New code that reads `cms_log` across
+  records for an employee adds this condition instead of a filter of its own;
 - `canPinLog($user, $log)` (`AdminCmsLogController::togglePin()`): a deal
   comment — `CmsLead::canBeWorkedBy()`, a company or person comment —
   `canEditClientRecord()`, other records keep their rules;
