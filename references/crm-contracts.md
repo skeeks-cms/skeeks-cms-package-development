@@ -106,6 +106,30 @@ model events run) and writes a feed entry:
   field for «Другой» (`ContractActionForm::$edo_operator`,
   `$edo_operator_name`, `edoOperator()`); «the operator and the number» of the
   rules below means a code or the name of another operator.
+- The contract itself must be in the CRM before any mark of a sending — by
+  any way, ЭДО too — and before any signature (owner's remark 12.12.2026,
+  step Д1-15; it narrows the addition of Д1-6 «with ЭДО no file is needed»:
+  what ЭДО does not need is the signed copy). «The file of the contract» is
+  one function, `CmsContract::hasContractFile()`: a file of the selection
+  `sendableFiles()` — the text, the sent file, a signed copy or a scan; not
+  «Другое», not a copy made before the sides were changed; the files of the
+  form being saved are counted. `contractFileError()` gives
+  `CONTRACT_FILE_ERROR` to the form (a contract entered as active), to the
+  windows (`ContractActionForm::needsContractFile()`: the files field is
+  required while the contract has no file — in the window of a sending
+  through ЭДО and in the signature windows too), to the service
+  (`recordSend()` through `sentFileError()`, `applySign()` after the files of
+  the mark are attached — under the lock) and to the API (the refusal adds
+  that the file is attached in the card: the API attaches none). A child
+  document needs its own file. A draft is created and edited without one.
+  The last file of a contract that was sent or signed is not removed
+  (`losesContractFile()`, `CONTRACT_FILE_KEEP_ERROR`, asked again in
+  `_saveFormFiles()` before anything is scheduled for removal). A contract
+  marked before the rule is not repaired: `lacksContractFile()` — a warning
+  in the card, the control list `no_file`
+  (`CmsContractQuery::withoutContractFile()`), `has_contract_file` in the
+  API. The steps of a draft card start with «Прикрепите текст договора» and
+  the next ones are not shown as done without the file.
 - A sending names what was sent (owner's decisions 10.12.2026 and
   11.12.2026, step Д1-6; the owner took a mark without a file for a letter
   sent by the CRM). The one rule is `CmsContract::sentFileError($hasNewFiles,
@@ -115,7 +139,9 @@ model events run) and writes a feed entry:
     in `init()` and by the service); several files are never guessed
     (`SENT_FILE_ERROR`, `SENT_FILE_CHOOSE_ERROR`);
   - through ЭДО — the operator (`CmsContract::isEdoDocument()`): the signed
-    document lies at the operator, a file is optional. The field «Номер или
+    document lies at the operator, so no signed copy is asked and no file of
+    the mark has to be chosen — but the contract must have its file (above).
+    The field «Номер или
     ссылка на документ» (`edo_external_id`, up to
     `CmsContract::edoDocumentMax()` characters — 2000 after m261211_130000)
     is optional (owner's decision 11.12.2026): a number or a link is an
@@ -1092,6 +1118,18 @@ notice_days`): with the term through 31.12, notice 10 and remind 7 that day is
   (`cms_crm_history_get` by levels), `crm-leak-audit.php` (the journal of the
   own УПД, an УПД by a contract without a number, the history of the client).
   A check of a list proves itself under the administrator.
+- Step Д1-15: `contract-states.php` 7l (a sending by mail, on paper and
+  through ЭДО and both signatures without the file — refused; «Другое» and a
+  copy «до смены сторон» do not count; with the text ЭДО needs no signed
+  copy; the file of the window; an appendix; the last file of a sent
+  contract; a contract marked before the rule; the selection in SQL),
+  `contract-review-stand.php` (the card without a file, the windows of a
+  sending through ЭДО and of a signature, the warning), `contract-tools.php`
+  (the same text in the API, in the dry run too). The fixture
+  `tests/support/contract-stand.php` gives every contract its text
+  (`'text_file' => false` — a contract without files): most tests are not
+  about the file. Tests that sent and signed through ЭДО without any file
+  were rewritten — the owner withdrew that behaviour.
 - Step Д1-3: `cms-shop/tests/bill-contract-basis.php` (which contract is a
   basis, rows and bills, the prints, documents and the XML, the stored basis
   after a termination, a core without the column, visibility in cards);
