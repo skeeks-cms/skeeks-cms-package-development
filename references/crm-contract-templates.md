@@ -2,8 +2,9 @@
 
 Verified 2026-12-13 on the skeeks.com Windows stand (`skeeks/cms`, step Д2-2:
 templates with editions, marks, the provider of the data of a kind, the DOCX
-generated from a template, «чего не хватает»; an administrator and an
-ordinary employee). The contract itself — states, marks, files, visibility —
+generated from a template, «чего не хватает»; step Д2-2а: the word by the
+gender of the signer, the optional library, the generation after a recalled
+sending; an administrator and an ordinary employee). The contract itself — states, marks, files, visibility —
 is [crm-contracts.md](crm-contracts.md); the plan and the owner's decisions
 are in the platform plan (`crm/contracts-technical-d2.md`). Here — only what
 the code does.
@@ -60,6 +61,10 @@ Syntax `${name}`; a name is latin lower-case letters, digits, `_` and `.`
   <должность> <ФИО>, действующего на основании <основание>»; a sole
   proprietor has no «в лице» unless a representative is named (a position or
   a basis is filled); `<side>.requisites` — lines without the empty ones.
+- `<side>.acting` — the word «действующего» or «действующей» by the gender
+  of the signer (`CmsContractor::signerActingWord()`; not told —
+  «действующего»), for a phrase a template builds itself. `<side>.intro`
+  uses the same word.
 - `parent.*` of a child document is read through
   `ContractTags::parentOf($contract, $user)`: an employee who does not see the
   main contract gets empty values, and the generation is refused for him
@@ -119,9 +124,21 @@ through `DocxProcessor`, loaded only after `DocxTemplate::available()`:
 - every written part is checked to be well-formed XML before the file is
   saved.
 
-Without the library everything else works: templates and editions are
-uploaded and checked, and the generation answers `NO_LIBRARY_ERROR`
-(«чего не хватает», the window, the generator).
+The library is optional — `suggest` of `skeeks/cms`, not `require` (owner's
+decision 13.12.2026; it needs the extensions `zip` and `gd`). Without it:
+
+- templates and editions are uploaded and checked as before; the list and
+  the card of the templates section show `DocxTemplate::NO_LIBRARY_NOTICE`
+  (the generation is off, what to install);
+- the card of a contract offers neither the button nor the step «Сформируйте
+  файл договора» — `ContractGenerator::isOffered()` (`available()` and
+  `can()`) is what a card asks, never `can()` alone;
+- a direct request still answers `NO_LIBRARY_ERROR` («чего не хватает», the
+  window, the generator).
+
+`DocxTemplate::zipAvailable()` is asked before `ZipArchive` is named: without
+the extension `inspect()` answers `NO_ZIP_ERROR` and the upload is refused
+with that text.
 
 ## The generation
 
@@ -131,7 +148,10 @@ uploaded and checked, and the generation answers `NO_LIBRARY_ERROR`
   fixed (`isFixed()`): a draft with no snapshot of the requisites and no
   signatures. The snapshot is the sign of Д1 «sent or signed»; «Вернуть в
   работу» clears it, the summary `sent_at` stays after a return and is not
-  asked. After a sending the file and `template_data` do not change.
+  asked. After a sending the file and `template_data` do not change. A sent
+  contract nobody signed is returned to work with its sending recalled
+  ([crm-contracts.md](crm-contracts.md), «A recalled sending»): the snapshot
+  is cleared, so the generation is open again.
 - `missing($contract, $version, $user)` — «чего не хватает», each line with
   `blocking` and a target the controller turns into a link. Blocking: no
   library, no template or edition file, the requisites of both sides (the
@@ -140,8 +160,12 @@ uploaded and checked, and the generation answers `NO_LIBRARY_ERROR`
   organisation by the marks that need them — `intro` needs both genitives
   and the basis), the number when the template has `${contract.number}`, the
   hidden main contract, a blocking remark of the provider. Warnings: no
-  e-mail for documents, no date, no signer the template does not use, marks
-  nobody fills. A sole proprietor needs no signer.
+  e-mail for documents, no signer the template does not use, marks nobody
+  fills, the gender of the signer of an organisation not told while the
+  template uses `intro` or `acting`, and an empty date of the contract while
+  the template uses it — a warning by the owner's decision of 13.12.2026,
+  not a block: a contract may be prepared before its date is known. A sole
+  proprietor needs no signer.
 - `generate()` — one transaction under the lock of the contract row: the
   values, the document, the stored file, a `CmsContractFile` with the role
   `draft` and `template_version_id`, the earlier generated files removed
@@ -204,4 +228,6 @@ readiness on each intermediate schema), `crm-leak-audit.php` (the generation
 of a foreign contract, the templates section without the permission, the
 files). The documents of the tests are made by code
 (`tests/support/docx-fixture.php`); a list page of a section is checked by an
-HTTP request — `runAction()` of a test has no backend for a grid.
+HTTP request — `runAction()` of a test has no backend for a grid. A check
+of «without the library» or «without `zip`» names a missing class in
+`DocxTemplate::$libraryClass` / `$zipClass` and restores it in `finally`.

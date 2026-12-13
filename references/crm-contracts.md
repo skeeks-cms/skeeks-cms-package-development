@@ -98,7 +98,7 @@ model events run) and writes a feed entry:
 | `signOur()` / `signParty()` | the date, a file (`signed_our`, `signed_both`, or `scan` for a copy signed only by the other side); both signatures turn a draft into `active`, `start_at` defaults to the day of the second one; the second one is refused without a confirmation (below); `$edo` (operator, document number) records a sending through ЭДО in the same transaction as that confirmation |
 | `refuse($contract, $at, $side, $endsAt)` | `refusal`; `ends_at_planned` defaults to `end_at`, a contract without a term needs the date |
 | `terminate($contract, $at, $reason)` | `terminated`; draft children are closed with it, signed ones are not touched |
-| `reopen($contract)` | administrator only: back to `draft`, signatures, refusal, termination and the snapshot are cleared, the history of sendings stays |
+| `reopen($contract)` | administrator only: back to `draft`, signatures, refusal, termination and the snapshot are cleared, the history of sendings stays. A draft is «уже в работе» — except a sent one nobody signed: its sending is recalled («A recalled sending» below) |
 | `changeParentTerm($addendum, $start, $end)` | only an `addendum`: new dates of the parent and «Срок изменён доп. соглашением №» in its feed; no other term is ever merged. The acting employee must see the parent (`visibleParent()`, `PARENT_HIDDEN_ERROR`): being the responsible of the agreement is not enough — the model rule `validateParentTerm` and the service both ask |
 
 - The ЭДО operator of a sending is a value of the common list
@@ -406,6 +406,40 @@ confirmations were with other sides:
 - Any new code that reads the files or the sendings of a contract as a proof
   adds `actualCondition()`; code that only lists them shows the mark.
 
+## A recalled sending
+
+Owner's decision 13.12.2026 (step Д2-2а). A contract marked as sent that has
+**no** signature — neither ours nor of the other side — may be returned to
+work; with a signature of either side the rule of Д1 stays (a draft is «уже
+в работе»).
+
+- `ContractService::recallsSend($contract)` is the one rule: a draft, no
+  `signed_our_at` and no `signed_party_at`, `sent_at` or an actual sending,
+  and the column `cms_contract_send.recalled_at` exists (m261213_160000 —
+  without it the rule is off). `denyReason(ACTION_REOPEN)` asks it, so the
+  card, the window and the API (`cms_contract_action` `reopen`) follow
+  without a way of their own. Still an administrator only.
+- `reopen()` then marks every actual sending with `recalled_at`, clears the
+  summary `sent_at` / `send_method` and the snapshot, and writes the feed
+  entry `contract_send_recalled` («Отправка договора отозвана») instead of
+  `contract_reopened`. Its text names neither the number nor a side. The row
+  of the sending stays with its date, way, recipient and file; a new sending
+  after the return is a new row.
+- `CmsContractSend::actualCondition()` leaves a recalled sending out, as a
+  stale one: it is not the summary, not a confirmation of a signature
+  (`hasSignProof()`), not «the document at the operator» (`hasEdoSend()`,
+  `edoDocument()`), and the contract leaves the control list «Отправлены, не
+  подписаны» and its reminders. The card shows the row with the mark
+  «отозвана» (`isRecalled`), the API gives `recalled` in `sends`.
+- Through ЭДО with «Подписан нами при отправке» our signature is there: that
+  is not this case. A contract signed by both and returned by the rule of Д1
+  keeps its sendings and `sent_at` — being then a sent draft without
+  signatures, it may be returned once more, and that recalls them.
+- Nothing is told to the other side: the window says so.
+- A generated file the recalled sending names stays as the sent file when
+  the contract is generated anew
+  ([crm-contract-templates.md](crm-contract-templates.md)).
+
 ## Hidden records in forms, feeds and answers
 
 A related record the employee does not see is not named — and not carried
@@ -541,6 +575,11 @@ above, the text at the field. The shell itself is not changed from here.
   not looked up at the live contractor. The marks of Д1 do not ask for a
   signer: «what is missing» is asked before a contract is generated from a
   template (Д2-2).
+- The gender of the signer (`_signer_gender`, step Д2-2а, m261213_160000) is
+  one more field of the same snapshot, with a readiness of its own
+  (`contractorSnapshotHasSignerGender()`: both columns, and the signer
+  itself is kept); `contractorSnapshotSignerBaseFields()` are the six fields
+  of Д2-1. A snapshot written before has it empty — «не указан».
 
 ## The signer of a contractor and the e-mails for documents
 
@@ -558,6 +597,12 @@ Step Д2-1 — the data a template of a contract is filled with. Columns of
   genitive stays empty.
 - `signer_basis` is stored in the genitive, as it is printed after
   «действующего на основании»: «Устава», «доверенности № 5 от 01.02.2026».
+- `signer_gender` (step Д2-2а, m261213_160000,
+  `CmsContractor::hasSignerGenderColumn()`): `male`, `female` or empty («не
+  указан») — a select of the same block. It chooses the word of the phrase:
+  `CmsContractor::signerActingWord()` gives «действующей» for `female` and
+  «действующего» otherwise (owner's decision 13.12.2026). Nothing guesses it:
+  not DaData (its answer has no reliable sign), not the patronymic.
 - `doc_emails` — one column, an address per line; `getDocEmailList()` gives
   the list. `validateDocEmails()` takes a comma, a semicolon, a space or a
   new line as separators, lower-cases, drops repeats, checks every address
@@ -661,6 +706,7 @@ Step Д2-1 — the data a template of a contract is filled with. Columns of
 - Marks: `contract\ContractFeed::write()` — one log type per mark
   (`contract_sent`, `contract_signed_our`, `contract_signed_party`,
   `contract_refusal`, `contract_terminated`, `contract_reopened`,
+  `contract_send_recalled` (a sent contract nobody signed was returned),
   `contract_term_changed`, `contract_prolonged`, and `contract_file` for files
   attached from the card), registered in `Skeeks::bootstrap()` as labels
   (`logTypes`), a renderer (`log\ContractLogRenderer`) and activity types. An
@@ -1272,3 +1318,13 @@ notice_days`): with the term through 31.12, notice 10 and remind 7 that day is
   caller (exactly `yii\base\Exception` or a `UserException`). The audit
   contract is a real basis of a bill, has a file, a child document of the
   employee and a replacement.
+- Step Д2-2а (m261213_160000: `signer_gender` of a contractor and of both
+  sides of the snapshot, `cms_contract_send.recalled_at`):
+  `contractor-signer.php` 4a (the field, the card, DaData fills nothing, the
+  form and the API), `contract-snapshot.php` (the gender is fixed, a snapshot
+  written before reads «не указан»), `contract-states.php` «Д2-2а» (the
+  recall: who may, what stays in the history, the feed text, ЭДО, a
+  signature of either side, a replacement, a child, no column),
+  `contract-daily.php` (no reminder after a recall), `contract-tools.php`
+  (`reopen` through the API, `recalled`), `contract-migrations-repeat-stand.php`
+  (every interruption point; the readiness on each intermediate schema).
