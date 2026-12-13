@@ -847,7 +847,23 @@ described in `cms-shop/AGENTS.md`):
   employee who sees that one contract would get both rows. Not confirmed —
   `unknown`. m261211_210000 re-checks what was already marked `known`. A
   migration of a stored access rule never promotes a partial record to a
-  complete one. The access to the stored
+  complete one.
+- the source follows the text of the basis at every save, not only at the
+  creation (step Д1-16): `ShopDocument::basisSourceFor()` is the one rule of
+  an insert and an update. When the contract basis of a stored document
+  changes (`storedContractBasis()` of the old and the new data differ), the
+  source is computed again by the current text; when it does not, the source
+  stays whatever it was (`unknown` too). The candidates are the earlier
+  sources of the document (established already, whoever sees them) and the
+  contracts of its bills, services and client the editor sees
+  (`contractCandidates()`, `visibleCandidates()`); a source whose requisites
+  left the basis leaves the list, a basis that names no contract is
+  `manual`. Without this a basis «Счёт» corrected to «Договор № …» stayed
+  `manual` and was given to everybody. A rule that guards a stored value by
+  what produced it must run wherever that value can be written. m261211_220000
+  re-checks the documents saved before (a full match with a contract of the
+  client — `known`, otherwise the text stays manual). A basis hidden from the
+  editor is not sent by the form or the API and so is not changed by him. The access to the stored
   number and date is asked of these contracts, not of the bills and services
   the document has now — a service may be moved to another contract and the
   basis of the bill refreshed after the document was issued
