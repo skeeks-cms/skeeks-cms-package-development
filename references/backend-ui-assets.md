@@ -1390,6 +1390,53 @@ preserves modified-click navigation, and registers ControllerActionsWidgetAsset
 conditionally. Keep the active label in the button only; the supporting line
 contains actual progress/message or a terminal outcome, not a duplicate label.
 
+### A link «Исправить» from one action window to the form of another record
+
+Verified 2026-12-14 in a browser on the skeeks.com Windows stand (the window
+«Сформировать по шаблону» of a contract, `skeeks/cms`, step Д2-2б): a line
+«чего не хватает» leads to the form of a contractor, of our requisites or of
+the contract itself, the form is corrected and the list updates by itself.
+Nothing of `cms-backend` was changed — the standard Action already gives
+everything:
+
+- The link keeps an ordinary `href` (a click with a modifier is the person's
+  choice) and carries the window address in a data attribute:
+  `BackendUrlHelper::createByParams($route)->enableEmptyLayout()` plus
+  `enableNoActions()->enableNoModelActions()` for a form of a record (a
+  section — a list, a card with its own buttons — keeps its actions). No
+  `target="_blank"`.
+- A delegated handler opens it:
+  `new sx.classes.backend.widgets.Action({isOpenNewWindow: true, url, updateSuccessCallback: refresh})`.
+  The window is a drawer over the current one (the stack lives in the main
+  window; two nested drawers were verified with both forms working after).
+- «Something was saved there» has two standard signals, use both.
+  `updateSuccessCallback` is called when the window **closes** after a save;
+  without it the Action reloads the opener. A form that stays open after
+  «Сохранить» («✓ Сохранено») tells at once through the window event:
+  `action.getWindow().on('model-update', refresh)` (and `model-create`). A
+  window closed without a save calls neither. The Action passes the event on
+  to its own opener, so the page under the first window is refreshed when
+  that one closes.
+- The refresh asks the same window again — `$.get(window.location.href)` —
+  and replaces only the block that depends on the data. No endpoint is added,
+  so there is no new place of output to guard: the action and its access are
+  the ones the window was opened with. Keep the person's input (a chosen
+  option); when the set of options itself changed, reload the window.
+- A custom view of a hidden action registers
+  `ControllerActionsWidgetAsset` itself (see above).
+- A long form is opened at the input to correct with
+  `skeeks\cms\helpers\FormFieldAnchor`: `anchor($model, $attribute)` gives
+  `#<id of the input>` for the address, and a form that calls
+  `FormFieldAnchor::register($view)` scrolls to that input and focuses it.
+  The browser's own jump to an anchor does not hold in a backend form (the
+  address carried the anchor, the scroll stayed 0) — hence the helper. A
+  select replaced by a widget is hidden, so the helper scrolls to its
+  `.form-group`.
+- The link is given only to who may open the target — by the rules of the
+  target (the permission of its controller and the access of its action);
+  otherwise the line says who corrects it. A check requests every linked
+  target as that employee: a link and a 403 behind it must not coexist.
+
 ## Collection density and hierarchy
 
 ### When to extend `cms-backend`

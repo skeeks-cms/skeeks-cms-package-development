@@ -202,6 +202,19 @@ with that text.
 - Generation — whoever may edit the contract; the window is the hidden action
   `generate` over `ContractGenerateForm`, the state for the card —
   `generation-state`.
+- «Исправить» of a line of «чего не хватает» (step Д2-2б) opens the standard
+  action window over the window of the generation, at the input to correct,
+  and the list is asked again after a save there — the pattern is
+  [backend-ui-assets.md](backend-ui-assets.md), «A link „Исправить“ from one
+  action window to the form of another record». A line of `missing()` names
+  its `target`, the `id` of the record and the `field` to correct (the id of
+  a template for lines about its file and marks — its card is opened; without
+  one — the list of the section). Where it leads and who may open it is one
+  method of the controller, `generateFixTarget()`: the contract — whoever has
+  the window; the requisites of a client — `cms/admin-company` and
+  `CrmAccess::canEditContractor()`; our requisites — an administrator; the
+  templates — `CmsContractTemplate::canManage()`. A remark of a provider with
+  its own `url` is opened as given: the provider answers for the access.
 - The file of an edition: `admin-cms-contract/template-file?version=` — an
   employee of the contracts section on the site of an active template of an
   active kind, or who manages templates. The generic download, the common
