@@ -337,6 +337,13 @@ Read the relevant reference completely before acting:
   (`cms_deal.cms_contract_id`), control lists of services without a contract,
   the daily job (auto-prolongation, reminders by `eventKey`), read
   [references/crm-contracts.md](references/crm-contracts.md).
+- For templates of contracts («Шаблоны договоров»): editions of a DOCX, the
+  marks `${…}` and their one class, the provider of the data of a kind
+  (`Skeeks::$contractDataProviders`), the check of an uploaded file (torn
+  marks), the file generated from a template (in the request or by a job,
+  replaced only when generated, fixed after a sending), «чего не хватает»,
+  the permission and the file of an edition in the storage, read
+  [references/crm-contract-templates.md](references/crm-contract-templates.md).
 - For an ЭДО operator in any record or form (one list of codes for the CRM,
   how a value is stored and matched, our operator by default), read
   [references/edo-operators.md](references/edo-operators.md).

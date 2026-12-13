@@ -8,7 +8,9 @@ three packages, and Д1-6: the clarity of the card; an administrator and an ordi
 platform plan (`platform-plan` `crm/contracts.md`, `crm/contracts-technical.md`,
 `crm/contracts-technical-d2.md`); here — only what the code does.
 
-Not built yet, so not described: templates and numbering (Д2).
+Templates of contracts, their marks and the file generated from a template
+(step Д2-2) are in [crm-contract-templates.md](crm-contract-templates.md).
+Not built yet, so not described: numbering and the letter «на подпись» (Д2).
 
 ## What a contract is
 
@@ -459,6 +461,11 @@ add the new place here and to `crm-leak-audit.php`:
 | notifications of the daily job | the contract as a label, the text of «не подписан» | bell, deliveries | sent to who sees the contract at that moment; not asked again later (open, below) |
 | files of a contract | names with the number | card, storage list, API | `CmsContractFile::storageFileDenied()` / `storageListCondition()`; the storage itself is public by address until the private storage |
 | printing, PDF, XML | number, date | print | allowed; rendered per request, nothing is stored |
+| `cms_contract.template_data`, `generation_error` (Д2-2) | the values of the marks: number, date, requisites of the sides | the generator only | never an answer of a card, a form or the API; not safe attributes, not grid columns, not journalled (`CmsContract::generationAttributes()`) |
+| the state of the generation (`generation-state`, the window `generate`) | status, the text of an error | contract card | actions of the contract through `ManagerScopedModel`: a hidden contract is 404 |
+| the generated file | the number in its name and text | card, storage list, API | a file of the contract: the same rules as any other one |
+| the feed entry of a generation | the template and the edition | client feed, contract card | a mark of the contract (`ContractFeed`): the same rule as the other marks; no number in the text |
+| the file of a template edition | the text of the template, no contract | templates section, `template-file` | `CmsContractTemplate::PERMISSION`, or an employee of the contracts section for an active template; the storage rules through `CmsContractFile::storageFileDenied()` |
 
 Mechanisms to reuse instead of a filter of one's own:
 
