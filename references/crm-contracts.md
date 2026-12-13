@@ -465,7 +465,7 @@ add the new place here and to `crm-leak-audit.php`:
 | the state of the generation (`generation-state`, the window `generate`) | status, the text of an error | contract card | actions of the contract through `ManagerScopedModel`: a hidden contract is 404 |
 | the generated file | the number in its name and text | card, storage list, API | a file of the contract: the same rules as any other one |
 | the feed entry of a generation | the template and the edition | client feed, contract card | a mark of the contract (`ContractFeed`): the same rule as the other marks; no number in the text |
-| the file of a template edition | the text of the template, no contract | templates section, `template-file` | `CmsContractTemplate::PERMISSION`, or an employee of the contracts section for an active template; the storage rules through `CmsContractFile::storageFileDenied()` |
+| the file of a template edition | the text of the template, no contract | templates section, `template-file` | `CmsContractTemplate::PERMISSION`, or an employee of the contracts section for an active template; the storage rules through `CmsContractFile::storageFileDenied()`; the API storage tools ask `CmsContractTemplateVersion` themselves |
 
 Mechanisms to reuse instead of a filter of one's own:
 

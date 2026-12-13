@@ -185,7 +185,13 @@ uploaded and checked, and the generation answers `NO_LIBRARY_ERROR`
   `CmsContractTemplateVersion::storageFileDenied()` /
   `storageListCondition()` / `onStorageFileDelete()`; the first two are asked
   inside `CmsContractFile::storageFileDenied()` / `storageListCondition()`,
-  so every caller of those (the API too) gets both rules.
+  so the storage section gets both rules by one question.
+- A caller that asks the rule of contract files only for a file linked to a
+  contract does not get the rule of the editions that way: the API tools
+  `cms_storage_file_get` / `cms_storage_file_list` of `cms-mcp` gave the
+  public address of an edition file until they asked
+  `CmsContractTemplateVersion` themselves (found by the leak audit). Any new
+  reader of storage files asks both models.
 
 ## Tests
 
