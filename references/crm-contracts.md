@@ -455,6 +455,7 @@ add the new place here and to `crm-leak-audit.php`:
 | journal of a service | — | feed, `cms_log_*` | no id: `no_log_fields` + the fact «Договор: указан / не указан / указан другой» (`CmsDeal::contractChangeForLog()`); m261211_200000 |
 | `cms_contract.parent_id`, `replaces_contract_id` | ids | card, API, list | `visible*()`; `no_log_fields`; not automatic columns; m261211_200000 took them out of older entries |
 | marks of a contract (`ContractFeed`) | `sub_model_as_text`, the text, `other_contract_id`, `addendum_id` | client feed, contract card, `cms_log_*`, `cms_company_timeline_get`, `cms_crm_history_get` | `CmsLogFeedVisibilityInterface` in `feedCondition()`, `journalCondition()` and `feedReadCondition()`; `ContractLogRenderer::visibleContract()`; `CmsActivityService::entryData()` |
+| snapshot of the requisites in `cms_contract` (the sides, since Д2-1 their signers and e-mails for documents) | requisites of the sides, not of the contract | contract card, `cms_contract_get` | seen with the contract (`forManager()`); written only by the service |
 | notifications of the daily job | the contract as a label, the text of «не подписан» | bell, deliveries | sent to who sees the contract at that moment; not asked again later (open, below) |
 | files of a contract | names with the number | card, storage list, API | `CmsContractFile::storageFileDenied()` / `storageListCondition()`; the storage itself is public by address until the private storage |
 | printing, PDF, XML | number, date | print | allowed; rendered per request, nothing is stored |
@@ -522,6 +523,62 @@ above, the text at the field. The shell itself is not changed from here.
   belongs to the previous side.
 - `ShopBill` and `ShopDocument` keep their own code; moving them to the trait
   is a separate task.
+- The snapshot also keeps the signer and the e-mails for documents of both
+  sides (step Д2-1, m261213_100000): `_signer_name`, `_signer_name_genitive`,
+  `_signer_position`, `_signer_position_genitive`, `_signer_basis`,
+  `_doc_emails` (`contractorSnapshotSignerFields()`), fixed and cleared with
+  the rest. The set is extended only when every column of both prefixes
+  exists (`CmsContract::contractorSnapshotHasSigner()`): a database without
+  them, or a migration stopped halfway, keeps the snapshot of Д1. A snapshot
+  written before has them empty and is read as before — an empty signer is
+  not looked up at the live contractor. The marks of Д1 do not ask for a
+  signer: «what is missing» is asked before a contract is generated from a
+  template (Д2-2).
+
+## The signer of a contractor and the e-mails for documents
+
+Step Д2-1 — the data a template of a contract is filled with. Columns of
+`cms_contractor` (m261213_100000, all optional): `signer_name`,
+`signer_name_genitive`, `signer_position`, `signer_position_genitive`,
+`signer_basis`, `doc_emails`.
+
+- `CmsContractor::hasSignerColumns()` — all six columns exist; the rules, the
+  form block and DaData work only then. Other packages read a field through
+  `hasAttribute()`.
+- The CRM does not decline (owner's decision 13.12.2026): the genitive is
+  typed by the manager. The form offers the nominative as a blank to correct
+  (the button «Из именительного»); no code produces a genitive, and an empty
+  genitive stays empty.
+- `signer_basis` is stored in the genitive, as it is printed after
+  «действующего на основании»: «Устава», «доверенности № 5 от 01.02.2026».
+- `doc_emails` — one column, an address per line; `getDocEmailList()` gives
+  the list. `validateDocEmails()` takes a comma, a semicolon, a space or a
+  new line as separators, lower-cases, drops repeats, checks every address
+  and refuses the whole value on a wrong one. The single `email` of a
+  contractor is another field.
+- DaData (`signerFromDadata()`, `fillSignerFromDadata()`, called by
+  `setAttributesFromDadata()` — at the creation and at «актуализировать»):
+  the head of an organisation and his position fill only **empty** fields,
+  the basis is «Устава»; capitals of DaData are made readable; nothing in the
+  genitive; nothing for a sole proprietor (he signs himself —
+  `signsHimself()`). A signer the manager named is never replaced, and when
+  he is another person the position of the head and «Устава» are not put
+  next to his name. The form filled by «Найти и заполнить» gets the same
+  values from the answer (`signer` of `dadata-inn`), into empty inputs only.
+- The form block «Подписант и обмен документами» and the card rows are one
+  for the requisites of a client and for our own ones:
+  `contractor\SignerFields` (`fieldSet()`, `js()`, `dadataJs()`,
+  `cardRows()`), used by `AdminCmsContractorController` and
+  `AdminCmsContractorOurController`.
+- The fields are data of the contractor: shown and edited by the rules of
+  its other requisites (the general CRUD of `cms-mcp` gives and takes them by
+  the same model rules), journalled as its other fields. They add no place
+  with the rules of a contract except the snapshot, which is seen with the
+  contract.
+- Tests: `contractor-signer.php` (the model, the e-mails, DaData, the form
+  and the card through the real controller, the API tools),
+  `contract-snapshot.php`, `contract-migrations-repeat-stand.php` (every
+  interruption point: the readiness equals what the database has).
 
 ## Visibility and writing
 
