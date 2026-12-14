@@ -55,6 +55,10 @@ Syntax `${name}`; a name is latin lower-case letters, digits, `_` and `.`
   `getPartyRequisites()` — the snapshot when the contract has one, otherwise
   the live contractor. The snapshot does not keep the bank, the mailing
   address and our ЭДО operator: these are read from the contractor.
+- The postcode and the mailing address are joined only by
+  `CmsContractor::postalLine()`: DaData writes the whole address (the
+  postcode first) into `mailing_address` and the postcode into
+  `mailing_postcode` too, so a plain concatenation prints the postcode twice.
 - An empty value is an empty string. Nothing is declined: the genitive of a
   signer is what the manager typed, and with an empty genitive the phrase of
   the preamble has no «в лице» (the nominative is never put there).
