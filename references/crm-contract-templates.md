@@ -71,6 +71,84 @@ Syntax `${name}`; a name is latin lower-case letters, digits, `_` and `.`
   main contract gets empty values, and the generation is refused for him
   (`ContractGenerator::PARENT_HIDDEN_ERROR`) when the template uses them.
 
+## The additional fields of a kind
+
+Step Д2-3а (owner's decision 14.12.2026; m261214_150000): a kind of contract
+names its own fields, a manager fills them in the contract, a template takes
+them by `${field.<code>}`. They are the **standard related properties** of the
+platform — as the elements of a form of the form builder — not a mechanism of
+the contracts: `CmsContractTypeProperty extends RelatedPropertyModel` (owned
+by a kind), `CmsContractProperty extends RelatedElementPropertyModel` (the
+values, `element_id` is the contract), the standard behaviour
+`HasRelatedProperties` on `CmsContract` and the standard handlers
+(`PropertyType*`) draw the inputs and give the text of a value. A new set of
+«свои поля» of another CRM record is built the same way, not with a table of
+its own.
+
+What the contracts add, in `contract\ContractTypePropertiesTrait`:
+
+- The properties of a contract are the active ones of its kind **and of its
+  document** (`child_kind`: empty — the main contract, else a child kind, as a
+  template) — `getRelatedProperties()`,
+  `CmsContractTypeProperty::documentQuery()` / `forDocument()` /
+  `forTemplate()`. A child document takes the kind of its parent, so the
+  document is what tells the fields of an appendix from those of the contract.
+- The values are a part of the contract: `load()` takes them from the same
+  request (`RelatedPropertiesModel[code]`), the validation of the contract
+  asks them (`validateTypeProperties`), `saveTypeProperties()` saves them in
+  `afterSave()` — inside the transaction of the save and before its events,
+  so the journal entry of the contract names the changed fields
+  (`CmsLogBehavior::$log_extra_changes`; the behaviour writes an entry also
+  when only the extra changes exist). `setTypePropertyValues()` gives values
+  from code, `getTypePropertyTexts()` reads them as texts.
+- `required_mode` (`warn`, `block`) **instead of** the standard `is_required`:
+  the standard flag refuses to save a record without the value, and a draft
+  is saved incomplete (the short form creates it with the sides only). The
+  model keeps `is_required` at 0. An empty field is a line of
+  `ContractGenerator::missing()`: `block` stops the generation only when the
+  chosen template has the mark of the field, otherwise — and for `warn`
+  always — it is a warning. The line carries `anchor` (the id of the input,
+  `#relatedpropertiesmodel-<code>`): «Исправить» opens the form of the
+  contract at the field.
+- The form elements offered are `CmsContractTypeProperty::handlers()` — those
+  whose value is a text of a template (text: a line or several lines; a
+  number). A list, a file or an element needs its own text rule and, for a
+  list, the table of its values: add the handler there together with them.
+- The code is the name of a mark: required, lower-case latin letters, digits
+  and `_`, unique in the kind (not in the site). Nothing invents it.
+- The values belong to the property, not to its code: a change of the code
+  keeps them (the old mark in an uploaded template becomes «нечем
+  заполнить»); a change of the kind of a draft never moves a value to a field
+  of the same code of another kind (the values of the former kind stay and
+  come back with it). A property with values is not deleted
+  (`HAS_VALUES_ERROR`, the foreign key is RESTRICT) and not moved to another
+  kind or document — it is switched off (`is_active`): the forms, the memo
+  and the marks do not show it, the values stay.
+- The marks: `ContractTags::catalog($provider, $properties)` /
+  `names($provider, $properties)` get the fields of the document of a
+  template (the group `FIELDS_GROUP` of the memo), `values()` adds
+  `field.<code>` of the contract — so the generation, `template_data` and
+  `isOutdated()` take the fields as every other mark. A multi-line value
+  keeps its line breaks in the document.
+- After a contract is fixed the fields follow «Предмет»: they are edited by
+  the rule of the contract itself (`ContractService::ACTION_UPDATE`), nothing
+  is added and nothing is loosened.
+- Administration: `AdminCmsContractTypePropertyController` (the standard form
+  of a property with the settings of its handler) as the tab «Дополнительные
+  поля» of a kind (`BackendGridModelRelatedAction`); the section is the
+  administrator's, a field is written by who has
+  `CmsContractTemplate::PERMISSION`. A select of the form does not show an
+  option with an empty value as chosen, so «Не обязательно» and «Основной
+  договор» have their own values (`REQUIRED_NONE`, `DOCUMENT_MAIN`) stored as
+  empty.
+- The values are data of the contract: no column of `cms_contract`, no list,
+  no search; the card and the form show them to who opens the contract. The
+  API tools of a contract are not changed (reading and writing the fields
+  through the API is step Д2-6); `template_data`, which the tool gave before,
+  holds the values a file was made with.
+- A value the standard model treats as empty (`''`, `0`, `'0'`) is not
+  stored: a field cannot hold a bare zero.
+
 ## The provider of the data of a kind
 
 The extension point for marks of a project or a package:

@@ -344,7 +344,10 @@ Read the relevant reference completely before acting:
   (`Skeeks::$contractDataProviders`), the check of an uploaded file (torn
   marks), the file generated from a template (in the request or by a job,
   replaced only when generated, fixed after a sending), «чего не хватает»,
-  the permission and the file of an edition in the storage, read
+  the additional fields of a kind (`${field.<code>}` — the standard related
+  properties owned by a kind and saved with the contract; the pattern for
+  «свои поля» of any CRM record), the permission and the file of an edition in
+  the storage, read
   [references/crm-contract-templates.md](references/crm-contract-templates.md).
 - For an ЭДО operator in any record or form (one list of codes for the CRM,
   how a value is stored and matched, our operator by default), read
