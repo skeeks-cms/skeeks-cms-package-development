@@ -10,7 +10,8 @@ platform plan (`platform-plan` `crm/contracts.md`, `crm/contracts-technical.md`,
 
 Templates of contracts, their marks and the file generated from a template
 (step Д2-2) are in [crm-contract-templates.md](crm-contract-templates.md).
-Not built yet, so not described: numbering and the letter «на подпись» (Д2).
+Numbering and the short form of a creation (step Д2-3) are below, «Numbers».
+Not built yet, so not described: PDF and the letter «на подпись» (Д2).
 
 ## What a contract is
 
@@ -499,6 +500,10 @@ add the new place here and to `crm-leak-audit.php`:
 | the state of the generation (`generation-state`, the window `generate`) | status, the text of an error | contract card | actions of the contract through `ManagerScopedModel`: a hidden contract is 404 |
 | the generated file | the number in its name and text | card, storage list, API | a file of the contract: the same rules as any other one |
 | the feed entry of a generation | the template and the edition | client feed, contract card | a mark of the contract (`ContractFeed`): the same rule as the other marks; no number in the text |
+| the next number of a kind (Д2-3): the hint of the forms, «будет присвоен …», the button «Присвоить номер …» | one number of the kind — not a number of any contract | the full and the short form, the card, the window of the generation | to who creates or edits a contract of the kind; the counter itself is no record (no list, no journal, no API) |
+| a repeat of a typed number | yes or no | the full form | `hasNumberDuplicate()` asks all contracts and names none |
+| the short form `quick` | the client, his requisites | the card of a company or a client | the client through `forManager()`: a hidden one is not named, his requisites are not offered, nothing is created |
+| `assign-number` | the number given | the card, the window of the generation | an action of the contract through `ManagerScopedModel`: a hidden contract is 404, POST only |
 | the file of a template edition | the text of the template, no contract | templates section, `template-file` | `CmsContractTemplate::PERMISSION`, or an employee of the contracts section for an active template; the storage rules through `CmsContractFile::storageFileDenied()`; the API storage tools ask `CmsContractTemplateVersion` themselves |
 
 Mechanisms to reuse instead of a filter of one's own:
@@ -580,6 +585,88 @@ above, the text at the field. The shell itself is not changed from here.
   (`contractorSnapshotHasSignerGender()`: both columns, and the signer
   itself is kept); `contractorSnapshotSignerBaseFields()` are the six fields
   of Д2-1. A snapshot written before has it empty — «не указан».
+
+## Numbers
+
+Step Д2-3 (owner's decision 13.12.2026: `{prefix}-{year}-{n}`, reset by the
+year; verified 2026-12-14 on the skeeks.com Windows stand, the short form —
+also in a browser). `contract\ContractNumbering` (through the container) is
+the one place of the rules.
+
+- The kind keeps the format: `cms_contract_type.number_format` (empty —
+  `ContractNumbering::FORMAT_DEFAULT`), `number_prefix`, `number_reset`
+  (`year` by default, `none` — one count for all years). Placeholders:
+  `{prefix}`, `{year}`, `{yy}`, `{n}`, `{n:4}` (padded with zeros to the
+  length 1–9; a longer count is not cut). An empty prefix leaves with the
+  separator after it («2026-1», not «-2026-1»). `formatError()` — exactly one
+  `{n}`, no unknown placeholder, no stray brace; asked by the rule of the
+  kind. The numbering of a kind is set by who manages templates
+  (`CmsContractTemplate::canManage()`).
+- `cms_contract_counter` (m261214_100000): the last number given, one row
+  per kind, our requisites (0 — a contract without them) and year (0 — no
+  reset). The three are the primary key, there is no surrogate id and no
+  model: nothing can list or journal a counter. The year is the one of
+  `contract_date` (`yearOf()`); a contract without a date — the current year.
+- `assign($contract)` gives the next free number inside the transaction of
+  its caller: `INSERT … ON DUPLICATE KEY UPDATE value = value + 1` makes or
+  moves the row and leaves it locked until the commit — a second creation
+  waits there. A number some contract already has is passed over. A rollback
+  spends no number; a removed draft does not give its number back.
+- **Who is numbered by the CRM** — `isAuto()`: a new contract whose kind (and
+  `child_kind`) has a template offered to it
+  (`CmsContractTemplate::forContract()`). `CmsContract::beforeSave()` calls
+  `assign()` for such an insert with an empty number, so the short form, the
+  full form and the API share it and the number is in the same transaction
+  (`CmsContract::transactions()`). Without a template the number is typed by
+  a person; the forms show `peek()` — a hint that reserves nothing.
+- A number typed by hand (at a creation or a correction of a draft) that
+  `parse()` reads as a number of the format — the prefix of the kind, the year
+  of the contract when the count is reset — moves the counter up to itself
+  (`catchUp()`), never down. The counter is never moved back by a correction.
+- A repeat: `CmsContract::hasNumberDuplicate()` / `ContractNumbering::isTaken()`
+  ask all contracts of the kind and our requisites on purpose and answer yes
+  or no — the other contract is never named (the rule of this file).
+- Child documents are numbered inside their parent, 1, 2, 3… by their
+  `child_kind`: no counter row — the row of the parent is locked
+  (`SELECT … FOR UPDATE`) and the next is one above the largest plain number.
+- «Присвоить номер» — `ContractService::assignNumber()`
+  (`ACTION_ASSIGN_NUMBER`): a draft without a number, under the lock of its
+  row. The controller action `assign-number` accepts POST only and is called
+  by the standard ajax request of an Action
+  (`{url, request: 'ajax', method: 'post'}`) from the card and from the line
+  «номер договора» of the window of the generation.
+- Without the migration `ContractNumbering::ready()` is false: nothing is
+  given or hinted, the kind does not name the fields, a number is typed as in
+  Д1.
+- Tests that are not about numbers must not depend on the templates somebody
+  keeps on a stand: `tests/support/contract-stand.php` puts
+  `ContractStandNumbering` into the container (`isAuto()` is off unless
+  `ContractStandNumbering::$auto = true`, which `contract-numbering-stand.php`
+  sets).
+
+### The short form «Новый договор»
+
+`contract\ContractQuickForm` and the hidden action `quick` of
+`AdminCmsContractController` (the button of a company or a client card —
+`CrmCardActionsWidget`, the rights are those of `create`): the kind (by
+default the one this employee used last), the requisites of the side (the
+only ones are chosen), our requisites. `create()` saves a draft through the
+model of a contract — every rule of the full form is asked — and then makes
+the file from the template of the kind when `ContractGenerator::isOffered()`;
+a refusal of that never cancels the creation. A kind without a template
+shows the hinted number as a value to correct.
+
+- After «Создать» the window goes on to the card: the action puts the
+  address into `afterSaveUrl`, and the form's own script follows it on the
+  `ajaxSuccess` of the standard form (the standard reaction to a created
+  record only closes the window) after telling the opener
+  `model-create` without `submitBtn` — so the page under the window is
+  refreshed when the window closes.
+- When the file was not made at once and something has to be corrected, the
+  address carries `sx-generate=1` and the card opens the window of the
+  generation by itself. With background jobs the file is queued and the card
+  shows «Файл формируется…».
+- «Заполнить вручную» leads to the full form with what is chosen.
 
 ## The signer of a contractor and the e-mails for documents
 
@@ -1328,3 +1415,14 @@ notice_days`): with the term through 31.12, notice 10 and remind 7 that day is
   `contract-daily.php` (no reminder after a recall), `contract-tools.php`
   (`reopen` through the API, `recalled`), `contract-migrations-repeat-stand.php`
   (every interruption point; the readiness on each intermediate schema).
+- Step Д2-3 (m261214_100000): `contract-numbering-stand.php` — the format
+  and its errors, the counter by the kind, our requisites and the year, a
+  rollback and a removal, a manual number and the counter that catches up, a
+  taken number passed over, child documents, «Присвоить номер», the work
+  without the migration, the forms and the short form through the real
+  controller, and **two processes creating contracts of one kind at the same
+  moment** (the same file started twice by `proc_open`, every creation in a
+  transaction held open for a while: the numbers are all different and go one
+  after another). A check of a counter that calls it twice in one process
+  proves nothing about the lock — use the two processes.
+  `contract-migrations-repeat-stand.php` covers the migration.

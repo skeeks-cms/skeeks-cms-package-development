@@ -9,8 +9,9 @@ is [crm-contracts.md](crm-contracts.md); the plan and the owner's decisions
 are in the platform plan (`crm/contracts-technical-d2.md`). Here — only what
 the code does.
 
-Not built yet, so not described: numbering and the short creation form
-(Д2-3), PDF (Д2-4), the letter «на подпись» (Д2-5), the API tools (Д2-6).
+The numbers of contracts and the short form «Новый договор» (Д2-3) are in
+[crm-contracts.md](crm-contracts.md), «Numbers». Not built yet, so not
+described: PDF (Д2-4), the letter «на подпись» (Д2-5), the API tools (Д2-6).
 
 ## What is stored
 

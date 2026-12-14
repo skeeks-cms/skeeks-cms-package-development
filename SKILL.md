@@ -335,8 +335,10 @@ Read the relevant reference completely before acting:
   of `ContractService`, the snapshot of requisites, files with roles, marks in
   the client feed, visibility and the card tabs, the contract of a service
   (`cms_deal.cms_contract_id`), control lists of services without a contract,
-  the daily job (auto-prolongation, reminders by `eventKey`), read
-  [references/crm-contracts.md](references/crm-contracts.md).
+  the daily job (auto-prolongation, reminders by `eventKey`), the numbers
+  (the format of a kind, the counter locked inside the transaction of a
+  creation, the hint, «Присвоить номер») and the short form «Новый договор»,
+  read [references/crm-contracts.md](references/crm-contracts.md).
 - For templates of contracts («Шаблоны договоров»): editions of a DOCX, the
   marks `${…}` and their one class, the provider of the data of a kind
   (`Skeeks::$contractDataProviders`), the check of an uploaded file (torn
