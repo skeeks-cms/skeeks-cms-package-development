@@ -346,8 +346,10 @@ Read the relevant reference completely before acting:
   replaced only when generated, fixed after a sending), «чего не хватает»,
   the additional fields of a kind (`${field.<code>}` — the standard related
   properties owned by a kind and saved with the contract; the pattern for
-  «свои поля» of any CRM record), the permission and the file of an edition in
-  the storage, read
+  «свои поля» of any CRM record), the PDF made from the generated DOCX (an
+  external converter as a setting of the site and how any external program is
+  run safely; the pair of files by a link; the inline preview), the
+  permission and the file of an edition in the storage, read
   [references/crm-contract-templates.md](references/crm-contract-templates.md).
 - For an ЭДО operator in any record or form (one list of codes for the CRM,
   how a value is stored and matched, our operator by default), read

@@ -272,6 +272,60 @@ with that text.
   договор не отправляется и не подписывается» is met at once and every file
   rule of [crm-contracts.md](crm-contracts.md) applies to it.
 
+## The PDF of a generated file
+
+Step Д2-4 (m261214_170000). After a DOCX is generated the CRM makes a PDF of
+it by LibreOffice without an interface and keeps it beside the DOCX as a file
+of the contract of the same kind («текст договора»).
+
+- **The converter is a setting of the site**: `Skeeks::$contractPdfConverter`
+  (the path to `soffice`) and `$contractPdfTimeout`. Empty — the site has no
+  converter: nothing starts a process, a contract is issued in DOCX, the card
+  says so in one quiet line (`PdfConverter::NOT_CONFIGURED`). Code never
+  assumes the program exists; a test names its converter itself
+  (`tests/support/contract-stand.php` switches the setting of a stand off).
+- `contract\template\PdfConverter::convert()` is the only place that runs the
+  program, and any other external program of a package is run the same way:
+  no shell (an array of arguments to `proc_open()`); a working directory of
+  its own per run with the profile of the program
+  (`-env:UserInstallation`), a copy of the document under a neutral name and
+  the output — removed in `finally`; an environment of its own (`HOME`,
+  `TMPDIR` are that directory: the user of the web server needs no home); a
+  time limit, after which the process **and everything it started** is killed
+  (found by the working directory in their command line); the result is
+  checked (exists, not empty, begins with `%PDF-`). The profile is written
+  before the start with the macros off and the links of a document never
+  updated, the document is opened by the Word filter only: a DOCX made from a
+  template an employee uploaded is still an untrusted file.
+- A refusal is a `PdfConverterException` with a reason in words
+  (`NOT_STARTED`, `TIMEOUT`, `FAILED`, `EMPTY_RESULT`); the technical text goes
+  to the application log, never to a person.
+- **The pair is a link, not a guess**: `cms_contract_file.source_storage_file_id`
+  of the PDF names the DOCX it was made from, in the same contract
+  (`ContractPdf::docxOf()` / `pdfOf()` / `state()`). The PDF goes with its
+  DOCX: a regeneration replaces both, a removal of the DOCX in the form
+  removes its PDF (`CmsContractFile` after delete →
+  `ContractPdf::removeMadeFrom()`); a PDF a sending names stays as the sent
+  file, no longer a pair. After a sending or a signature the pair is as fixed
+  as the DOCX.
+- `ContractGenerator::generate()` converts right after the DOCX transaction,
+  in the same job or request; the state stays `queued` («Файл формируется…»)
+  until the conversion ends. A refusal of the conversion never cancels the
+  contract or the DOCX: the reason is kept in `cms_contract.pdf_error` (a
+  service column, as the state of a generation) and the card offers
+  «Сформировать PDF» — `ContractPdf::request()`, the action `pdf` (POST, the
+  right of editing the contract): the conversion alone, the DOCX is not
+  generated again. A new generation clears the reason of the former file.
+- Only a generated DOCX is converted; a text a person attached is not.
+- The preview of the card is the browser's own viewer in an `iframe` by the
+  address of the action `file` with `inline=1`. That action shows inline
+  **only** a PDF the CRM itself made from the generated file and only when its
+  bytes begin as a PDF (with `nosniff`, a `Content-Security-Policy` that runs
+  nothing and `frame-ancestors 'self'`); every other file, a PDF a person
+  uploaded included, is a download whatever the request asks.
+- A generated DOCX and its PDF are one text of the contract:
+  `CmsContract::defaultSentFileId()` offers the PDF as what is sent.
+
 ## Rights and places
 
 - The permission «Шаблоны договоров» (`CmsContractTemplate::PERMISSION`, an
