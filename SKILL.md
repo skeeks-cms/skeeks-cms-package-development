@@ -350,7 +350,8 @@ Read the relevant reference completely before acting:
   how a value is stored and matched, our operator by default), read
   [references/edo-operators.md](references/edo-operators.md).
 - For adding requisites (contractors) to a company, lead or other owner with
-  INN deduplication and optional DaData, and for records owned by a lead
+  INN deduplication and optional DaData, for «Актуализировать данные» (the
+  empty fields of a contractor from DaData), and for records owned by a lead
   (phones, emails, addresses, links) and their transfer to a company, read
   [references/crm-requisites.md](references/crm-requisites.md).
 - For background jobs, the queue, run history, progress reporting, resource

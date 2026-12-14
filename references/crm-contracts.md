@@ -504,6 +504,7 @@ add the new place here and to `crm-leak-audit.php`:
 | a repeat of a typed number | yes or no | the full form | `hasNumberDuplicate()` asks all contracts and names none |
 | the short form `quick` | the client, his requisites | the card of a company or a client | the client through `forManager()`: a hidden one is not named, his requisites are not offered, nothing is created |
 | `assign-number` | the number given | the card, the window of the generation | an action of the contract through `ManagerScopedModel`: a hidden contract is 404, POST only |
+| `refresh-dadata` of a contractor (Д2-2в) | the labels and the values of the fields it filled | the card and the form of the requisites | the right of the section and `CrmAccess::canEditContractor()` (our requisites — the administrator); refused before DaData is asked, POST only |
 | the file of a template edition | the text of the template, no contract | templates section, `template-file` | `CmsContractTemplate::PERMISSION`, or an employee of the contracts section for an active template; the storage rules through `CmsContractFile::storageFileDenied()`; the API storage tools ask `CmsContractTemplateVersion` themselves |
 
 Mechanisms to reuse instead of a filter of one's own:
@@ -704,6 +705,9 @@ Step Д2-1 — the data a template of a contract is filled with. Columns of
   he is another person the position of the head and «Устава» are not put
   next to his name. The form filled by «Найти и заполнить» gets the same
   values from the answer (`signer` of `dadata-inn`), into empty inputs only.
+  «Актуализировать данные» of an existing contractor (step Д2-2в) fills only
+  its empty fields, the signer among them — `contractor\DadataRefresh`, see
+  `crm-requisites.md`.
 - The form block «Подписант и обмен документами» and the card rows are one
   for the requisites of a client and for our own ones:
   `contractor\SignerFields` (`fieldSet()`, `js()`, `dadataJs()`,

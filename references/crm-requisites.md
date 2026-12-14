@@ -29,6 +29,51 @@ return URL. Removing requisites from an owner deletes only the map row.
 every owner a manager can see; lead requisites are visible through
 `CmsLeadQuery::forManager()`.
 
+## «Актуализировать данные» — the empty fields from DaData
+
+Verified in `skeeks/cms` (step Д2-2в, 2026-12-14; `tests/contractor-signer.php`,
+section 7).
+
+The action `refresh-dadata` of a contractor fills its **empty** fields from
+DaData by the INN and never replaces a filled one (the name, the address and
+the signer a person typed stay his). It is one code for the requisites of
+clients (`AdminCmsContractorController`) and for our own ones
+(`AdminCmsContractorOurController`):
+
+- `contractor\DadataRefresh` — the rule: `available()`
+  (`\Yii::$app->has('dadataClient')`), `denyReason()` / `isOffered()` (DaData
+  is connected, an organisation or a sole proprietor, an INN is set),
+  `fill()` (the mapping of `CmsContractor::setAttributesFromDadata()` read
+  from a blank record, so nothing stored is replaced; the signer by
+  `fillSignerFromDadata()`; a field foreign to the type — «Название» of a sole
+  proprietor, the name parts of an organisation — is not taken), `run()` (one
+  `save()` of the filled fields only: an error of DaData or of the model
+  leaves the record as it was, and an old value of another field does not
+  block the filling), `message()` (the filled fields by their labels, or
+  «Изменений нет: все поля уже заполнены»).
+- `controllers\traits\ContractorDadataRefreshAction` — the action for
+  `actions()` (`refreshDadataAction()`: POST only, with a confirmation,
+  `accessCallback` — the controller's `canRefreshContractor()` over the right
+  of the section), the callback, `isRefreshDadataOffered()` for the button of
+  the card header (`views/admin-cms-contractor/_model_header.php`) and
+  `refreshDadataFormBlock()` — the same button at the top of the form of the
+  requisites when the form is opened without the header (`_sxb[noma]`, the
+  window «Исправить» of a contract). The answer carries `data.filled`
+  (attribute => value): the open form puts the values into its inputs and
+  tells its opener `model-update`, so a list that depends on the requisites
+  is asked again. On a page with the header the form does not repeat the
+  button.
+- A controller of contractors that needs the action uses the trait and
+  answers only «who may edit this contractor»; it does not copy the request
+  to DaData.
+- Without DaData the button is absent and a direct request is answered in
+  words (`DadataRefresh::NO_SERVICE`), never with a PHP error. Tests replace
+  the component (`ContractStandDadata` of `tests/support/contract-stand.php`):
+  no request leaves the stand.
+- For a contract the action is an ordinary edit of the requisites: a fixed
+  contract keeps its snapshot, the file of a draft becomes «данные
+  изменились». It adds no code to the contracts.
+
 ## Contact blocks of CRM cards
 
 Phones, emails, addresses, requisites and links in the company and lead cards
