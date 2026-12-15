@@ -98,6 +98,26 @@ An administration user also needs `email`, `first_name`, `last_name` (the
 admin does not let past the profile without them) and a fresh
 `last_admin_activity_at` (otherwise the admin asks for the password at once).
 
+## Writing site domains by queries
+
+`cms_site_domain` has a unique key on (`cms_site_id`, `is_main`): only the main
+domain has `is_main = 1`, every other domain of the site has `NULL`, not 0. A
+second alias written with 0 fails with a duplicate key. Verified 2026-12-16
+(`cms-quick-sites` `Sites::setDomains`).
+
+## Certificates on a shared code installation
+
+When one web server serves every site, pick the certificate by SNI with
+generated `server` blocks (one per certificate, `server_name` = its names) and
+let the default 443 server carry the common certificate: a domain without its
+own certificate then gets the common one (a browser warning for that domain
+only), and the configuration never points at a missing file. Write the
+generated file only through one routine: new text, the web server's
+configuration test, the previous text back on failure, reload only after a
+passing test. A site keeps HTTPS flags of its own domains only while a valid
+certificate covers them. Verified 2026-12-16 (`cms-quick-sites`, `Nginx` and
+`Certificates`, `ARCHITECTURE.md` «Сертификаты»).
+
 ## Copying a database without external programs
 
 The template "Магазин" has no views, triggers, routines or generated columns,

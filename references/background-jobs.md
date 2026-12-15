@@ -182,6 +182,18 @@ run returns later without spending an attempt. Verified consumer:
 `cms-communication` `MailHistoryJobHandler` (two-minute slices, the receive job
 `comm.mail.poll` ran between them on the stand).
 
+`requestRequeue()` works by throwing `JobRequeueException`. A cursor handler that
+wraps its loop in `catch (\Throwable)` (to clean up and store a reason) must rethrow
+that exception first, otherwise every sleep becomes a failure. Verified 2026-12-16
+(`cms-hosting` `QuickSiteCertificateJobHandler`, a job that sleeps between polls
+of another system for up to hours).
+
+`JobException` subclasses take `($message, $errorCode = null, $code = 0,
+$previous = null)`: the previous exception is the fourth argument. Passing it
+third (`new JobPermanentException($text, 0, $e)`) raises a `TypeError`, and the
+run's error becomes that type error instead of the readable text. Verified
+2026-12-16 in `cms-job` and on the stand.
+
 ## A user action on an external system: asked-for state plus a coalescing job
 
 When an employee changes something that lives on an external server (move a
@@ -567,6 +579,15 @@ delete counts as done), once, inside the same operation; a second loss stops
 the operation for a manual «Повторить». Arguments are escaped one by one and
 carry no secrets; values with line breaks are refused.
 
+A step machine over another system's console commands that sets DNS records
+(`cms-hosting` wildcard certificate of the quick sites platform, verified
+2026-12-16) follows the same layers, plus: the other side starts the long work in
+the background and answers at once (start, "what records do you need", "records
+set", "result and cleanup"), every command is repeatable, a second start while one
+runs returns the running one, and the job adopts a request it finds already
+running instead of starting another. Records the job set are tracked in the
+cursor and removed on every exit path.
+
 ## Checking jobs on a production-copy stand
 
 A local database copied from production lists real servers and real records.
@@ -578,6 +599,16 @@ push it and run it with `Yii::$app->jobRunner->execute($runId)`; run only the
 runs of records the check created. Insert stand servers and their child rows
 by SQL when model events would act on a server. Verified 2026-12-15
 (`cms-hosting/tests/quick-sites-stand.php`).
+
+Such a stand can reach real external services through the copied
+configuration (a DNS API key in the environment, messenger channels of
+notifications). For a check that writes to one: insert a separate test
+record whose endpoint is a fake (a `php -S` router on a throwaway node), assert
+the endpoint of the exact record the code will use before the first call and
+stop otherwise; replace the notification sender of the service with an
+in-memory one rather than notifying real users; run cursor jobs by calling
+`jobRunner->execute()` in a loop, because a requeued run is skipped until its
+`available_at`. Verified 2026-12-16 (`cms-hosting/tests/quick-sites-certificates-stand.php`).
 
 ## Transport boundary
 
