@@ -389,6 +389,12 @@ Read the relevant reference completely before acting:
 - For console commands that construct a web application to inspect routes,
   controllers or backend menus, read
   [references/console-web-bootstrap.md](references/console-web-bootstrap.md).
+- For one code directory serving many sites with a database each (choosing
+  the site before the application, every place where packages write files
+  outside `@runtime` and how each is redirected, closing an API tool or an
+  admin section by configuration, creating a user and signing in within one
+  request, copying a database by queries), read
+  [references/shared-code-installation.md](references/shared-code-installation.md).
 - For API keys and other external-service secrets referenced by database
   records but supplied by project configuration, read
   [references/external-service-secrets.md](references/external-service-secrets.md).
