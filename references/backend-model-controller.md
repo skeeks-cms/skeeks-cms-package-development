@@ -184,6 +184,27 @@ Verified 2026-10-22: with the admin permission a guest gets the standard
 302 to `admin/admin-auth`, an employee without the admin role opens the
 section.
 
+### `accessCallback` replaces the default check
+
+`BackendMenuItem::getIsAllow()` returns only the result of a callable
+`accessCallback`; the default `_isAllow()` (controller permission, the action's
+own model checks) is then not called. To narrow an action — hide it for one
+kind of record, for example — without losing the default check, call the
+default from the callback with the action as `$this`:
+
+```php
+'accessCallback' => function ($action) {
+    if ($this->model instanceof Site && $this->model->isQuick) { return false; }
+    return (function () { return $this->_isAllow(); })->call($action);
+},
+```
+
+A closed action disappears from the tabs and its direct URL answers 403.
+Inside callbacks reach the record through a type check (`instanceof`), not a
+bare property: access tests run controllers with model doubles. Verified
+consumer: `cms-hosting` `AdminVpsSiteController::unlessQuick()` (Cron closed
+for quick sites, 2026-12-15).
+
 ### Record access with `generateAccessActions = false`
 
 With generated action permissions off, an action without its own

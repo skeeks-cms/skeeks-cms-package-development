@@ -546,6 +546,39 @@ Technical messages such as a single email do not deserve a visible run. They
 still need a queue row, so the core marks them `visibility = 'transient'` and
 deletes the row on success, keeping it only on final failure.
 
+## Calling another system's console commands
+
+When a job drives a separate system through its console commands (over SSH,
+in a container), keep three layers apart, as `cms-hosting` quick sites do
+(`QUICK-SITES.md`, verified 2026-12-15):
+
+- the transport only delivers argv and returns the exit code and output; it
+  is an interface, chosen per target (a config map) so a stand or a test can
+  use a throwaway node or an in-memory double;
+- the exit code is printed by the wrapper on its own marker line after the
+  command; no marker means the answer is lost — an unknown outcome, never a
+  failure or a success;
+- the client parses the other system's contract (one JSON document, `ok`,
+  `error.code`, documented exit codes) into a typed refusal.
+
+Repeat a lost call only when the other side's contract makes it repeatable
+(an external id for create, idempotent enable/disable, "not found" after a
+delete counts as done), once, inside the same operation; a second loss stops
+the operation for a manual «Повторить». Arguments are escaped one by one and
+carry no secrets; values with line breaks are refused.
+
+## Checking jobs on a production-copy stand
+
+A local database copied from production lists real servers and real records.
+Never run sweeping jobs there (lifecycle, sync, disk usage, cron refresh): they
+reach every eligible record. To check a sweeping handler on one record,
+register a test type at runtime with `Yii::$app->jobRegistry->add([...])`
+whose handler subclasses the real one and narrows `query()` to that record,
+push it and run it with `Yii::$app->jobRunner->execute($runId)`; run only the
+runs of records the check created. Insert stand servers and their child rows
+by SQL when model events would act on a server. Verified 2026-12-15
+(`cms-hosting/tests/quick-sites-stand.php`).
+
 ## Transport boundary
 
 `skeeks/cms-job` owns the business layer; `yiisoft/yii2-queue` owns message
