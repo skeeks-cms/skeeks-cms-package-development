@@ -44,21 +44,35 @@ then be set explicitly to the shared `frontend/web/assets`: it defaults to
 
 Not redirectable by configuration (a package change is needed):
 
-- cms-shop `CouponController::actionView()`: `RuntimeAsset` has
-  `sourcePath = '@runtime'`, so the whole runtime folder of the site (logs,
-  temporary uploads) is published into the public assets folder. This affects
-  ordinary sites too.
-- cms-shop `ToolsController` creates mPDF without `tempDir` (writes to
-  `vendor/mpdf/mpdf/tmp`); `AdminCmsTaskController` passes `@runtime/mpdf` —
-  follow that.
 - cms `AdminInfoController` writes `ROOT_DIR/global.php`;
   `AdminToolsController::actionViewFileEdit()` rewrites any writable file by
   an absolute path from the request.
-- `ExportTask.file_path` and the CSV import path are joined to an alias
-  without normalization (`/../`).
 
 New code: take paths from `@runtime` or a documented property, never from
 `@webroot`, `@app`, `@frontend`, `ROOT_DIR` or a vendor folder.
+
+Rules that follow from the places already corrected:
+
+- Never publish `@runtime` or a part of it as an asset bundle: with
+  `linkAssets` the public folder becomes a link to the live runtime (logs,
+  cache, temporary uploads). A generated file a visitor must get is sent by a
+  controller action from `@runtime/<own folder>` (cms-shop
+  `CouponController::actionImage()` — the coupon picture for `og:image`).
+- mPDF always gets `tempDir` under `@runtime/mpdf` (the `pdf` component of
+  kartik does it itself; a direct `new \Mpdf\Mpdf()` must pass it — cms-shop
+  `ToolsController::mpdfTempDir()`, cms `AdminCmsTaskController`).
+- A file path typed in a task or a form is never joined to an alias as is.
+  Export: `skeeks\cms\export\helpers\ExportPath::error()` /`resolve()` —
+  one leading `/`, no `..`, hidden names or back slashes, a data extension
+  only (never a script); `ExportHandler::getRootFilePath()` throws
+  `InvalidConfigException` for anything else, so every handler that writes by
+  `rootFilePath` is covered, and a folder for generated parts is checked with
+  `$isDirectory = true` (cms-export-sitemap `rootSitemapsDir`). Import:
+  `ImportCsvHandler::filePathError()` — a file of the site inside the web root
+  with a csv/txt/tsv extension, or an http/https address that is not this
+  server or a private network (`ImportCsvHandler::$allowPrivateSourceHosts`
+  for a stand, set by code); redirects of the remote server are not checked.
+  The checks are textual: symbolic links inside the web root are followed.
 
 ## Closing an API tool or an admin section by configuration
 
