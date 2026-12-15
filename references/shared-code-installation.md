@@ -114,8 +114,14 @@ own certificate then gets the common one (a browser warning for that domain
 only), and the configuration never points at a missing file. Write the
 generated file only through one routine: new text, the web server's
 configuration test, the previous text back on failure, reload only after a
-passing test. A site keeps HTTPS flags of its own domains only while a valid
-certificate covers them. Verified 2026-12-16 (`cms-quick-sites`, `Nginx` and
+passing test. Derive "this domain works over HTTPS" from one rule — a valid
+certificate covers the name — for the site's domain flag (the application builds
+its own redirects from it) and for the web server's HTTP→HTTPS redirect alike;
+never let a caller set the flag independently: a redirect in the web server
+plus an HTTP flag in the site is an endless redirect loop (seen in production
+2026-12-16). Keep a sweep that compares the flags and the generated file with
+the certificates and repairs them, run after issue and renewal and on a
+schedule so an expired certificate drops HTTPS. Verified 2026-12-16 (`cms-quick-sites`, `Nginx` and
 `Certificates`, `ARCHITECTURE.md` «Сертификаты»).
 
 ## Copying a database without external programs
