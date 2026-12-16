@@ -458,6 +458,11 @@ For canonical URLs, noindex of empty listings, stock-aware sitemap exclusion,
 the sitemap job and the shop 404 page, read
 [storefront-indexing.md](references/storefront-indexing.md).
 
+For the active theme of a site (one per site, `CmsTheme::activate()`,
+`cms_theme_activate`), settings stored per theme and the Unify minimal assets
+mode (no fancybox, galleries by the site's own script), read
+[site-themes.md](references/site-themes.md).
+
 For link previews in messengers and social networks (the generated og:image
 card of pages without their own picture, its cache and the site style), read
 [link-preview-card.md](references/link-preview-card.md).
