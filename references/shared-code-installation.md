@@ -72,7 +72,32 @@ Rules that follow from the places already corrected:
   with a csv/txt/tsv extension, or an http/https address that is not this
   server or a private network (`ImportCsvHandler::$allowPrivateSourceHosts`
   for a stand, set by code); redirects of the remote server are not checked.
-  The checks are textual: symbolic links inside the web root are followed.
+  With the 2026-12-16 changes, resolve the trusted base alias separately.
+  Local import checks each segment on every lookup, without caching a previous
+  local path. For export validation pass the base as the third argument of
+  `ExportPath::error()`; without it the check covers syntax only. At use time
+  `resolve()` checks every segment below the base, including missing targets
+  of symbolic links. Resolve generated sitemap parts too, not just their
+  directory. These checks assume no concurrent replacement during file I/O.
+
+## Templates selected from settings
+
+Use `skeeks\cms\validators\ViewNameValidator` on model fields and call
+`ViewNameValidator::forRender()` on the final choice before rendering, even
+for old records and fallback codes. Empty model values select the existing
+default. Nonempty names consist of letters, numbers, underscores and hyphens
+in slash-separated segments. Only the optional exact prefix `@app/views/`
+(Unify widgets) and optional suffix `.php` are supported. The guard adds
+the suffix if omitted and throws `InvalidConfigException` on invalid names.
+It does not test existence. Yii still resolves the view through the trusted
+controller/widget views and theme map. Keep those directories read-only to
+the site and do not map or link them to writable locations.
+
+Verified in Tree (including CmsTree), CmsTreeType, CmsContent, TreeController,
+SavedFilterController, ContentElementController and WidgetRenderable::run().
+A widget overriding run() without calling its parent must guard its own
+render call. cms-mcp's cms_tree_create/update use model save(), and
+cms_tree_validate uses validate().
 
 ## Closing an API tool or an admin section by configuration
 
