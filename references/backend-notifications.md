@@ -84,6 +84,32 @@ Verified 2026-10-27 (step У4a; `skeeks/cms` `notify\`, `skeeks/cms-communicatio
   serve one employee, and a person linked to a client is never taken over by
   an employee's link.
 
+## Notifications of a recurring check
+
+A scheduled check of something that can stay broken for hours (a server, a platform, an
+integration) stores its state on the checked record and notifies only on a change. The
+verified rules (`cms-hosting` `QuickSiteHealthService`, 2026-12-16,
+`tests/quick-sites-health-stand.php`):
+
+- keep at the record the state of the last check, the reasons, the check time, since when
+  the state lasts, failures in a row and when employees were told about the current
+  failure; the card reads only these fields and marks a check that has not run for long;
+- a failure is announced after N failures in a row (2), a recovery — on the first good
+  check and only if the failure was announced; one failed check followed by a good one
+  notifies nobody;
+- while the failure lasts: a reminder not more often than a configured interval, and an
+  immediate message when a new kind of reason joins the announced ones; reasons carry a
+  kind so the text names what is actually broken (unreachable management is not «the
+  service is down» while it answers from outside);
+- a warning (not a failure) is announced once while it lasts;
+- the package sends its kind through `notifications->notify()` only: no project callback
+  and no fixed chat (owner decision 2026-12-16; the callback of the older site monitoring
+  is legacy). Importance 1 puts the kind into the ready variants «Важное в MAX / Telegram»;
+  each event is its own row without `eventKey`, `collapse` or a group, so a recovery is
+  never merged into the failure. A failing notification is reported in the run, the stored
+  observation stays. The run of a check that found problems finishes with item errors, it
+  does not fail.
+
 ## Standard contract
 
 - Store notifications in `skeeks\cms\models\CmsWebNotify`.

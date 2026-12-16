@@ -610,6 +610,12 @@ in-memory one rather than notifying real users; run cursor jobs by calling
 `jobRunner->execute()` in a loop, because a requeued run is skipped until its
 `available_at`. Verified 2026-12-16 (`cms-hosting/tests/quick-sites-certificates-stand.php`).
 
+Write the output of such a scenario to a file and read the file; never pipe it through
+`head`. A closed pipe kills the scenario at its next line of output, before its `finally`
+cleanup: the records it created and the settings it switched stay on the stand, and the
+next scenario takes them for the initial state. Verified 2026-12-16 (a stand site and the
+switched platform domain left behind by an interrupted run).
+
 ## Transport boundary
 
 `skeeks/cms-job` owns the business layer; `yiisoft/yii2-queue` owns message

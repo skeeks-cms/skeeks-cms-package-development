@@ -149,6 +149,21 @@ the certificates and repairs them, run after issue and renewal and on a
 schedule so an expired certificate drops HTTPS. Verified 2026-12-16 (`cms-quick-sites`, `Nginx` and
 `Certificates`, `ARCHITECTURE.md` «Сертификаты»).
 
+## The shared base domain is not a site
+
+When sites live on subdomains of one base domain that is not a public suffix,
+the base domain itself is one browser "site" with all of them. Never run the
+application, a session, a login or owner-editable content on it. Answer the
+base domain from the early hook, before the registry and the application: a
+static file supplied by the installation project (the package gives the
+mechanism, the project gives the page), no cookies, and a
+`Content-Security-Policy` that forbids scripts whatever the file contains;
+every other path of the base domain is the ordinary "no such site" 404. With
+the page present the base domain cannot be a site even if the registry has
+such a row. Verified 2026-12-16 (`cms-quick-sites`,
+`SiteResolver::platform()`, `ARCHITECTURE.md` «Страница домена платформы и
+свои страницы ответов»).
+
 ## Copying a database without external programs
 
 The template "Магазин" has no views, triggers, routines or generated columns,
@@ -158,3 +173,15 @@ and the auto-increment value; `CREATE TABLE … LIKE` drops foreign keys) with
 seconds on the stand; check for those four kinds of objects before relying on
 it. Database names used in grants must not contain `_` (a wildcard in MariaDB
 privileges).
+
+## Files copied to a server keep LF
+
+A package that ships files copied to a server as they are (cron samples, web
+server configs, hooks, shell scripts, a project template) pins them to LF in
+`.gitattributes` (`* text=auto eol=lf`), and its acceptance scenario refuses a
+carriage return in them. On a Windows checkout with `core.autocrlf` both the
+working copy and `git archive` give CRLF. cron ignores a whole `/etc/cron.d`
+file with CRLF (`bad minute … this crontab file will be ignored` in syslog)
+and reports nothing else: on 2026-12-16 the platform schedule did not run for
+ten hours while the sites answered. After installing a cron file, read syslog
+for `RELOAD` without `ERROR`. Verified in `cms-quick-sites` 1.1.0.
