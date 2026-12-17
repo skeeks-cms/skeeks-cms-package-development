@@ -65,3 +65,13 @@ the end of `pathMap['@app/views']` on `Application::EVENT_BEFORE_ACTION`
 file with the same name. Verified 2026-12-17 with `skeeks/cms-ceramic3d`
 `Bootstrap::addThemeViews()` (content code `ceramic3d-project`, section view
 `ceramic3d-projects`) on the local skeeks.com stand.
+
+A theme that only adds something around an include of a parent theme (a block
+before the stock `_product-bottom-info` of the shop card) keeps a file with the
+same name and renders the original by its alias. In Yii 2.0.55 a view is
+included inside a closure (`View::renderPhpFile()`), so there is no
+`$_params_` in it: take the parameters with `get_defined_vars()` on the first
+line, before declaring own variables, and pass them on —
+`$this->render('@skeeks/cms/themes/unifyshop/views/.../_product-bottom-info', $params)`.
+Verified 2026-12-17 on yar-plitka.ru (`$_params_` gave «Undefined variable»
+and 500 on every product card).
