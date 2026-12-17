@@ -86,3 +86,27 @@ none is, the installation is refused and the site must be updated first. A
 what a site has locked therefore blocks installation there until the site is
 updated. Raise such a requirement only for what the solution really uses; the
 released `require` on Packagist is what counts, not the default branch.
+
+## Removing a solution's code from a site
+
+The hosting card removes only code: the requirement and the package with the
+locked packages nothing else needs (`composer update <solution>` after the
+requirement is dropped; verified 2026-12-17 with Composer 2.4.4 and 2.11.3 — a
+dependency another package still needs stays locked). What a package must
+expect, verified in the sources:
+
+- Its whole configuration contribution (components, modules, bootstrap, job
+  types, `cmsAgent.jobs`, migration paths, admin menu) disappears with it:
+  `yiisoft/config` rebuilds the merge plan, `yii2-composer` drops the
+  extension. Site code that names the package's classes (a theme view calling
+  its widget) is what breaks; the card refuses the removal when it finds the
+  package namespace in the site's own PHP files.
+- Its data stays: tables, migration history, `cms_component_settings`,
+  content types and sections it created, storage files, queue messages.
+  A tree section whose `view_file` lived in the package answers 500.
+- `cmsAgent/init` never deletes schedule rows; a `job:<code>` row of a removed
+  job type logs an error every interval. The card switches such rows off
+  (`is_active=0`, never deleted) and switches them on when the solution is
+  installed again. Reinstallation must therefore work with the package's old
+  tables and rows in place (idempotent installers and migrations already in
+  history).
