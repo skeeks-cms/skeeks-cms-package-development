@@ -33,3 +33,20 @@ the environment as above. Keep the column out of `fields()`, render password
 inputs always empty (an empty value keeps the stored secret), decrypt only in
 transport code, and fail closed with a configuration message when the key is
 missing or cannot decrypt. `cms-communication/tests/accounts.php` verifies it.
+
+A secret entered in the settings of a package component (one key per site, no
+own table): store only the ciphertext in a public settings attribute
+(`cms_component_settings`), keep a short HMAC fingerprint beside it to detect a
+changed key without decrypting, and read the plain value only in the transport.
+When the site may not have a protected key (a solution installed from the
+catalog without a configuration change, owner's decision 17.12.2026 for
+`skeeks/cms-ceramic3d`): use `params['<package>']['secretKey']` or the
+environment first, otherwise derive the key from the site's
+`params['request']['cookieValidationKey']` with
+`hash_hkdf('sha256', $source, 32, '<package>')` — a separate purpose label,
+never the cookie key itself — and refuse the cms-basic default `skeeks` and an
+empty value. A ciphertext that no longer decrypts (the cookie key or secret
+changed) is a state «ключ нужно ввести заново» in the form and in jobs, not an
+exception. The settings page builds the component without configuration; see
+component-settings.md, «Instances outside the application component».
+Verified by `cms-ceramic3d/tests/sync-stand.php`.

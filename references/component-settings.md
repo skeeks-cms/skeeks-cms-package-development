@@ -55,6 +55,25 @@ does: `$s = new SomeSettings(); $s->cmsSite = $site; $s->refresh();`
 (reference: `MailFilePolicy::siteValues()`). Cache per site within one run
 and reset the cache after saving.
 
+## Instances outside the application component
+
+The settings page (`AdminComponentSettingsController::actionIndex()`) builds
+the component with `new $componentClassName()`, not through
+`Yii::$app->get()`. Properties that only the application configuration sets
+(secrets, keys from `$params`, injected services) are therefore empty on that
+page. A component that needs them while validating or rendering its form
+resolves them in `init()` from the application's component definition without
+instantiating it: `Yii::$app->getComponents(true)[<id>]` is the definition
+array, or the object once it is created. `skeeks/cms-ceramic3d`
+`Ceramic3dComponent::inheritSecrets()` (verified 2026-12-17 on the stand: the
+page showed «ключ шифрования не задан» before, the working key state after).
+
+A write-only virtual attribute of a settings form (a password field whose
+getter returns '') needs `'skipOnEmpty' => false` on its inline validator,
+otherwise the validator never runs; a partial `save(true, $names)` must list
+the virtual attribute in `$names` so that it is validated, while only public
+properties are stored.
+
 ## Own settings page with dynamic reload
 
 A settings form rendered on a full admin page (not in a panel iframe) must get

@@ -75,6 +75,22 @@ must never derive those resources from the wrapper's application namespace.
 Point new menus and links at the package route, and test both routes until the
 compatibility wrapper can be removed.
 
+## Models scoped by site
+
+`TBackendModelController::getModel()` loads the record of `?pk=` with
+`$modelClass::find()->andWhere([...])` and calls `->cmsSite()` on that query
+whenever the model has a `cms_site_id` attribute. A package model on plain
+`yii\db\ActiveRecord` therefore fails on every model action (update, a custom
+`BackendModelAction`, delete) with «Calling unknown method
+ActiveQuery::cmsSite()». Give such a model
+`find()` returning `skeeks\cms\query\CmsActiveQuery` (it adds no default
+conditions); the action then also finds only records of the current site.
+Verified 2026-12-17 with `skeeks/cms-ceramic3d` `Ceramic3dProject`.
+
+Text above or below a collection: the index action's `on beforeRender`
+content is printed above the grid, `on afterRender` below it (the event's
+`content` is the extra HTML, not the whole page).
+
 ## Validation in related forms
 
 For a composite Yii `unique` constraint, attach the validator to the visible

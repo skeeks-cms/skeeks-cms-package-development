@@ -403,6 +403,10 @@ Read the relevant reference completely before acting:
   migrations, scripts or API services — handler-owned type and settings,
   content/section bindings, shop flags, enum codes — read
   [references/content-properties.md](references/content-properties.md).
+- For a package's own table extending content elements (id = element id,
+  cascade, delete hooks without changing cms, images owned by the element,
+  protecting site edits of imported fields), read
+  [references/content-element-extensions.md](references/content-element-extensions.md).
 - For main and additional sections of publications and products, read
   [references/content-element-sections.md](references/content-element-sections.md).
 - For component settings levels (default/site/user), which record
@@ -459,8 +463,9 @@ the sitemap job and the shop 404 page, read
 [storefront-indexing.md](references/storefront-indexing.md).
 
 For the active theme of a site (one per site, `CmsTheme::activate()`,
-`cms_theme_activate`), settings stored per theme and the Unify minimal assets
-mode (no fancybox, galleries by the site's own script), read
+`cms_theme_activate`), settings stored per theme, the Unify minimal assets
+mode (no fancybox, galleries by the site's own script) and default templates of
+a package for element and section pages that a theme overrides, read
 [site-themes.md](references/site-themes.md).
 
 For link previews in messengers and social networks (the generated og:image
