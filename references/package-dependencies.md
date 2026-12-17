@@ -73,3 +73,16 @@ Use private writable copies and publish fully checked archives only after a
 successful command. Cache failures must preserve the original update outcome.
 The verified hosting implementation, limits and operational rollout belong to
 `skeeks/cms-hosting/COMPOSER-CACHE.md`, not to a project-specific downloader.
+## Requirements of a catalog solution
+
+A solution of the skeeks-platform.ru catalog is installed into an existing
+site as a partial update: `composer update <solution>` with the new
+requirement, every locked package kept at its locked version (hosting
+«Решения», `cms-hosting/SITE-SOLUTIONS.md`). Verified 2026-12-17 with
+Composer 2.4.4 and 2.11.3: Composer then picks the newest release of the
+solution whose released `require` is met by the site's locked versions; when
+none is, the installation is refused and the site must be updated first. A
+`require` of a core package (`skeeks/cms`, `cms-shop`, `cms-backend`) above
+what a site has locked therefore blocks installation there until the site is
+updated. Raise such a requirement only for what the solution really uses; the
+released `require` on Packagist is what counts, not the default branch.
