@@ -189,6 +189,10 @@ Read the relevant reference completely before acting:
 - For package migration registration, cms/migrate compatibility and migration
   history identity, read
   [references/package-migrations.md](references/package-migrations.md).
+- For a package that stays off until the project gives its params (params
+  group versus `Yii::$app->params`, 404/403 entry points, job types and
+  lanes only when configured, tool and per-item rights from config), read
+  [references/package-feature-switch.md](references/package-feature-switch.md).
 - For third-party `require` constraints, Composer advisory blocking and
   verifying a dependency change against a project lock, read
   [references/package-dependencies.md](references/package-dependencies.md).

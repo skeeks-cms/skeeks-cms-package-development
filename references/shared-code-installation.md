@@ -185,3 +185,50 @@ file with CRLF (`bad minute … this crontab file will be ignored` in syslog)
 and reports nothing else: on 2026-12-16 the platform schedule did not run for
 ten hours while the sites answered. After installing a cron file, read syslog
 for `RELOAD` without `ERROR`. Verified in `cms-quick-sites` 1.1.0.
+
+## An API key issued by the platform, without the owner's browser
+
+A server agent that works on one site without a person gets its key from the
+platform, not from the OAuth pages of the site. Verified 2026-12-18 against
+`cms-oauth2-server` 1.0.2 and `cms-mcp` 1.0.31, neither changed
+(`cms-quick-sites` `AgentKeys`, `ARCHITECTURE.md` «Ключ агента»):
+
+- A key is a row of `cms_oauth_access_token` in the site database:
+  `token_hash` = sha256 of the key, `scopes` (JSON list), `expires_at`,
+  `revoked_at`, `client_id` and `cms_user_id` (both required, foreign keys).
+  Only the hash is stored, so a copy of the database does not reveal the key.
+- `Oauth2ServerComponent::validateAccessToken()` checks the hash, `revoked_at`,
+  `expires_at`, that the user exists, and the resource. It does not look at the
+  client (`is_active`) or at the user's `is_active`. Setting `revoked_at`
+  revokes at once; there is no cache.
+- An empty `resource` is accepted by both REST and MCP on any domain of the
+  site. A key bound to `<host>/cms/rest-api` answers 403 on `/cms/mcp` and the
+  reverse; the URI is absolute, so it also binds the key to that host and scheme.
+- Give every such key its own client with `is_active = 0`, a secret hash that
+  never verifies and no redirect URIs: the OAuth endpoints then give it no
+  code, no exchange and no refresh. The client name is what the API log and
+  `McpComponent::getCurrentClientName()` show, so it carries the run label.
+  Use a `client_id` prefix the site never generates (its own are `oauth_…`).
+- The key acts as a site user. Every tool needs `cms.admin-access`
+  (`McpComponent::$permissionName`): roles `editor`, `manager`, `worker`,
+  `admin`, `root` have it. A dedicated user with the single role `editor`, no
+  email or phone and a random password keeps the agent's records apart from
+  the owner's (`created_by`) and cannot sign in. `cms_theme_activate` and the
+  `cms_content_property_*` writes additionally require the administrator role.
+  Roles are in `auth_assignment` (`item_name`, `cms_user_id`); clear the site
+  cache after changing them by queries.
+- Scopes are the only filter of the tool list, so the allowed scopes are a
+  closed list in the issuing code, never an argument, and the acceptance test
+  pins the resulting tool names: a package update that adds a tool to an
+  allowed scope must fail the test until the tool is reviewed.
+- The key gives no session (`setIdentity()` without login), and
+  `cms/oauth/authorize` requires a signed-in user, so a key cannot mint keys.
+
+Open on the same check: `cms/oauth/register` creates a client for anyone, and
+`cms/oauth/authorize` gives a signed-in user's code to that client without a
+consent screen (a link sent to the owner is enough for a 30-day key with any
+scopes). A shared installation closes both routes for every role with the
+before-action handler above when owners are not meant to connect their own
+clients. `cms_storage_file_upload` writes base64 and `source_url` files through
+`tempnam()`, so they keep mode 0600 and are served only when the web server
+runs as the PHP user.
