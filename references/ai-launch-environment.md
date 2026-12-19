@@ -1,6 +1,6 @@
 # Launch environment for engine commands (skeeks-ai-runner)
 
-Verified 2026-12-19 against `skeeks-ai-runner`, branch `workspaces-sandbox`
+Verified 2026-12-19 against `skeeks-ai-runner`, branch `sandbox`
 (`src/executor/sandbox`, `tests/sandbox-scenarios.mjs`: 71 checks in WSL Ubuntu,
 kernel 6.18, systemd 259, bubblewrap 0.11.1; 15 checks on Windows). Not yet
 verified on the execution machine (Ubuntu 24.04 with AppArmor) and not yet
