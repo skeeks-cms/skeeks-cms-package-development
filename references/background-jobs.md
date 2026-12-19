@@ -236,6 +236,35 @@ state so a manual "check now" and a scheduled check can both arrive. Mark such a
 read-only waiter `visibility = transient`. Domain example:
 `cms-hosting/DOMAIN-REGISTRY.md` («Регистрация менеджером»).
 
+## Observing external work with its own lease
+
+When a job hands a long operation to another service that reports progress back
+by callbacks (an agent executor working up to hours), do not hold the HTTP
+connection for the whole operation. Verified 19.12.2026 (`cms-ai-service`
+`RunJobHandler`/`RunBridge`, `skeeks-ai-runner`; tests `run-observer-stand.php`,
+`executor-scenarios.mjs`):
+
+- the handler writes a fresh random lease on the domain row *before* posting
+  (the remote side may call back before the post returns), posts, and the
+  remote side answers "accepted" at once; then the handler calls
+  `requestRequeue($pause)` — no worker is held, no attempt is spent;
+- callbacks are authorized by the domain row's lease, never by the job's
+  `execution_token`: the job is `queued` between observations and gets a new
+  token on every claim. Every accepted callback renews a contact time on the row;
+- each observation reads the row: finished — return (the job ends); a stop or
+  a deadline the remote side ignored — close the row itself; contact stale —
+  ask the remote side about this lease and, when it lost the work, rotate the
+  lease (the old one is refused from then on) and post again, with a bound on
+  deliveries; unreachable for long — close with a reason. The remote side must
+  stop by itself without contact for a shorter time than the observer's stale
+  limit, so a redelivery never runs beside a still-writing old one;
+- a write that must happen once stays behind a claim recorded on the row
+  (`agentClaimWrite`): a redelivery that finds it claimed without a result asks
+  a person to check instead of repeating;
+- unreachable at the first post: transient attempts, and the last attempt closes
+  the row with a readable message before failing the job; busy (429/503): requeue
+  without spending attempts, up to a bound.
+
 ## Legacy console commands
 
 `ConsoleCommandJobHandler` gives history, separated stdout/stderr, exit code

@@ -58,17 +58,26 @@ Chats, messages, attachments, runs and run events are tables of `cms-ai-service`
 - `ChatApi::send()` stores the message and creates a run with a client key;
   a repeated key returns the same run. A chat is created only with its first
   message, so empty chats do not accumulate. One active run per chat.
-- Every run is a `cms-ai.run` cms-job. The handler posts the run ID, chat ID and
-  the job lease to the executor with a REST token of the run's author.
+- Every run is a `cms-ai.run` cms-job. The handler stores a new lease on the run and
+  posts the run, chat, lease, project, target and time limit to the executor service
+  (`skeeks-ai-runner`, `POST /runs`) with a REST token of the run's author; the executor
+  answers at once and the job observes the run by requeueing itself (see
+  [background-jobs.md](background-jobs.md), «Observing external work with its own lease»).
 - The token is issued in the author's web request by `RunCredentials` for the
   REST resource (`cmsMcp->restResourceRoute`; the OAuth server's first resource is
   MCP), lives one hour, is stored encrypted on the run and revoked when the run
   finishes. One installation OAuth client `skeeks-ai-service`; no dynamic
   registration and no interactive sign-in for the panel.
-- The executor reports through the bridge (`RunBridge`: start, event, claim
-  write, write result, finish). Each call is checked against the running job,
-  its lease and the run's author. The event call returns the stop request;
-  the executor stops before its next step. A queued run is cancelled at once.
+- The executor reports through the bridge (`RunBridge`: start, event, heartbeat,
+  claim write, write result, release, finish). Each call is checked against the
+  run's current lease (not the job's: the job is requeued between observations)
+  and the run's author, and renews the run's contact time. A closed run answers
+  `done`; an older lease gets 403 and its executor stops. Events and heartbeats
+  return the stop request; the executor aborts the current engine step. A queued
+  run is cancelled at once. Without contact for its limit the executor stops and
+  writes nothing more; the service redelivers or closes the run with a reason.
+- A run lasts up to the project's time limit (60 minutes, up to 120). The token
+  lives for the limit plus an hour of queue time.
 - A confirmation is a new run for the same user message with the pending step
   in `confirmation` (request key `confirm|<pending id>`); rejecting clears the
   pending step without a run.
@@ -82,7 +91,7 @@ The service loads the configured adapter. An adapter exposes a stable engine ID 
 
 The service validates the returned step and keeps authority for REST calls and confirmations. Once a session is bound to an engine and chat, the next step must return that same session ID. The site's authenticated chat store binds a session once per pair of chat and engine. Legacy Codex bindings preserve both the session ID and the working-directory binding derived from the resource and chat ID.
 
-Implementation entry points: engine.mjs in skeeks-ai-runner, chatTurn in the service pilot, and ChatStoreController in cms-ai.
+Implementation entry points: engine.mjs and src/executor/agent.mjs in skeeks-ai-runner (the executor service, configured by one JSON file), RunJobHandler and RunBridge in cms-ai-service, and ChatStoreController in cms-ai. The SkeekS rules and shared skills stay in cms-ai-service and reach the executor in agentStart.
 
 Project sources belong to the site. Use the project-file catalog operations to list, read and save them across chats. The site checks read/write permission on each operation. To publish a personal attachment into this folder, copy its original bytes from the authenticated owner and chat. For a replacement, supply the revision observed when reading the file. A batch becomes visible through one atomic index update. Job workspaces have their own lifecycle.
 
