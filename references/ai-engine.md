@@ -49,6 +49,37 @@ and saves them (revision check, skill format, every edition kept) and serves the
 rules and shared skills of its `knowledge/`; `cms-ai` (`ProjectKnowledge`) checks only the
 administrator right.
 
+## Working folders (skeeks-ai-runner, src/executor/workspace)
+
+Project and chat files live in real folders on the execution machine, not in the
+service database. A folder is the executor's concept: the service addresses it
+by project and chat (`workspace` of the delivery) and never stores or sends a
+machine path; the root is the executor setting `workspaces.root`.
+
+- A project is a bare `repo.git` (branch `main`) with its work tree `current/`,
+  written only by the executor. A chat's draft is a separate clone (no hard
+  links) on branch `chat/<chat>`, with its git dir outside the folder the engine
+  works in; the executor always passes `--git-dir`/`--work-tree` and runs git
+  without system or user config, hooks, fsmonitor or autocrlf.
+- A run holds its chat's draft: runs of one chat go one after another; transfer,
+  refresh and uploads into a busy draft are refused. Before the steps the draft
+  is prepared (created, a crashed run's leftovers committed as interrupted, a
+  draft without own changes fast-forwarded to the project); after them one
+  commit per run, authored by the employee. A graceful release commits nothing.
+- Transfer (draft to project) and refresh (project to draft) treat the same file
+  changed on both sides as a divergence reported per file; the caller repeats
+  with an explicit resolution. Different files merge without questions.
+- Paths from outside are relative and checked before touching the disk; no path
+  component may be a link, and links an agent created are never committed
+  (git on Windows walks into a junction) nor followed. Project files are read
+  from git objects.
+- The executor reports the run's changes through the bridge (`workspaceIndex`:
+  relative paths, sizes, git ids); file operations of the service window are
+  executor HTTP endpoints called by the service after its own rights check.
+- The engine gets `{draftDir, projectDir, engineDir, gitDir}`; the run
+  environment (isolation) decides how they are mounted, the folder module does
+  not depend on it.
+
 ## Runs and events (API v1, cms-ai-service)
 
 Chats, messages, attachments, runs and run events are tables of `cms-ai-service`
