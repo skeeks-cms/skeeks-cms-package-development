@@ -322,6 +322,10 @@ Read the relevant reference completely before acting:
   idempotency key, honest send states; an explicit letter purpose, files by
   storage id, a server list for test sends), read
   [references/ai-actions.md](references/ai-actions.md).
+- For the launch environment of SkeekS AI engine commands (one entry with
+  replaceable implementations, limits, network mediator, key gateway, what an
+  unprivileged systemd service can and cannot do), read
+  [references/ai-launch-environment.md](references/ai-launch-environment.md).
 - For what a person of the client may see and do in a deal (a service): access
   areas and levels, roles, company-wide and deal grants, the owner of a
   personal deal, the `dealAccess` service and RBAC rule, deal resources from
