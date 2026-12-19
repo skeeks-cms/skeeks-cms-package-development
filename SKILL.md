@@ -481,6 +481,11 @@ document), consent checkboxes in forms, cart, «Купить в 1 клик» and
 Google fonts served from the site itself (`localFonts`), read
 [site-legal-152fz.md](references/site-legal-152fz.md).
 
+For a standalone page where one click of a signed-in user grants access or
+confirms a prepared action (GET never acts, a signed request, CSRF, no
+framing, no site counters, the guest return), read
+[standalone-confirmation-pages.md](references/standalone-confirmation-pages.md).
+
 For the external links transition page `/~redirect` (signed links, allowed
 schemes, confirmation for unsigned links, noindex), read
 [external-links-redirect.md](references/external-links-redirect.md).
