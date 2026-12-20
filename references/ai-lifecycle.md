@@ -43,9 +43,11 @@ deletion with 409.
 - Chat deletion: records first, then `DELETE /workspaces/{p}/chats/{c}` only if a run of the chat reached the
   executor; an unreachable executor does not keep the chat — the daily reconciliation gives back drafts of chats that
   are not in the database (the executor keeps them for its term anyway).
-- A deleted (`cms_site` missing) or disabled (`is_active = 0`) site is found by the daily reconciliation, not by site
-  events: its project goes to the trash with reason `site_deleted`/`site_disabled`; a site active again within the term
-  gets its files back. A deleted site's chats and records are removed `StorageSync::DELETED_SITE_DAYS` (30) after it was
+- A deleted site (`cms_site` row missing) is found by the daily reconciliation, not by site events: its project goes
+  to the trash with reason `site_deleted`; a site that exists again within the term gets its files back. A disabled
+  site (`is_active = 0`) keeps its files and is reconciled like an active one: it may stay disabled longer than the
+  trash term, and the trash ends in a final removal (owner decision 20.12.2026, `StorageSync::siteState`). The reason
+  `site_disabled` is only read: an entry trashed with it earlier comes back at the next pass. A deleted site's chats and records are removed `StorageSync::DELETED_SITE_DAYS` (30) after it was
   found and only when nothing of it is left in the trash (owner decision 6a).
 - The reconciliation covers every site with a workspace record, a chat or a trash entry (a project with attachments
   only is swept too), but opens no folder for a project that has none (`parts.repo` of the usage is 0 and no record).
