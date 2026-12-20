@@ -1,0 +1,103 @@
+# Engines that work in a folder (skeeks-ai-runner)
+
+Verified 2026-12-20 against `skeeks-ai-runner`, branch `engines-folder`
+(`src/executor/folder.mjs`, `src/folder/`, `src/executor/mcp.mjs`,
+`src/executor/tools.mjs`; `tests/folder-scenarios.mjs`: 46 checks without
+isolation on Windows, 49 in the closed environment in WSL). Real programs:
+OpenCode 2.4.6 (free model) end to end; Codex 0.179 on Windows by a
+subscription sign-in — MCP reads, a pending write and session resume, no file
+writes (its own Windows sandbox was not set up); Claude Code 2.1.353 against a
+fake Anthropic provider behind the key gateway. No real engine has run in the
+closed environment with a model yet.
+
+## Two modes, one run
+
+`engines.<key>.mode` is `folder` or `steps` (the fallback, and the only mode
+without working folders). The run around the engine is the same in both: start,
+the confirmed write (`agentClaimWrite`, once), the draft prepared and committed,
+the finish. Only the middle differs: the step loop, or one launch of the
+engine's own program.
+
+- In the folder mode the engine's program is started through `sandbox.run` in
+  the chat's draft (`/work`), with the project read-only (`/project`) and its
+  own folder `/engine/<kind>`. The code that builds the command uses `ctx`
+  only, so the same adapter works in the closed environment and without
+  isolation.
+- An adapter (`src/folder/<kind>.mjs`) knows one program: `launch()` returns
+  the command, arguments, the whole environment, stdin and the settings files
+  to write into the engine folder; `reader()` turns the program's output into
+  common events (`session`, `message`, `tool`, `usage`, `result`, `error`).
+  Stop, deadline, the commit and the progress events are not the adapter's.
+- The program gets its own `HOME`, `XDG_*`, `APPDATA` inside the engine folder.
+  With the machine user's folders it would load that user's settings, MCP
+  servers and instructions.
+- Settings that carry the addresses of one launch (the MCP URL, the gateway)
+  are written in `setup(ctx)` of the launch: the addresses exist only then.
+- A key with a profile (`claude-kimi`) is one more engine of the kind with the
+  same profile name in the service. A provider with a compatible API is such a
+  profile whose key comes through the gateway.
+
+## Session and usage
+
+- The engine's session id is kept next to the session
+  (`engineDir/<kind>/skeeks-session.json`), not only in the chat: the chat's
+  binding is written once (`bindEngine` refuses another id), while a program
+  may change the id. The next run, a run after a graceful restart and a
+  redelivered run resume from the pointer.
+- Programs report usage differently: Codex gives the totals of the whole
+  session in every `turn.completed`, Claude gives the session's total cost on
+  resume, OpenCode gives each step. The adapter marks session totals; the
+  executor stores the last totals in the pointer and counts the difference.
+- A released run's checkpoint in this mode is `{mode: "folder", session,
+  usage, pending}`: the work itself is in the draft and in the engine's
+  session, and the engine is told its work was interrupted and its files are
+  where it left them.
+
+## Stop paths
+
+One abort signal reaches the launch: stop from the chat, the deadline, a drain
+after `drainSeconds`, a lost link, and the engine's own silence (`idleSeconds`
+— the run's step timeout does not apply to one long launch). The executor
+waits for the launch to end before it commits or releases, so the draft is
+quiet. A stopped run commits what the engine did as interrupted; a released or
+lost one commits nothing.
+
+## The executor's MCP server
+
+- It runs in the executor, outside the environment; the environment gets one
+  more «port → socket» pair (`spec.services`) and the launch's one-time token.
+  The employee's REST token and the bridge key stay in the executor.
+- Plain JSON over HTTP is enough for Codex, Claude Code and OpenCode: POST
+  with JSON-RPC, 202 for notifications, 405 for GET (no server stream), the
+  client's protocol version echoed when known. A tool failure is an `isError`
+  result, not a broken connection.
+- A tool decides nothing: a read is a REST call with the employee's token
+  (the service checks rights); a write only records the run's pending
+  confirmation and tells the engine to finish. A second write in one run is
+  refused. The engine's own approval prompts are switched off for these tools
+  (Codex: `default_tools_approval_mode = "approve"`, `required = true`;
+  Claude: `--allowedTools mcp__<server>`; OpenCode: an allow rule
+  `<server>_*`) — otherwise a headless program silently refuses them.
+- A tool whose backing step is not built answers with a clear refusal and is
+  named in the README as the place to connect it.
+
+## Sign-in
+
+- `auth.type: "gateway"` — the program gets the gateway address and the launch
+  token; the provider key is never in its environment (a scenario dumps the
+  environment and checks it).
+- `auth.type: "subscription"` (development only) — the program's sign-in files
+  are copied from the engine's sign-in folder into the chat's engine folder and
+  back when renewed; they are never read or logged. The engine can read them:
+  record that as a residual risk.
+- Keys and tokens in an engine's `env` setting are a settings error.
+
+## What differs between program versions
+
+Check an adapter against the real program before trusting it
+(`tests/real-engine.mjs`): flags, settings formats and output events change.
+Seen on 2026-12-20: Codex prefers `config.toml` over `-c`, exec's sandbox
+needs `-s` on the command line, own tools come as `tool_call` items; Claude
+Code defers MCP tools behind tool search unless `ENABLE_TOOL_SEARCH=false`
+and reports the session's cost cumulatively; OpenCode 2 uses
+`permissions` as a rule list (last match wins) and `mcp.servers`.

@@ -20,6 +20,10 @@ choice uses its profile default. A step's `usage` and the service's own parts
 (rules, catalog, skills, attachments, conversation, tool results) are saved as the run's
 `context`; the chat API derives the panel «Контекст» from it, the same for every engine.
 
+This file describes the step mode of the engines (the fallback). The folder
+mode — the engine's own program in the chat's draft — is
+[ai-folder-engines.md](ai-folder-engines.md).
+
 ## Stateless engines, capabilities and refusals
 
 An adapter may declare `stateless: true`: the service then passes no session ID and sends

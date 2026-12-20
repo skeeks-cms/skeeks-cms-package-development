@@ -326,6 +326,11 @@ Read the relevant reference completely before acting:
   replaceable implementations, limits, network mediator, key gateway, what an
   unprivileged systemd service can and cannot do), read
   [references/ai-launch-environment.md](references/ai-launch-environment.md).
+- For SkeekS AI engines that work in a folder (the engine's own program in the
+  chat's draft, adapters of programs, the session pointer, usage as session
+  totals, stop paths, the executor's MCP server and what its tools may decide,
+  sign-in by a gateway or a subscription), read
+  [references/ai-folder-engines.md](references/ai-folder-engines.md).
 - For what a person of the client may see and do in a deal (a service): access
   areas and levels, roles, company-wide and deal grants, the owner of a
   personal deal, the `dealAccess` service and RBAC rule, deal resources from

@@ -1,10 +1,11 @@
 # Launch environment for engine commands (skeeks-ai-runner)
 
-Verified 2026-12-19 against `skeeks-ai-runner`, branch `sandbox`
+Verified 2026-12-20 against `skeeks-ai-runner`, branch `engines-folder`
 (`src/executor/sandbox`, `tests/sandbox-scenarios.mjs`: 71 checks in WSL Ubuntu,
-kernel 6.18, systemd 259, bubblewrap 0.11.1; 15 checks on Windows). Not yet
-verified on the execution machine (Ubuntu 24.04 with AppArmor) and not yet
-wired to the engines.
+kernel 6.18, systemd 259, bubblewrap 0.11.1; 15 checks on Windows). Engines in
+the folder mode start through it
+([ai-folder-engines.md](ai-folder-engines.md)). Not yet verified on the
+execution machine (Ubuntu 24.04 with AppArmor).
 
 ## One entry, replaceable implementations
 
@@ -19,6 +20,15 @@ wired to the engines.
   `tmpDir`, `node`, `proxyUrl`, `gateway`). In the closed environment the run's
   folder is `/work`, without isolation it is the real path. Code written
   against `ctx` works in both.
+- Optional parts of a launch: `gitDir` — the draft's git kept outside the
+  draft, shown read-only as `/work/.git` in the closed environment (`ctx.git`;
+  without isolation it is not given at all); `services` — executor servers the
+  command may reach, each on its own socket (`ctx.services.<name>.url`);
+  `setup(ctx)` — called before the command starts, when the launch's addresses
+  are known. `bwrap` creates the mount point of `/work/.git` in the draft: the
+  empty folder is removed after the launch.
+- Run folders of a dead executor (sockets, option files) are removed together
+  with its units when the service starts.
 - The command's environment is exactly `env`. Nothing of the executor's
   environment is inherited, in every implementation.
 - An implementation is one file exposing `check()`, `cleanup()`, `run()`; the
