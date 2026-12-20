@@ -338,7 +338,8 @@ Read the relevant reference completely before acting:
 - For installing the SkeekS AI executor on a machine (a repeatable script with
   `--check` that never writes settings or keys, the service user's systemd
   manager and its bus, a clean environment for commands run as the service,
-  permissions of secret files), read
+  permissions of secret files, the browser with its sandbox and an honest
+  trial launch), read
   [references/ai-installation.md](references/ai-installation.md).
 - For the life cycle of SkeekS AI working folders (deleted chats and the project
   trash with a term, nothing removed for good by a request, journal-first moves

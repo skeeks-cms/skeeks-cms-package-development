@@ -16,7 +16,7 @@ Not verified by the script: the AppArmor branch (the container's kernel does not
 - Machine-specific values are found, not hard-coded: the path of `node` (`command -v node`) goes into the unit, the
   memory limits come from environment variables. The unit is rendered from the repository's sample, a differing old
   one is kept as `.bak-<time>`.
-- Optional parts follow the settings: the backup units are installed only when the settings have a `backup`
+- Optional parts are switched on explicitly (`--browser`) or follow the settings: the backup units are installed only when the settings have a `backup`
   section, and their timer is enabled only when the password file is there.
 - Dependencies by the lock file (`npm ci --omit=dev`); a lock that only appears on the machine is a missing file in
   the repository.
@@ -39,6 +39,23 @@ Not verified by the script: the AppArmor branch (the container's kernel does not
 - Commands and scenarios on the machine run as the service user in a clean environment:
   `runuser -u <user> -- env -i PATH=… HOME=<data folder> XDG_RUNTIME_DIR=/run/user/<uid> …`. Scenarios create what
   they need under that home (`~/tmp`, 0700) and remove their folders on any end, a failure included.
+
+## The browser of the executor
+
+Verified 2026-12-20: Playwright 1.66.1 and Chromium 161 installed by `ops/install.sh --browser` in the same container
+(the service reported the browser ready after a trial launch with the sandbox); on the execution machine by hand,
+with the AppArmor profile, a real `browser_check` from a chat. With a test double of playwright: every refusal.
+
+- Chromium always starts with its own sandbox. On Ubuntu 24.04 the sandbox needs an AppArmor profile that lets the
+  browser programs of the browser folder create user namespaces (the same unconfined `userns` form as for bwrap,
+  attached to the program paths of Playwright's builds). Never offer a launch without the sandbox as a fix.
+- The browser folder is root's and read-only for the service; its path reaches the service through the unit's
+  drop-in (`PLAYWRIGHT_BROWSERS_PATH`), so a check run as the service must get the same variable.
+- «Ready» means a trial launch passed, not that the module resolves. A browser that does not start does not stop
+  the service: `/health/ready` and the journal name the reason, the tool refuses the engine with it, the trial is
+  repeated at most once a minute. Reasons are told apart: no module, no browser program (the browser folder),
+  sandbox refused (the profile), missing system libraries.
+- A path that goes into an AppArmor profile pattern is restricted to plain characters.
 
 ## Secret files
 
