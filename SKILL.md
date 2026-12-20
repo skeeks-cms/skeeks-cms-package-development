@@ -331,6 +331,10 @@ Read the relevant reference completely before acting:
   totals, stop paths, the executor's MCP server and what its tools may decide,
   sign-in by a gateway or a subscription), read
   [references/ai-folder-engines.md](references/ai-folder-engines.md).
+- For storage of SkeekS AI working folders (who owns place and who owns
+  references, two-pass store cleanup by the CRM's live keys, quotas and 507
+  refusals, crash-safe archive of drafts, the daily reconciliation job,
+  restic backups), read [references/ai-storage.md](references/ai-storage.md).
 - For what a person of the client may see and do in a deal (a service): access
   areas and levels, roles, company-wide and deal grants, the owner of a
   personal deal, the `dealAccess` service and RBAC rule, deal resources from

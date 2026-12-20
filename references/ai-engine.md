@@ -70,6 +70,8 @@ and keeps a pointer.
   who changed the file in the project (a name, the employee's own chat by title, «another
   chat» otherwise).
 
+Quotas, retention, the store's cleanup and the daily reconciliation — [ai-storage.md](ai-storage.md).
+
 Project rules and skills follow the same split: `ProjectRulesStore` in the service reads
 and saves them (revision check, skill format, every edition kept) and serves the SkeekS
 rules and shared skills of its `knowledge/`; `cms-ai` (`ProjectKnowledge`) checks only the
