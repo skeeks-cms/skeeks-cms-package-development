@@ -328,7 +328,7 @@ Read the relevant reference completely before acting:
   [references/ai-launch-environment.md](references/ai-launch-environment.md).
 - For SkeekS AI engines that work in a folder (the engine's own program in the
   chat's draft, adapters of programs, the session pointer, usage as session
-  totals, stop paths, the executor's MCP server and what its tools may decide,
+  totals, honest failures and usage of a broken launch, stop paths, the executor's MCP server and what its tools may decide,
   sign-in by a gateway or a subscription), read
   [references/ai-folder-engines.md](references/ai-folder-engines.md).
 - For pictures of SkeekS AI engines (one shared `image_generate` tool of the

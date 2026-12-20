@@ -57,6 +57,14 @@ with the AppArmor profile, a real `browser_check` from a chat. With a test doubl
   sandbox refused (the profile), missing system libraries.
 - A path that goes into an AppArmor profile pattern is restricted to plain characters.
 
+## Units and limits
+
+- Every unit the script writes gets its own limits: the service's `MemoryHigh`/`MemoryMax`, the backup's own
+  `MemoryMax` (`SKAI_BACKUP_MEMORY_MAX`, 512M). One substitution for every rendered unit gave the backup the
+  service's limit (found on the machine 20.12.2026).
+- A timing check in a scenario measures the event it is about from the journal (e.g. the engine's end after a stop),
+  and bounds what follows it (commit, finish) generously: under load the whole path took 4.1 s once.
+
 ## Secret files
 
 A key file is accepted with `600` of the service user or `640` with a group the service process is in (primary or

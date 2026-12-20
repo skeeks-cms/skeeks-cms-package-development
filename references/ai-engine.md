@@ -9,6 +9,13 @@ calls, tool calls and the model on `cms_ai_run`; the reference cost is the engin
 figure when every call reported one, otherwise the price of `ModelCatalog`
 (`params cmsAi.models`, USD per million tokens), otherwise null. A cost is a reference,
 not a bill. Reports group runs by chat, CRM project, employee and installation.
+The engine's own figure is accepted only from a program at its own provider; through another provider's gateway or
+by a subscription the executor sends none ([ai-folder-engines.md](ai-folder-engines.md), «Failures and usage»). A failed,
+stopped or expired run carries its usage too.
+
+An engine profile added to `params cmsAi.engines` needs `rbac/init`: its permission is created only there
+(`AiAccess::rbacConfig`), never on the fly from a request that checks access. Until then nobody is offered the
+profile and an administrator's chat window names the profile and the command (`setupNotice`).
 
 ## Model, effort and context
 

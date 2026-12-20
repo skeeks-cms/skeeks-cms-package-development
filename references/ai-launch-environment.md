@@ -59,6 +59,11 @@ execution machine (Ubuntu 24.04 with AppArmor).
   stopped from outside exits with code 0. The shell around `bwrap` records the
   exit code in a file outside the environment; no record means the launch did
   not end by itself.
+- **«Not started» is a mark, not a guess from the output** (verified 2026-12-20, branch `runner-polish`, WSL).
+  The first command inside `bwrap` writes `/run/skai/started` (a file of the launch's runtime folder bound
+  writable, the only one); `failed` means the mark is absent — the manager or `bwrap` refused. A command that
+  started and failed ends `exit` with its code (127 for a missing program inside), whatever it printed: an engine
+  prints `bwrap: …` itself when it tries its own sandbox inside ours. The result carries `started`.
 - **The kernel does not end a process that reached `TasksMax`**, and a command
   may hit a limit and exit within milliseconds. The unit's `pids.events` and
   `memory.events` are watched by file events and the whole launch is stopped
@@ -81,10 +86,27 @@ execution machine (Ubuntu 24.04 with AppArmor).
 - On Ubuntu 24.04 unprivileged user namespaces need an AppArmor profile for
   `/usr/bin/bwrap`; a second profile attached to the same program conflicts.
 
+## Ordinary tools of the engines
+
+Verified 2026-12-20 (branch `runner-polish`; WSL Ubuntu 26.04 without the packages, so only «what the machine has
+is what the environment shows»). The engines' tools are system packages of the machine, visible read-only through
+`/usr`: Python with Pillow and numpy, `python3-venv` (Debian strips `ensurepip` without it), ImageMagick — installed by
+the installation script, reported by `check` from a launch of the environment itself (what an engine sees). Their
+settings in `/etc` (fonts, ImageMagick, the system Python) are bound read-only like the certificates.
+
+- Packages an engine adds go only into the draft's `.venv` (`PIP_REQUIRE_VIRTUALENV=1` in the engine's environment;
+  pip's cache and byte code in the launch's `/tmp`). `.venv` is excluded by the draft's own git like the attachments:
+  no commit, no listing, no transfer, no backup; it counts in the draft's place.
+- No `apt` or `sudo` inside. A package registry with full access is opened only by a setting naming it
+  (`sandbox.network.packageIndexes`); which outside services engines may reach is the owner's decision. With
+  «read-only internet» downloads usually pass as reads within the byte limits.
+
 ## Checks
 
 Every row of the threat model in the package README names a check of
 `tests/sandbox-scenarios.mjs`. The scenario plays the target site, the CRM and
 a model provider by local servers and needs no network. Run it from a Linux
 file system (not `/mnt/c`), not in a Docker container with the default seccomp
-profile: `unshare` is refused there.
+profile: `unshare` is refused there. A scenario that asks the user manager itself (`systemctl --user list-units`)
+passes it the executor's own `managerEnvironment`, not its inherited environment, and treats a failed call as a
+failure, never as «no units»: run through `runuser` without `env -i` it must still pass.

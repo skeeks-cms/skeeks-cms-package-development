@@ -74,6 +74,27 @@ program rebuilds by itself.
   session, and the engine is told its work was interrupted and its files are
   where it left them.
 
+## Failures and usage of a broken launch
+
+Verified 2026-12-20 (branch `runner-polish`; the test engine on Windows and in WSL, adapters by unit checks, the
+Codex session journal format against a real `~/.codex/sessions` file). Not yet seen on the machine with real programs.
+
+- The employee gets one honest sentence: «did not start» only when the environment says `started: false`; a program
+  that started and failed — «stopped after N s: exit code / crash by signal / program not found (126, 127)» unless the
+  adapter recognises the reason (sign-in, limit). The journal (`engine.failed`) keeps the reason, code, `started`, memory
+  peak, the engine's own errors and notes, and the tails of stderr and stdout — through the shared mask of the executor
+  (the launch's MCP and gateway tokens and token-like words replaced). Output is never quoted to the employee.
+- Usage is counted from the engine's events while it works, so a stop, the deadline, the memory limit or a crash still
+  report what the model did (`agentFinish.usage` of the failed run). Claude Code: per model call from
+  `assistant.message.usage` (one call may come as several messages with one id — counted once), the final result adds
+  only the rest. Codex reports usage only at `turn.completed`: a broken turn is counted from the program's own session
+  journal (`sessions/…/rollout-…-<session>.jsonl`, `token_count` events with the session's totals; `output_tokens`
+  already includes reasoning — `total_tokens = input + output`). OpenCode reports every step.
+- The program's own price is its price list: taken only from a program at its own provider at that provider's prices
+  (`programCost`, default only for `auth: none`). Through another provider's gateway (Kimi through Claude Code) or by a
+  subscription the executor sends no engine cost; the service counts by its model catalog or shows none. A call whose
+  cost never came leaves the run without an engine cost.
+
 ## Stop paths
 
 One abort signal reaches the launch: stop from the chat, the deadline, a drain
