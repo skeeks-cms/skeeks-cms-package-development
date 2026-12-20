@@ -4,11 +4,13 @@ Verified 2026-12-20 against `skeeks-ai-runner`, branch `engines-folder`
 (`src/executor/folder.mjs`, `src/folder/`, `src/executor/mcp.mjs`,
 `src/executor/tools.mjs`; `tests/folder-scenarios.mjs`: 46 checks without
 isolation on Windows, 49 in the closed environment in WSL). Real programs:
-OpenCode 2.4.6 (free model) end to end; Codex 0.179 on Windows by a
-subscription sign-in — MCP reads, a pending write and session resume, no file
-writes (its own Windows sandbox was not set up); Claude Code 2.1.353 against a
-fake Anthropic provider behind the key gateway. No real engine has run in the
-closed environment with a model yet.
+OpenCode 2.4.6 (free model) end to end without isolation; Codex by a
+subscription sign-in — 0.145 in the closed environment in WSL (a file by its own
+tool, shell commands, read-only git, a CRM read through MCP, session resume in
+the next run) and 0.179 on Windows (MCP reads, a pending write; no file writes:
+its own Windows sandbox was not set up); Claude Code 2.1.353 against a fake
+Anthropic provider behind the key gateway. Not run: Claude and OpenCode in the
+closed environment, any engine through the gateway with a real provider.
 
 ## Two modes, one run
 
