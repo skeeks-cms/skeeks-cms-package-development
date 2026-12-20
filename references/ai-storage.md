@@ -57,7 +57,8 @@ job journal as warnings with paths. An unreachable executor stops the pass befor
 `skeeks-ai-executor backup | backup-check [--restore-test]` with restic. Secrets only in files: the password as
 `RESTIC_PASSWORD_FILE`, storage keys as an env file passed to restic's environment; never on the command line, in the
 journal or the output — nor the repository address. Exclude patterns are relative (`<root name>/projects/*/current`)
-so they match on Linux and Windows. `current/` is not backed up (it is `main`); the restore relies on the executor's
+so they match on Linux and Windows. `current/` is not backed up (it is `main`), nor are the caches engine programs rebuild by themselves
+([ai-folder-engines.md](ai-folder-engines.md), «The engine folder holds the session»); the restore relies on the executor's
 crash repair (locks, `current/` from `main`) and on the reconciliation. The check restores every `repo.git` of the
-last snapshot and runs `git fsck`. Verified only with a test double of restic; schedule and remote storage belong to
-the machine setup.
+last snapshot and runs `git fsck`. Verified with a test double of restic and with restic 0.16.4 on the execution machine; the hourly timer is a pair
+of units installed with the executor ([ai-installation.md](ai-installation.md)).

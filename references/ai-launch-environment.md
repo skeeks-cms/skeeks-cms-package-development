@@ -51,6 +51,8 @@ execution machine (Ubuntu 24.04 with AppArmor).
   `PrivateTmp` do not apply to them. Limits for all launches together are set
   on the user's slice; sockets and option files live in the unit's
   `RuntimeDirectory`, not in `/tmp`.
+- The user manager needs `dbus-user-session` and must be reached with the process's own runtime folder and bus,
+  never ones inherited from another session — [ai-installation.md](ai-installation.md).
 - `ProtectHome=true` hides `/run/user`: the unit needs `ProtectHome=tmpfs`
   plus `BindReadOnlyPaths=/run/user/<uid>` to reach its user manager.
 - **Why a launch ended is not what `systemd-run --wait` returns.** A unit

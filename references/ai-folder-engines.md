@@ -39,6 +39,25 @@ engine's own program.
   same profile name in the service. A provider with a compatible API is such a
   profile whose key comes through the gateway.
 
+## The engine folder holds the session, not caches
+
+Verified 2026-12-20 (branch `install-fixes`; `codex features list` on 0.145 and 0.179). The chat's engine folder
+counts in the project's place and goes into the backups, so it holds what the chat cannot continue without (Codex
+`sessions/` and `state_*.sqlite`, Claude `projects/`, OpenCode `data/opencode/`, the session pointer) and nothing a
+program rebuilds by itself.
+
+- A program feature that fills the folder with downloads is switched off in the launch's settings: Codex keeps the
+  ChatGPT account's plugins and apps (`plugins/cache`, `cache/remote_plugin_catalog`, about 45 MB per chat) unless
+  `[features] plugins = false, remote_plugin = false, apps = false`. The executor's engine needs no account
+  extensions anyway: CRM and sites come only through the executor's MCP server.
+- What a program may still leave is listed once (`ENGINE_CACHES` of `src/folder/index.mjs`, relative to the engine
+  folder): the backups exclude it and the archive of a draft drops it. It still counts in the place — it is used.
+- No cache folder shared between chats with write access for engines: plugins carry skills and MCP settings the
+  program runs, so one project could plant them for another. Read-only sharing breaks the program's own updates.
+- An adapter may reject a program version it does not speak to (`versionProblem(line)`): `check` reports the engine
+  «not ready» with the reason instead of «ready» and a failure at the first run (OpenCode 1.x from npm vs the 2.x the
+  adapter is written for).
+
 ## Session and usage
 
 - The engine's session id is kept next to the session
