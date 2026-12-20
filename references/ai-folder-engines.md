@@ -101,6 +101,8 @@ lost one commits nothing.
   `<server>_*`) — otherwise a headless program silently refuses them.
 - A tool whose backing step is not built answers with a clear refusal and is
   named in the README as the place to connect it (`site_publish`).
+- `image_generate` is the only way an engine makes a picture: the executor's shared generator
+  ([ai-images.md](ai-images.md)) puts the file into the draft.
 - `attach_to_answer` copies a draft file into the executor's store and returns
   nothing but its key with the answer; `project_transfer_propose` only records
   a proposal that travels with the answer — the service shows it and checks the

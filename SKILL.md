@@ -331,6 +331,11 @@ Read the relevant reference completely before acting:
   totals, stop paths, the executor's MCP server and what its tools may decide,
   sign-in by a gateway or a subscription), read
   [references/ai-folder-engines.md](references/ai-folder-engines.md).
+- For pictures of SkeekS AI engines (one shared `image_generate` tool of the
+  executor for every engine, the provider behind a thin layer, one generation
+  at a time in an empty folder through the launch environment, the result
+  checked by its bytes, refusals without workarounds), read
+  [references/ai-images.md](references/ai-images.md).
 - For storage of SkeekS AI working folders (who owns place and who owns
   references, two-pass store cleanup by the CRM's live keys, quotas and 507
   refusals, crash-safe archive of drafts, the daily reconciliation job,
