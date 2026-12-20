@@ -2,7 +2,7 @@
 
 Verified 2026-12-20 against branches `storage` of `skeeks-ai-runner` (`src/executor/workspace/storage.mjs`,
 `blobs.mjs`, `src/executor/backup.mjs`) and `cms-ai-service` (`Workspace`, `StorageSync`, `StorageJobHandler`), step
-З1в-6. Layout and file operations — [ai-engine.md](ai-engine.md) «Working folders»; engines — [ai-folder-engines.md](ai-folder-engines.md).
+З1в-6. Layout and file operations — [ai-engine.md](ai-engine.md) «Working folders»; engines — [ai-folder-engines.md](ai-folder-engines.md). Deletion, the trash and sites removed — [ai-lifecycle.md](ai-lifecycle.md).
 
 ## Who decides what
 

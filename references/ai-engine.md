@@ -70,7 +70,9 @@ and keeps a pointer.
   who changed the file in the project (a name, the employee's own chat by title, «another
   chat» otherwise).
 
-Quotas, retention, the store's cleanup and the daily reconciliation — [ai-storage.md](ai-storage.md).
+Quotas, retention, the store's cleanup and the daily reconciliation — [ai-storage.md](ai-storage.md). Deleted chats,
+the project trash and moving bytes out of the database — [ai-lifecycle.md](ai-lifecycle.md). No attachment
+bytes live in the database (`cms_ai_attachment.content` was dropped in step З1в-7).
 
 Project rules and skills follow the same split: `ProjectRulesStore` in the service reads
 and saves them (revision check, skill format, every edition kept) and serves the SkeekS

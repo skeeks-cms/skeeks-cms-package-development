@@ -335,6 +335,11 @@ Read the relevant reference completely before acting:
   references, two-pass store cleanup by the CRM's live keys, quotas and 507
   refusals, crash-safe archive of drafts, the daily reconciliation job,
   restic backups), read [references/ai-storage.md](references/ai-storage.md).
+- For the life cycle of SkeekS AI working folders (deleted chats and the project
+  trash with a term, nothing removed for good by a request, journal-first moves
+  settled after a crash, chats «without files», deleted or disabled sites,
+  moving stored bytes out of the database), read
+  [references/ai-lifecycle.md](references/ai-lifecycle.md).
 - For what a person of the client may see and do in a deal (a service): access
   areas and levels, roles, company-wide and deal grants, the owner of a
   personal deal, the `dealAccess` service and RBAC rule, deal resources from
