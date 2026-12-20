@@ -322,6 +322,10 @@ Read the relevant reference completely before acting:
   idempotency key, honest send states; an explicit letter purpose, files by
   storage id, a server list for test sends), read
   [references/ai-actions.md](references/ai-actions.md).
+- For the SkeekS AI engine step contract (token usage, usage limits per
+  employee and per site — runs and tokens without the cache, checked only
+  before a new order — model and effort, runs and events), read
+  [references/ai-engine.md](references/ai-engine.md).
 - For the launch environment of SkeekS AI engine commands (one entry with
   replaceable implementations, limits, network mediator, key gateway, what an
   unprivileged systemd service can and cannot do), read

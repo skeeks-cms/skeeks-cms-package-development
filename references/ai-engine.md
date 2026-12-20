@@ -13,6 +13,25 @@ The engine's own figure is accepted only from a program at its own provider; thr
 by a subscription the executor sends none ([ai-folder-engines.md](ai-folder-engines.md), «Failures and usage»). A failed,
 stopped or expired run carries its usage too.
 
+### Usage limits (verified 2026-12-20, branch `z4-limits` of cms-ai-service and cms-ai)
+
+Limits are counted in units that do not need a price: runs and tokens, where limit tokens are input without the cache
+plus output (`tokens_input - tokens_cached + tokens_output`; `cached` is a part of `input`). One class owns them —
+`UsageLimits` of cms-ai-service, from `params cmsAi.limits` (`user` and `project` = the site; `runsPerDay`,
+`tokensPerDay`, `runsPerMonth`, `tokensPerMonth`, `parallel`; absent or zero means no limit, nothing is limited by
+default). Every run of the site counts by its creation time, whatever its result.
+
+- The check stands only before a **new order** (`ChatApi::send`), after the lookup by the repeat key and before
+  attachments leave for the executor: a repeated accepted message gets its run, never a refusal. A confirmation, the
+  follow-up of a message added during a run and a working run are never refused or cut off. Any new entry point that
+  creates an order calls `UsageLimits::ensure()`.
+- The refusal is 429 with the employee's text: which limit, used of limit, the reset («завтра в 00:00», «1 января в
+  00:00», the application time zone). It writes nothing.
+- Tokens of a run are known only at its end, so a working run counts as one run with no tokens; `parallel` bounds the
+  overshoot. Billing, tariffs and top-ups belong to the client part of SkeekS AI, not to these limits.
+- The window learns a spent limit before sending (`limitNotice` of the chat state); «Расход» shows `usage.limits` to
+  everyone and `usage.limitsByUser` to an administrator.
+
 An engine profile added to `params cmsAi.engines` needs `rbac/init`: its permission is created only there
 (`AiAccess::rbacConfig`), never on the fly from a request that checks access. Until then nobody is offered the
 profile and an administrator's chat window names the profile and the command (`setupNotice`).
