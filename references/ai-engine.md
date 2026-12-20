@@ -13,8 +13,14 @@ not a bill. Reports group runs by chat, CRM project, employee and installation.
 ## Model, effort and context
 
 Models of an installation live in `params cmsAi.models`, each with `engine` (the engine
-key before the profile suffix: `codex`, `claude`), `efforts` and `context` (window in
-tokens). A chat stores its model and effort; the service checks them against the catalog
+key before the profile suffix: `codex`, `claude`, or a whole profile: `claude-kimi`),
+`efforts` and `context` (window in tokens). A profile that has models of its own offers
+only them (`ModelCatalog::forEngine`): a profile of another provider run by the same
+program must not list the family's models, the provider refuses them. `engineModels`,
+`engineEfforts` and `engineContext` are read by the profile first, then by the engine
+key; `cmsAi.engineTitles` names a profile in the window. The window offers no «default
+model» option when a profile has exactly one model.
+A chat stores its model and effort; the service checks them against the catalog
 and passes them to `runStep({…, model, effort})` of every engine. An engine without a
 choice uses its profile default. A step's `usage` and the service's own parts
 (rules, catalog, skills, attachments, conversation, tool results) are saved as the run's
