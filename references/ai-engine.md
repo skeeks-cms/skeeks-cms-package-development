@@ -39,14 +39,36 @@ folders it would take the host user's permissions and providers and send that us
 global `CLAUDE.md`, `AGENTS.md` and skills to the provider. The model returns the same JSON step
 through stdin and stdout; CRM tools and confirmations stay with the service.
 
-## Shared project files
+## Project files in the CRM (verified 2026-12-20, branch `crm-files`)
 
-`cms-ai-service` stores project files (`ProjectFileStore`): current files and folders
-by project, immutable contents by sha256 revision, and a change log. A change of several
-files runs in one transaction under a per-project lock; a write with a stale revision is a
-conflict. The store checks no rights: `cms-ai` (`ProjectFiles`) checks the site rights and
-exposes the agent tools and the panel endpoints. Chat attachments are read through the
-store, not by the site querying service tables.
+Files never live in the service database. `cms-ai-service` (`Workspace`) is the only way
+to them: it checks the employee's rights for every operation, checks the relative path,
+then asks the executor (`ExecutorClient`, bridge key, project and chat — no machine path)
+and keeps a pointer.
+
+- Rights: reading the project (and a chat's draft, which holds project files) needs
+  `cmsAi/use` plus `cms/admin-tree/index` on the site's root section; writing it
+  (upload, delete, transfer from a draft, saving an attachment into it) also
+  `cms/admin-tree/update`; a draft belongs to its chat's owner (another one's — 404).
+  The panel controller only forwards to `Workspace`.
+- The pointer `cms_ai_workspace_file` (path, size, kind, git id, who changed it: employee,
+  chat, run) is updated from the `changes` of every executor answer and reconciled with the
+  executor's full list whenever the project list is opened; with the executor down the
+  window shows the pointer marked offline. A draft is never indexed in the database: the
+  chat keeps only its state (`workspace_base/head/changed/state`) from `workspaceIndex` and
+  from the `draft` of transfer and refresh answers.
+- Attachments and screenshots are bytes in the executor's store (`PUT/GET /store/{project}`,
+  content-addressed key `<project>/<sha256>`); `cms_ai_attachment` keeps name, size,
+  sha256, mime, kind and the key. A message's files are stored before the message is
+  written; an unreachable executor refuses the message. Answer files come in
+  `agentFinish.attachments` as keys: the bridge accepts only a key of the chat's project
+  with the same sha256 and a plain name. Show inline only raster images.
+- An agent's proposal to transfer (`agentFinish.transferProposal`) waits on the chat
+  (`transfer_proposal`); the employee's button runs the same `Workspace::transfer` with
+  the same right check. The executor never transfers by itself.
+- Transfer takes chosen files and a decision per diverged file; a divergence answer names
+  who changed the file in the project (a name, the employee's own chat by title, «another
+  chat» otherwise).
 
 Project rules and skills follow the same split: `ProjectRulesStore` in the service reads
 and saves them (revision check, skill format, every edition kept) and serves the SkeekS
@@ -80,6 +102,15 @@ machine path; the root is the executor setting `workspaces.root`.
 - The executor reports the run's changes through the bridge (`workspaceIndex`:
   relative paths, sizes, git ids); file operations of the service window are
   executor HTTP endpoints called by the service after its own rights check.
+- Divergence means different contents, not only «changed on both sides»: a file
+  the project already has the same way (transferred earlier by a selective
+  transfer) is neither diverged nor transferred again. A selective transfer
+  (`files`) is a commit of those paths on top of `main`; the draft keeps its base
+  and its other changes.
+- A chat's attachments are put into the draft as `.attachments/<id>-<name>`
+  before a run; the folder is excluded by the draft's own `info/exclude` (a
+  pathspec exclude fails when `.gitignore` already ignores the path) and is never
+  listed, archived or transferred.
 - The engine gets `{draftDir, projectDir, engineDir, gitDir}`; the run
   environment (isolation) decides how they are mounted, the folder module does
   not depend on it.
@@ -127,8 +158,6 @@ The service loads the configured adapter. An adapter exposes a stable engine ID 
 The service validates the returned step and keeps authority for REST calls and confirmations. Once a session is bound to an engine and chat, the next step must return that same session ID. The site's authenticated chat store binds a session once per pair of chat and engine. Legacy Codex bindings preserve both the session ID and the working-directory binding derived from the resource and chat ID.
 
 Implementation entry points: engine.mjs and src/executor/agent.mjs in skeeks-ai-runner (the executor service, configured by one JSON file), RunJobHandler and RunBridge in cms-ai-service, and ChatStoreController in cms-ai. The SkeekS rules and shared skills stay in cms-ai-service and reach the executor in agentStart.
-
-Project sources belong to the site. Use the project-file catalog operations to list, read and save them across chats. The site checks read/write permission on each operation. To publish a personal attachment into this folder, copy its original bytes from the authenticated owner and chat. For a replacement, supply the revision observed when reading the file. A batch becomes visible through one atomic index update. Job workspaces have their own lifecycle.
 
 An engine can return a background step. The service queues the originating chat message. The worker resumes the same engine session under the employee’s REST authorization. A proposed mutation stays pending in the chat until confirmed. Each confirmed operation is claimed once before execution. If a worker loses the response before recording it, the retry asks the employee to check the result.
 

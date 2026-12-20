@@ -81,7 +81,12 @@ lost one commits nothing.
   Claude: `--allowedTools mcp__<server>`; OpenCode: an allow rule
   `<server>_*`) — otherwise a headless program silently refuses them.
 - A tool whose backing step is not built answers with a clear refusal and is
-  named in the README as the place to connect it.
+  named in the README as the place to connect it (`site_publish`).
+- `attach_to_answer` copies a draft file into the executor's store and returns
+  nothing but its key with the answer; `project_transfer_propose` only records
+  a proposal that travels with the answer — the service shows it and checks the
+  right when the employee presses the button. Both survive a graceful restart in
+  the folder checkpoint (`attachments`, `transfer`).
 
 ## Sign-in
 
