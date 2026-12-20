@@ -97,9 +97,9 @@ settings in `/etc` (fonts, ImageMagick, the system Python) are bound read-only l
 - Packages an engine adds go only into the draft's `.venv` (`PIP_REQUIRE_VIRTUALENV=1` in the engine's environment;
   pip's cache and byte code in the launch's `/tmp`). `.venv` is excluded by the draft's own git like the attachments:
   no commit, no listing, no transfer, no backup; it counts in the draft's place.
-- No `apt` or `sudo` inside. A package registry with full access is opened only by a setting naming it
-  (`sandbox.network.packageIndexes`); which outside services engines may reach is the owner's decision. With
-  «read-only internet» downloads usually pass as reads within the byte limits.
+- No `apt` or `sudo` inside. Package registries get full access by name (`sandbox.network.packageIndexes`): PyPI
+  by default (owner's decision 20.12.2026 — no list of allowed services for the trials), `[]` switches it off; the
+  default lives in the code and in the settings sample, so an installation without the key gets it too.
 
 ## Checks
 
