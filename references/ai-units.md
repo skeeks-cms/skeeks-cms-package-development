@@ -84,4 +84,29 @@ Verified 2026-12-21, branches `units` (steps У2-1, У2-2 of platform-plan `crm/
   Verified by four processes sending at once where the balance covers three: three accepted, one refused; without
   READ COMMITTED all four passed.
 - The window learns the refusal in advance from the chat state (`units`: balance, granted, spent in the term, term
-  end, `refusal`, `reason`, next to `limitNotice`); `ChatApi::usage` gives the project account's summary.
+  end, `refusal`, `reason`, `warning`, next to `limitNotice`); `ChatApi::usage` gives the project account's summary.
+
+## The window: units for everybody, tokens for administrators
+
+Verified 2026-12-21, branches `units-window` (step У2-5) of `cms-ai-service` and `cms-ai`, set `units-window-stand` and
+the window on the stand with an administrator and an employee without the administrator right.
+
+- Who sees tokens, cache, the price and the model's code of runs is decided by the service only, in one place
+  (`ChatApi::showTokens()`): accounting off — everybody, as before; on — only `CmsManager::PERMISSION_ROLE_ADMIN_ACCESS`.
+  For the rest the fields are never put into a response (chat state: the figures under an answer and the context;
+  `usage`); the window draws what came and hides nothing itself. A new response to the window with tokens goes through
+  the same check. Run events carry no tokens.
+- Accounting off must leave every response to the window as it was, key for key: new keys (`units` under an answer,
+  `unitsEstimated`, `unitsEnabled`, `tokens` in `usage`) appear only with accounting on; the set compares the full key
+  lists. The window switches by them (`units` null, no `unitsEnabled`), never by its own guess.
+- Without tokens the context is given in shares (percent of the window, parts as shares), not hidden: the size of the
+  last call is a token figure. A run without units because its model has no rate is `unitsUnknown`, shown as such, never
+  a zero; a run counted by time is `unitsEstimated` («≈»). Model titles of the catalog stay visible to everybody — the
+  composer offers them and «Расход» groups by them; the code of the model does not.
+- The refusal known in advance is counted for the model the window will send: the chat's model, or the single model of a
+  profile that offers no choice (`ModelCatalog::forEngine` with one entry), never the profile's default when the window
+  sends another — otherwise the window forbids an order the service would accept. The window blocks sending (message
+  and attachments) only on a refusal for the same engine and model it would send; the service still refuses with 429
+  and the same text.
+- Thresholds of warnings are one class (`UnitNotice`: `cmsAi.units.warnShare` of the granted, `warnDays` before the term
+  end); no warning while a refusal stands. Limits `cmsAi.limits` stay in tokens and their block in «Расход» stays.
