@@ -95,6 +95,28 @@ same contract: one JSON-LD `CollectionPage` with `@id` `<brand url>#webpage`,
 has no products or its description already has `CollectionPage`.
 `NewsArticle` stays only on real publications.
 
+## Offer unit price
+
+The card price is always per one base unit of the product (`shopProduct->measure`),
+whatever `measure_ratio`/`measure_ratio_min` say; the visible label adds «/ м2» only when the
+ratio is not 1. Since theme-unify-shop 2.2.1.33 each `Offer` (simple product and chosen variant
+— `$offerShopProduct->measure`) renders `_product-unit-price.php` inside the `$isOfferMarkup`
+block: `priceSpecification` → `UnitPriceSpecification` with the same price and currency and
+`referenceQuantity` `QuantitativeValue` value 1, `unitCode`, `unitText` (the measure symbol).
+
+`helpers\ProductUnitPrice::forMeasure()` takes `unitCode` only from the measure directory
+(`CmsMeasure::symbol_letter_intl`, UN/CEFACT letter code of OKEI: 055 м² → MTK, 006 → MTR,
+166 → KGM). No own mapping table: an empty or malformed code (not 2–3 letters/digits, e.g.
+«PCE. NMB») means no unit markup rather than a guess, and the piece (OKEI 796) is never marked —
+a price per item is the plain `Offer.price`. Fix missing units in the site directory, not in code.
+
+The Yandex Market export option `is_measure_ratio_min` can send the feed price per minimum sale
+quantity instead of per unit; the card markup does not follow it, it describes the visible price.
+
+`priceValidUntil` is still printed as today + 7 days; the shop has no real price validity date.
+
+Test: `theme-unify-shop/tests/product-unit-price.php` with `short_open_tag=1`.
+
 ## Offer availability and AggregateRating on the product card
 
 Since theme-unify-shop 2.2.1.27 `_product-price.php` has no hard-coded
