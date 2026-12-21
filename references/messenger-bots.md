@@ -110,7 +110,8 @@ mailboxes must ask `CmsCommAccount::findMailboxes()` (channel `email`), not
   update fails five times and is lost from the chat (skeeks.com 28–30.10.2026:
   emoji in a sender name hit the utf8 `cms_web_notify`; `cms` migration
   m261030_120000 converts it to utf8mb4). Every table that stores people's
-  names or texts must be utf8mb4.
+  names or texts must be utf8mb4 ([package-migrations.md](package-migrations.md),
+  «Character set of tables»).
 
 ## The bot never hears itself
 
