@@ -87,9 +87,21 @@ Codex session journal format against a real `~/.codex/sessions` file). Not yet s
 - Usage is counted from the engine's events while it works, so a stop, the deadline, the memory limit or a crash still
   report what the model did (`agentFinish.usage` of the failed run). Claude Code: per model call from
   `assistant.message.usage` (one call may come as several messages with one id — counted once), the final result adds
-  only the rest. Codex reports usage only at `turn.completed`: a broken turn is counted from the program's own session
-  journal (`sessions/…/rollout-…-<session>.jsonl`, `token_count` events with the session's totals; `output_tokens`
-  already includes reasoning — `total_tokens = input + output`). OpenCode reports every step.
+  only the rest. Codex and OpenCode put a model call into their output only after the call's tools (Codex at
+  `turn.completed`, OpenCode in the step's line), so a launch stopped during a long command showed nothing — on the stand
+  stopped Codex and OpenCode runs came with zero tokens. After every launch the executor reads the program's own journal
+  (`engine.journal` of the adapter) and adds only what the output did not show:
+  - Codex — the session journal `sessions/…/rollout-…-<session>.jsonl`: `token_usage_record` (the thread's totals and the
+    model) comes right after the model's answer, `token_count` (the same totals) only after its tools — a stop during a
+    command leaves the first only (verified 2026-12-21 on a real Codex 0.179). Records of another thread of the session
+    (a review helper) are skipped; `output_tokens` already includes reasoning. The session's totals are kept next to the
+    session, so the next run counts only its own calls.
+  - OpenCode 2 — its session database `data/opencode/opencode.db`: `assistant` and `compaction` rows of `session_message`
+    of the session and its subagents created by this launch, with tokens and cost. Only those rows are read (the database
+    also holds sign-in tables); `node:sqlite` is needed (Node 22.13+), without it nothing is recovered.
+- The model of a program that does not name it (Codex by a subscription: neither the command line nor the output) comes
+  from the same journal (`token_usage_record.model`, `turn_context.model`) into `agentFinish.usage.model`; the service then
+  needs no `engineModels` for it. A model chosen in the chat stays first.
 - The program's own price is its price list: taken only from a program at its own provider at that provider's prices
   (`programCost`, default only for `auth: none`). Through another provider's gateway (Kimi through Claude Code) or by a
   subscription the executor sends no engine cost; the service counts by its model catalog or shows none. A call whose
@@ -122,6 +134,12 @@ lost one commits nothing.
   `<server>_*`) — otherwise a headless program silently refuses them.
 - A tool whose backing step is not built answers with a clear refusal and is
   named in the README as the place to connect it (`site_publish`).
+- A refusal of the CRM reaches the engine and the employee as the CRM's reason, never as a bare «HTTP 422» (verified
+  2026-12-21, `crmRefusal` of `src/executor/run.mjs`): only the message and the field errors of the answer (`error` or
+  `message`, `errors` as «field → messages» or `[{field, message}]`), masked, up to 500 characters. A confirmed write the
+  CRM refused (400, 403, 404, 409, 422) changed nothing: the chat's progress shows «CRM не выполнила действие …: <reason>»,
+  the engine gets it as the outcome (`outcome.refused`) and may correct the data and propose the write again — a new
+  confirmation and a new claim. A lost answer or a 5xx during a write still ends the run asking to check the result.
 - `image_generate` is the only way an engine makes a picture: the executor's shared generator
   ([ai-images.md](ai-images.md)) puts the file into the draft.
 - `attach_to_answer` copies a draft file into the executor's store and returns
