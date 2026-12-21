@@ -28,7 +28,8 @@ default). Every run of the site counts by its creation time, whatever its result
 - The refusal is 429 with the employee's text: which limit, used of limit, the reset («завтра в 00:00», «1 января в
   00:00», the application time zone). It writes nothing.
 - Tokens of a run are known only at its end, so a working run counts as one run with no tokens; `parallel` bounds the
-  overshoot. Billing, tariffs and top-ups belong to the client part of SkeekS AI, not to these limits.
+  overshoot. Billing, tariffs and top-ups belong to the unit account of a service, not to these limits
+  ([ai-units.md](ai-units.md)); the limits stay as a safeguard in tokens.
 - The window learns a spent limit before sending (`limitNotice` of the chat state); «Расход» shows `usage.limits` to
   everyone and `usage.limitsByUser` to an administrator.
 
