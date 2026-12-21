@@ -809,7 +809,15 @@ row's `available_at` and that a second reap adds nothing.
 
 Do not paper over this with a periodic republish of every queued row: it cannot
 distinguish a row that lost its message from one whose message is still waiting,
-so it manufactures duplicates.
+so it manufactures duplicates. The safety net that does exist
+(`JobRunStore::recoverLostMessages()`, run by worker recovery and `reap`) asks the
+transport through the optional `JobMessageInspectorInterface` and republishes only
+when it answers that no unacknowledged message exists, for rows idle longer than
+`lostMessageGrace`, under a conditional row update in the publishing transaction.
+A transport that cannot answer returns null and its rows are left alone. Such a
+lost row is not harmless: with an active `dedup_key` and `skip`/`coalesce` it
+silently swallows every later push of the same resource (seen in production:
+per-site queue reconciliation stopped for weeks).
 
 A requeue preserves the run priority and uses the same type-derived TTR
 (`timeout + leaseSeconds`) as initial publication, including recovery by the
