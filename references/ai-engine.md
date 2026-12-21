@@ -32,6 +32,10 @@ default). Every run of the site counts by its creation time, whatever its result
 - The window learns a spent limit before sending (`limitNotice` of the chat state); «Расход» shows `usage.limits` to
   everyone and `usage.limitsByUser` to an administrator.
 
+The executor's test engine (`test`, `test-<profile>`) is never a profile of an installation by being listed in
+`cmsAi.engines`: `AiAccess::engineKeys` drops it unless `cmsAi.testEngine === true` (a stand set up for checks), so no
+right, no window and no order can reach it by default (verified 2026-12-21, `chat-api-stand`).
+
 An engine profile added to `params cmsAi.engines` needs `rbac/init`: its permission is created only there
 (`AiAccess::rbacConfig`), never on the fly from a request that checks access. Until then nobody is offered the
 profile and an administrator's chat window names the profile and the command (`setupNotice`).
@@ -51,6 +55,12 @@ and passes them to `runStep({…, model, effort})` of every engine. An engine wi
 choice uses its profile default. A step's `usage` and the service's own parts
 (rules, catalog, skills, attachments, conversation, tool results) are saved as the run's
 `context`; the chat API derives the panel «Контекст» from it, the same for every engine.
+The context is the size of the **last model call** (`usage.context.lastInput`), never a sum: a remainder of a launch's
+totals (Claude's result line) or a session's or turn's totals (Codex) is not a call. The model's window comes from the
+catalog (`models.<id>.context`, `engineContext`) and, without it, from what the engine reported (`usage.context.window`:
+Claude Code `modelUsage.<model>.contextWindow`, Codex `model_context_window`), marked `windowSource: engine`. A run
+without a known size shows «нет данных», not 0; a new chat in the window shows nothing of the previous chat (verified
+2026-12-21, branches `pre-release`).
 
 This file describes the step mode of the engines (the fallback). The folder
 mode — the engine's own program in the chat's draft — is
