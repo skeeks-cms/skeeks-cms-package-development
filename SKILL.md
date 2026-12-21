@@ -350,6 +350,11 @@ Read the relevant reference completely before acting:
   permissions of secret files, the browser with its sandbox and an honest
   trial launch), read
   [references/ai-installation.md](references/ai-installation.md).
+- For one SkeekS AI executor serving several central services at once (the
+  main CRM and a stand with a copy of its database: a request told by its
+  bridge key, a run as service and number, folders per service, shared engines
+  and a per-service share of runs), read
+  [references/ai-executor-services.md](references/ai-executor-services.md).
 - For the life cycle of SkeekS AI working folders (deleted chats and the project
   trash with a term, nothing removed for good by a request, journal-first moves
   settled after a crash, chats «without files», deleted or disabled sites,
