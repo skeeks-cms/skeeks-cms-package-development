@@ -105,7 +105,7 @@ Verified 2026-12-21, branches `units` (steps У2-1, У2-2 of platform-plan `crm/
   02:59 of the next day in the CRM. End of day, day texts and parsing of «Y-m-d» go through one zone
   (`UnitAccount::dayZone`, `format`, `parseDay`), never `date()`/`strtotime()`.
 - Burn and warnings are one scheduled pass (job `cms-ai.units`, lane `maintenance`, every 15 minutes, registered only when
-  the project has `cmsAi.units`). A warning (low balance below `warnShare` % of granted in the term; `warnDays` before the
+  the project has `cmsAi.units`). A warning (low balance below the share `warnShare`, 0.2, of granted in the term — the same params as the window; `warnDays` before the
   end) is marked on the account under its lock — once per term, a grant clears both marks, a top-up the low one — and
   the notification (core kinds `cms-ai.units.low`, `cms-ai.units.expiring`, `eventKey` kind:account:term start) goes
   after the mark to the employee of the last grant, else the author of the service. Clients are not notified until the
