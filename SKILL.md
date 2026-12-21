@@ -186,8 +186,9 @@ Read the relevant reference completely before acting:
   content a package renderer gives through `CmsLogEntry`, event icons and
   tones, pinning and actions on touch screens), read
   [references/activity-feed.md](references/activity-feed.md).
-- For package migration registration, cms/migrate compatibility and migration
-  history identity, read
+- For package migration registration, cms/migrate compatibility, migration
+  history identity and the utf8mb4 character set of tables (options of
+  `createTable`, converting old utf8 tables column by column), read
   [references/package-migrations.md](references/package-migrations.md).
 - For a package that stays off until the project gives its params (params
   group versus `Yii::$app->params`, 404/403 entry points, job types and

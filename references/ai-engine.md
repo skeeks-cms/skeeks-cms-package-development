@@ -188,6 +188,14 @@ Chats, messages, attachments, runs and run events are tables of `cms-ai-service`
   return the stop request; the executor aborts the current engine step. A queued
   run is cancelled at once. Without contact for its limit the executor stops and
   writes nothing more; the service redelivers or closes the run with a reason.
+- An answer the CRM could not save is handed over again, never worked again (verified 2026-12-21, branches
+  `prod-fixes`; skeeks.com saw a run done three times, ~250 tool calls, when emoji hit a utf8 column). `agentFinish`
+  is repeatable: a closed run answers `done`. The bridge saves the answer in a savepoint; a failure keeps the run open,
+  counts it in `state.answerRefused` and answers `{accepted: false}`; the third refusal (`RunBridge::ANSWER_REFUSALS`)
+  closes the run with «CRM не смогла сохранить ответ SkeekS AI…» and the reported usage. The executor repeats the same
+  answer on a network failure, 5xx or `{accepted: false}` after `runs.finishRetrySeconds`; an answer never taken makes
+  `GET /runs/{run}` say `answer: "rejected"`. The observer closes a run with `answerRefused` or such a status with that
+  reason and never redelivers it: a redelivery means the engine does the whole work again.
 - A run lasts up to the project's time limit (60 minutes, up to 120). The token
   lives for the limit plus an hour of queue time.
 - A confirmation is a new run for the same user message with the pending step

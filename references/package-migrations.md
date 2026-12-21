@@ -161,6 +161,42 @@ a fresh production snapshot may have none, and the check then fails or passes
 for the wrong reason (`cms/tests/crm-migrations-rollback-stand.php`, audit
 F4-02). Name each expected kind of data in the assertion on the refusal message.
 
+## Character set of tables
+
+A table created without options takes the database default, and production
+databases may still default to `utf8` (3 bytes): an emoji in a person's text
+or an engine's answer is then refused («Incorrect string value»), and the
+failed insert rolls back whatever it was written for. Every `createTable`
+passes `CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci ENGINE=InnoDB` as
+its options on MySQL (null on other drivers); key and hash columns stay
+explicitly `ascii`/`ascii_bin`, paths and sessions `utf8mb4_bin`.
+
+Tables already created in `utf8` are fixed by a new migration, never by
+editing the history (verified 2026-12-21, `cms-ai-service` m261221_120000,
+on a database with `utf8` default):
+
+- select the package's tables from `information_schema.TABLES` by the raw
+  prefix and only the columns whose `CHARACTER_SET_NAME` is `utf8`/`utf8mb3`;
+  skip a table already in utf8mb4 with no such column, so a database fixed
+  by hand the same way gets nothing;
+- `ALTER TABLE … DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  MODIFY <column> <COLUMN_TYPE> CHARACTER SET utf8mb4 COLLATE … NULL|NOT NULL
+  DEFAULT … COMMENT …` — keep the type, NULL, DEFAULT and COMMENT, a `_bin`
+  collation stays binary; never `CONVERT TO CHARACTER SET`, it also rewrites
+  `ascii` columns. MariaDB 10.2.7+ reports `COLUMN_DEFAULT` already quoted
+  (`'x'`, the word `NULL`), MySQL and older MariaDB the bare value;
+- `safeDown` returns true and changes nothing: emoji written since cannot go
+  back (`cms` m261030_120000 converts one table the same way).
+
+Test it on the test database switched to `utf8` default (`ALTER DATABASE`
+needs no right to create databases): a fresh install has no utf8 column; the
+old state reproduced (tables of the old migrations back to utf8, an emoji
+refused), the conversion gives exactly the fresh install's `SHOW CREATE
+TABLE`, a column comment survives, a second run changes nothing. A
+connection in `SET NAMES utf8` refuses a 4-byte character the same way as a
+utf8 column, which reproduces the failure inside a rolled-back stand test
+without DDL (`cms-ai-service/tests/migrations-db.php`, `run-observer-stand.php`).
+
 ## Data transition commands
 
 A transition of old data is often several console commands with a plan mode and
