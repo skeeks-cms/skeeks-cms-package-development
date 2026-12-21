@@ -22,6 +22,20 @@ Not verified by the script: the AppArmor branch (the container's kernel does not
   the repository.
 - A new manual step of an installation goes into the script first, the README explains it.
 
+## Updating: the service runs the code it started with
+
+Verified 2026-12-21 against `skeeks-ai-runner`, branch `restart-on-code-change` (`src/executor/revision.mjs`,
+`ops/service-code.sh`, `tests/install-scenarios.mjs` with a fake `systemctl` and `/health/ready`). On 21.12.2026 a new
+version lay in the program folder for half a day while the old one ran: `git checkout` does not touch the service.
+
+- The process reads its version and commit once at start, from the files of `.git` (no git process: the folder is
+  root's) and shows them in `/health/ready` (`code: {version, commit, short, startedAt}`) — never re-read per request.
+- The installation script compares `git rev-parse HEAD` with the code of the running service: its own answer first
+  (covers a restart by hand), else the commit the script remembered at its last (re)start, a file next to the
+  service's data. A difference restarts the service; a service that reports nothing and has nothing remembered
+  (an older version) is restarted once. `--check` names it a missing step («на прежней версии кода, нужен перезапуск»).
+- Outside a git checkout the code cannot be followed: said, the running service left alone.
+
 ## The service user's systemd manager
 
 - The launch environment's units belong to the service user's own manager, reached by its bus
