@@ -1,7 +1,7 @@
 # SkeekS AI units and the unit account
 
-Verified 2026-12-21, branches `units` (steps У2-1, У2-2 of platform-plan `crm/ai-units.md`) and `units-runs` (step
-У2-3, runs and the account) of `cms-ai-service`.
+Verified 2026-12-21, branches `units` (steps У2-1, У2-2 of platform-plan `crm/ai-units.md`), `units-runs` (step
+У2-3, runs and the account) and `units-crm` (step У2-4, the CRM side) of `cms-ai-service`.
 
 ## The unit and where a run's units are counted
 
@@ -85,3 +85,30 @@ Verified 2026-12-21, branches `units` (steps У2-1, У2-2 of platform-plan `crm/
   READ COMMITTED all four passed.
 - The window learns the refusal in advance from the chat state (`units`: balance, granted, spent in the term, term
   end, `refusal`, `reason`, next to `limitNotice`); `ChatApi::usage` gives the project account's summary.
+
+## The CRM side of the service (`UnitCrm`, `UnitForm`, `UnitMaintenance`)
+
+- The service type «SkeekS AI» is found by its name (`CmsDealType` has no code; `cmsAi.units.dealType`), created by
+  `cms-ai-units/deal-type`. The account is a deal resource (`dealAccess.resourceProviders`, `skeeks_ai_units`); its
+  `move()` refuses: the balance and the journal belong to the term of this service.
+- No rights of the package: an employee acts on the account when the service is his — the administration, the services
+  permission `cms/admin-company` and the service in `CmsDeal::find()->forManager()` (`UnitCrm::canManage`), the same as
+  the card's own windows. The windows are hidden actions of `AdminCmsDealController`
+  ([crm-card-blocks.md](crm-card-blocks.md), «Windows of a package on a core record»).
+- A grant writes the end and the activity of the service through the `CmsDeal` model (`save(false, ['end_at',
+  'is_active'])`) inside its transaction, after the account and the service row locks: the change is in the service's
+  journal (`CmsLogBehavior`) and reaches the subscribers of `CmsDeal` updates (client protection recount, VPS start);
+  direct SQL bypassed both. The model's own transaction becomes a savepoint. Every form operation also writes a line into
+  the feed of the service (`DealAccess::writeDealLog`).
+- **Days are days of the CRM, not of the application.** skeeks.com runs PHP and Yii in UTC while the formatter and
+  contracts use Europe/Moscow (`CmsContract::dayTimeZone()`); «the end of the chosen day» by `strtotime('tomorrow')` was
+  02:59 of the next day in the CRM. End of day, day texts and parsing of «Y-m-d» go through one zone
+  (`UnitAccount::dayZone`, `format`, `parseDay`), never `date()`/`strtotime()`.
+- Burn and warnings are one scheduled pass (job `cms-ai.units`, lane `maintenance`, every 15 minutes, registered only when
+  the project has `cmsAi.units`). A warning (low balance below the share `warnShare`, 0.2, of granted in the term — the same params as the window; `warnDays` before the
+  end) is marked on the account under its lock — once per term, a grant clears both marks, a top-up the low one — and
+  the notification (core kinds `cms-ai.units.low`, `cms-ai.units.expiring`, `eventKey` kind:account:term start) goes
+  after the mark to the employee of the last grant, else the author of the service. Clients are not notified until the
+  core has notifications by service (`UnitMaintenance::notifyClient` is the place).
+- The services list cannot tone a whole row by the package (one `rowOptions` of the section): the package column carries
+  the tone in its own cell.

@@ -277,7 +277,9 @@ Read the relevant reference completely before acting:
 - For a package's own block in lead, company and deal cards ("КП", later
   "Счета": `CrmCardBlocksWidget`, `EVENT_BLOCKS`), a package tab in a core
   section (`actionsMap` through the DI container), a bulk action of a
-  package there or a section filter counted outside its page, quick sending of ready
+  package there or a section filter counted outside its page, hidden windows of
+  a package on a core record (`accessCallback` replaces the section's check,
+  operations in the form's `afterValidate`), quick sending of ready
   shared documents from that block, and for client documents that keep
   every sent version unchanged (proposal versions), read
   [references/crm-card-blocks.md](references/crm-card-blocks.md).
@@ -330,7 +332,8 @@ Read the relevant reference completely before acting:
 - For SkeekS AI units (1 million = 1 USD at the API price, counted once in `ChatApi::finish`, special cases) and the
   unit account of a service (an append-only journal, the row lock and the order of locks, idempotency keys,
   below zero, renewal, burn; runs tied to the account: the switch, the debit in `finish`, the acceptance check under
-  the account lock with READ COMMITTED), read [references/ai-units.md](references/ai-units.md).
+  the account lock with READ COMMITTED; the CRM side: service type, resource, rights of the service, the term through
+  the model, days in the CRM time zone, the scheduled burn and warnings), read [references/ai-units.md](references/ai-units.md).
 - For the launch environment of SkeekS AI engine commands (one entry with
   replaceable implementations, limits, network mediator, key gateway, what an
   unprivileged systemd service can and cannot do), read
