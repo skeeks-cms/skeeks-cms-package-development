@@ -376,6 +376,53 @@ own `index`/`create` tabs (`isVisible => false`) so the window has no tab
 bar. Prefer this to a separate menu item when the feature belongs to the
 section.
 
+## Windows of a package on a core record (hidden actions of its section)
+
+A package that acts on a core record from its card (the unit account of a CRM
+service, `cms-ai-service` step У2-4, verified 2026-12-21 on the skeeks.com
+stand: service 6652, an administrator and an employee without the service)
+adds its windows as hidden actions of the core section, the same way as a tab
+(`actionsMap` through the container definition): `BackendModelUpdateAction`
+with `isVisible => false`, `size => small`, `buttons => ['save']`, a form model
+in `on initFormModels` and `isSaveFormModels = false`; the block opens them with
+`sx.classes.backend.widgets.Action` (`isOpenNewWindow`, the URL with
+`enableEmptyLayout()->enableNoActions()->enableNoModelActions()`) and the card
+reloads after the save. The section's own record scope applies for free
+(`ManagerScopedModel`: a record the employee does not see is 404).
+
+- **`accessCallback` replaces the section's permission check**
+  (`BackendMenuItem::getIsAllow()` calls only the callback): repeat the
+  section's permission in it (`cms/admin-company` for services, with the
+  administration access and the record's `forManager()`), never only the
+  package condition. The callback receives the action
+  (`$action->controller->model`).
+- **The ajax path of `BackendModelUpdateAction` does not catch exceptions of
+  `on beforeSave`**: a business refusal thrown there is a failed request, not
+  a message. Do the operation in the form model's `afterValidate()` when the
+  form validates for a submit (a flag set in the action's `on beforeValidate`,
+  which runs only for a submit) and turn `UserException` into an error of a
+  field: the window shows it under the field and stays open.
+- A repeated submit of the same window: issue the idempotency key when the
+  form opens (`Html::activeHiddenInput` in an `HtmlBlock` — `HiddenField`
+  renders a label) and pass it to the operation.
+- Server-side number filters (spaces in «10 000 000») need
+  `'enableClientValidation' => false` on the number rules: the browser checks
+  the raw value before the filter.
+- A live summary of the form (what will happen, in words) is an extra hidden
+  `BackendModelAction` of the same section returning JSON
+  (`Response::FORMAT_JSON`), counted by the same code as the save; the date
+  field (`DateTimeInputWidget`) writes its hidden input without an event, so
+  the page compares the values now and then.
+- A column of the package in the section list: `actionsMap['index']['grid']`
+  with `columns` and `visibleColumns`. The core controller merges its own
+  actions after `parent::actions()` (which carries `actionsMap`), so a listed
+  `visibleColumns` comes first; list the section's leading columns before
+  yours (`['checkbox', 'actions', 'customName', 'aiUnits']`) — the grid keys
+  columns by code, a repeated code keeps its first place. Never put
+  `rowOptions` or `on init` there: they replace the section's own. Prefetch
+  the page's records once in the column value
+  (`$column->grid->dataProvider->getModels()`).
+
 ## A bulk action of a package in a core section
 
 A package adds a bulk action to a core section ("В список рассылки" of
