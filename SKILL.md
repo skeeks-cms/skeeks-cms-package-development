@@ -329,7 +329,8 @@ Read the relevant reference completely before acting:
   employee and per site — runs and tokens without the cache, checked only
   before a new order — model and effort, runs and events), read
   [references/ai-engine.md](references/ai-engine.md).
-- For SkeekS AI units (1 million = 1 USD at the API price, counted once in `ChatApi::finish`, special cases) and the
+- For SkeekS AI units (1 million = 1 USD at the API price, counted once in `ChatApi::finish`, special cases, pictures
+  counted by the executor and stored by the service, never added twice) and the
   unit account of a service (an append-only journal, the row lock and the order of locks, idempotency keys,
   below zero, renewal, burn; runs tied to the account: the switch, the debit in `finish`, the acceptance check under
   the account lock with READ COMMITTED; the CRM side: service type, resource, rights of the service, the term through

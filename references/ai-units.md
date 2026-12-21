@@ -22,6 +22,18 @@ Verified 2026-12-21, branches `units` (steps У2-1, У2-2 of platform-plan `crm/
   (`RunBridge::ANSWER_UNSAVED`) — `unsaved`, 0; no tokens but the run worked — `time` (units per minute from the
   `started` event, at least a minimum); tokens of a model without a usable catalog row — `unpriced`, units null (never
   a silent zero or another model's price). Everything else is a manual refund.
+- Pictures (verified 2026-12-22, branches `units-images` of `skeeks-ai-runner` and `cms-ai-service`): the number of
+  pictures of the executor's shared generator ([ai-images.md](ai-images.md)) comes with the run's usage,
+  `agentFinish.usage.images`, next to `calls` and `tools`; the generator's tokens are another model's and never enter the
+  engine's tokens, so a picture is counted by number (`perImage`, 100 000 by default). **The executor counts**: only a
+  picture written into the draft, never a refusal of the generator, a refused reference or a full queue. **Never twice,
+  never lost**: the count lives in the run's usage (the release checkpoint `checkpoint.usage`) and in the run's marker
+  of the draft (`skeeks-ai-run.json` in the draft's git folder — the executor's, read-only for the engine), which a
+  redelivery of the same run after a crash reads; the run takes the larger of the two, never their sum. A repeated answer
+  carries the same usage. **The service stores, never adds**: `RunBridge::saveUsage` writes the number into
+  `cms_ai_run.images` (an integer clamped to `RunBridge::MAX_IMAGES`, a bad value is 0, the answer is never refused for
+  it; no column — not written), `RunUnits::facts` reads it, the debit's journal entry keeps it. An executor without the
+  field means 0 pictures.
 - Older runs are counted by a console command (`cms-ai-units/recalc`, dry run by default, `--apply`, `--all`); the same
   run always gets the same number.
 

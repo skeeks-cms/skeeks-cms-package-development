@@ -58,3 +58,6 @@ text of the tool repeats it.
 A tool call lasts the wait in line plus the generation. MCP clients of the engines get room for it: Codex
 `tool_timeout_sec = 900`, Claude Code `MCP_TOOL_TIMEOUT=900000`; the engine's own silence limit (`idleSeconds`, 1200)
 stays above it. OpenCode 2.x's MCP call timeout is not verified.
+
+The number of pictures made by a run reaches the service with its usage (`agentFinish.usage.images`) and is counted in
+units — the contract is in [ai-units.md](ai-units.md), «The unit and where a run's units are counted».

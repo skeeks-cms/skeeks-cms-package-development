@@ -96,6 +96,13 @@ Codex session journal format against a real `~/.codex/sessions` file). Not yet s
     command leaves the first only (verified 2026-12-21 on a real Codex 0.179). Records of another thread of the session
     (a review helper) are skipped; `output_tokens` already includes reasoning. The session's totals are kept next to the
     session, so the next run counts only its own calls.
+  - **The number of model calls of Codex always comes from the journal**, also for a launch that ended normally:
+    `turn.completed` carries the totals of a whole turn, and a turn is many calls (one per round of tools), so counting
+    output events gave one call per turn (production 21.12.2026: a stopped run with 26 tool calls and one model call).
+    A call is a growth of the thread's input totals after the totals at the launch's start (`launchSince`; both records
+    of one call carry the same totals); the journal's count tops up what the output counted, never subtracts (verified
+    2026-12-22 against real rollout files, one `token_usage_record` per tool round; `tests/folder-scenarios.mjs`, a turn
+    of three calls).
   - OpenCode 2 — its session database `data/opencode/opencode.db`: `assistant` and `compaction` rows of `session_message`
     of the session and its subagents created by this launch, with tokens and cost. Only those rows are read (the database
     also holds sign-in tables); `node:sqlite` is needed (Node 22.13+), without it nothing is recovered.
