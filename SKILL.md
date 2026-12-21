@@ -329,7 +329,8 @@ Read the relevant reference completely before acting:
   [references/ai-engine.md](references/ai-engine.md).
 - For SkeekS AI units (1 million = 1 USD at the API price, counted once in `ChatApi::finish`, special cases) and the
   unit account of a service (an append-only journal, the row lock and the order of locks, idempotency keys,
-  below zero, renewal, burn), read [references/ai-units.md](references/ai-units.md).
+  below zero, renewal, burn; runs tied to the account: the switch, the debit in `finish`, the acceptance check under
+  the account lock with READ COMMITTED), read [references/ai-units.md](references/ai-units.md).
 - For the launch environment of SkeekS AI engine commands (one entry with
   replaceable implementations, limits, network mediator, key gateway, what an
   unprivileged systemd service can and cannot do), read

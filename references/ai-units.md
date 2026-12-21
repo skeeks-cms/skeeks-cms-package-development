@@ -1,7 +1,7 @@
 # SkeekS AI units and the unit account
 
-Verified 2026-12-21, branch `units` of `cms-ai-service` (steps У2-1, У2-2 of platform-plan `crm/ai-units.md`). The
-account is not wired to runs yet: nothing is debited or refused by it until step У2-3.
+Verified 2026-12-21, branches `units` (steps У2-1, У2-2 of platform-plan `crm/ai-units.md`) and `units-runs` (step
+У2-3, runs and the account) of `cms-ai-service`.
 
 ## The unit and where a run's units are counted
 
@@ -49,7 +49,39 @@ account is not wired to runs yet: nothing is debited or refused by it until step
   off by simple addition. A grant after the end of a term first burns that term's positive remainder with the key of
   the scheduled burn, so the two never burn twice. A renewal before the end keeps the remainder by a rule (`cap` —
   no more than the new package, the owner's decision; `carry`; `burn`).
-- The burn skips an account while a run of its projects is working; that run is debited from the ending term and the
-  next pass burns the rest. A new run after the end is refused by the acceptance check (step У2-3), not by the burn.
+- The burn skips an account while a run of it is working (`cms_ai_run.account_id`); that run is debited from the ending
+  term and the next pass burns the rest. A new run after the end is refused by the acceptance check, not by the burn.
 - Reconciliation: the sum of the journal equals the balance and the last entry's `balance_after`
   (`cms-ai-units/check`, exit code 1 otherwise).
+
+## Runs and the account (`UnitGate`)
+
+- One switch of the project, `params cmsAi.units.enabled`, off by default. Off means exactly the behaviour before the
+  account: no account looked up, no refusal by the balance or the term, no debit, the `account_id` columns not touched
+  (the code runs without their migration); units of runs are still counted. A run accepted with accounting on is
+  debited when it closes even if the switch went off meanwhile; a run accepted with it off never is.
+- The account belongs to the chat: `cms_ai_chat.account_id` is the project's account when the chat is created (an
+  older chat gets it at its next accepted run), a run copies it into `cms_ai_run.account_id` — confirmations and
+  follow-ups too. The debit goes to the run's account, so moving or unbinding a project does not rewrite history;
+  existing chats keep spending from their account, a new chat of an unbound project is refused.
+- The debit is one call in `ChatApi::finish`, right after `RunUnits::settle`, in its transaction (`UnitGate::debit` →
+  `UnitAccount::debit`, key `run:<run>`). Consequences verified on the stand: a repeated answer of a closed run debits
+  nothing; an answer the CRM could not save rolls its debit back with the bridge's savepoint, the same answer saved
+  later is debited once; three refusals close the run as `unsaved` without an entry; a queued run stopped or a lost
+  run that never started writes nothing; a working run stopped or lost by the queue is debited by its tokens. The
+  debit must not throw: a run whose account row is gone is logged and closed without a debit.
+- Acceptance of a new order sits next to `UsageLimits::ensure` in every place of `ChatApi::send`, in the order
+  «repeat of an accepted message → limits → balance»: once before attachments go to the executor (no lock, so a
+  refused order sends no bytes) and again inside the transaction that writes the run, under the account row lock
+  (after the chat lock). Accepted when the service is active, its `end_at` not passed (the burn is not waited for),
+  the model (chosen, else the profile's default) has a rate, and `balance − Σ estimate(engine of each working run of
+  the account) > 0`; the estimate is `cmsAi.units.runEstimate` (by profile, then engine, 250 000 by default).
+  Refusal: 429, nothing written. A confirmation and a follow-up are never checked.
+- **The lock alone is not enough under REPEATABLE READ.** The transaction of `send` reads (ownership, limits) before it
+  takes the account lock, so its snapshot predates a run another request commits while this one waits; both pass.
+  With accounting on, that transaction runs at READ COMMITTED (`$db->transaction($fn, Transaction::READ_COMMITTED)`,
+  ignored when nested). A locking read of the runs instead would deadlock with `finish` (run row, then account).
+  Verified by four processes sending at once where the balance covers three: three accepted, one refused; without
+  READ COMMITTED all four passed.
+- The window learns the refusal in advance from the chat state (`units`: balance, granted, spent in the term, term
+  end, `refusal`, `reason`, next to `limitNotice`); `ChatApi::usage` gives the project account's summary.
