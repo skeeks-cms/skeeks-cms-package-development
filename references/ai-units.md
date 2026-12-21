@@ -137,5 +137,5 @@ the window on the stand with an administrator and an employee without the admini
   sends another — otherwise the window forbids an order the service would accept. The window blocks sending (message
   and attachments) only on a refusal for the same engine and model it would send; the service still refuses with 429
   and the same text.
-- Thresholds of warnings are one class (`UnitNotice`: `cmsAi.units.warnShare` of the granted, `warnDays` before the term
+- Thresholds of warnings are read in one place — `UnitCrm::warnShare()` / `warnDays()`; `UnitNotice` (the window's line) takes them from there and adds its own condition «the balance is above zero» (a debt shows the refusal instead). Formerly worded as: one class (`UnitNotice`: `cmsAi.units.warnShare` of the granted, `warnDays` before the term
   end); no warning while a refusal stands. Limits `cmsAi.limits` stay in tokens and their block in «Расход» stays.
