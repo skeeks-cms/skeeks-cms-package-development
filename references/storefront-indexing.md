@@ -14,6 +14,26 @@ concluding that canonical is broken in a package.
 with `redirect_tree_id` has the redirect target as its URL, so its canonical
 points there as well.
 
+### Query params of a listing
+
+On these controllers `CanUrl` 301-redirects every query param that was not
+declared to the clean address, so an undeclared `?page=` or filter param
+silently opens the first unfiltered page. Declaration happens in two ways:
+
+- `ListView`/`GridView`: `CmsSeoComponent::_addCanurlParams` runs on
+  `EVENT_AFTER_RUN` and declares the pagination page and page-size params.
+  A listing that renders items in its own loop with a bare `LinkPager` gets
+  no declaration — render package listings through `ListView` with the shared
+  `skeeks\cms\backend\widgets\BackendScrollAndSpPager` («Показать ещё» plus
+  page numbers, as product lists; set `container`/`item` selectors of the
+  grid and card).
+- Own filter params: `\Yii::$app->seo->canUrl->ADDimportant_pname('<param>')`
+  (kept in canonical) or `ADDminor_pname()` (allowed, dropped from canonical)
+  in the template before output; check `isset(\Yii::$app->seo)` and
+  `->canUrl` since a project may switch canonical off.
+
+Verified on `skeeks/cms-ceramic3d` «Готовые проекты» (`?room=`, `?page=`).
+
 ## Empty listings
 
 The listing itself decides emptiness: `theme-unify-shop`
