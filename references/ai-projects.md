@@ -2,7 +2,8 @@
 
 Verified 2026-12-22, branches `projects-core` of `cms-ai-service` (`Projects`, `ChatMove`, migration `m261222_200000`),
 `skeeks-ai-runner` (`src/executor/workspace/move.mjs`) and `cms-ai`; the window — branches `projects-window` of
-`cms-ai-service` (`ChatList`) and `cms-ai`; steps П1 and П2 of platform-plan `crm/ai-projects.md`. The
+`cms-ai-service` (`ChatList`) and `cms-ai`; links to records — branches `projects-links` of `cms-ai-service` (`ProjectLinks`,
+`LinkKind`), `cms-ai` (`CardBlock`) and `skeeks-ai-runner`; steps П1, П2 and П3 of platform-plan `crm/ai-projects.md`. The
 operations and their answers — README of `cms-ai-service`, «Проекты».
 
 ## One number, one key
@@ -54,7 +55,28 @@ operations and their answers — README of `cms-ai-service`, «Проекты».
 The name and description are written by employees and reach the engine as one JSON line with a note that they are data
 (`projectContext`): line breaks and control characters are removed, so a heading inside starts no section. Rules and
 skills of the project are instructions and stay a separate part. Checking that a word is in the prompt with the test
-agent's `#prompthas` proves nothing when the word is in the directive itself: compare prompt lengths.
+agent's `#prompthas` proves nothing when the word is in the directive itself: compare prompt lengths, or
+read the whole prompt with `#promptdump=PATH`. Names of linked records are written by clients too and go the same way (`recordContext`).
+
+## Links to records
+
+- A link (`cms_ai_project_link`: project, kind, number) is a hint and a line in the record's card. It never gives a right, never chooses
+  the payer. Two rights meet and neither replaces the other: the project — `Projects::require()`, the record — its `LinkKind` as the
+  signed-in employee.
+- A name of a record leaves the service only through `ProjectLinks::describe()`. A record closed to the employee and a deleted one are the
+  same `closed` link, without kind and number, in the window, in HTML of a card and in `agentStart`; asking for a closed record answers
+  exactly like asking for none (404). Only an administrator takes a closed link away. No rights to the CRM — no links at all.
+- Kinds are params `cmsAiLinks.kinds` (code => class); a package adds its own in its web and console config. Codes are stored and are the
+  table names (`cms_deal` — «Услуга», `cms_lead` — «Сделка», [crm-entity-names.md](crm-entity-names.md)). `find()` takes many numbers at once.
+  Scopes that join (`forManager()` of clients) are asked for numbers only, names are read by a second query.
+- A project of a record is made with its links in one call: `Projects::create(['name' => …, 'links' => ['quick_site:15', 'cms_deal:7']],
+  'quick-site:15')`. Links are written only by the request that inserted the project (`insert()` tells), never by a repeat.
+- «Создать проект» of a card must join simultaneous presses of different employees and still allow a second project later: the key holds the
+  last project of the record (`card:<kind>:<id>:<after>`), counted by links and by former keys, so a link taken away does not revive a project.
+- A chat opened from a card keeps the record itself (`record_kind`, `record_id`) unless its project is linked to it; a move changes the
+  project's links, not the record.
+- The card block (`CardBlock`): one query, no visibility query of its own (the card has checked the record); endpoints that take a record from
+  the browser do check it. In the runner's state `s.record` is the record of a confirmed action; the chat's record is `s.about`.
 
 ## Who pays
 
@@ -73,6 +95,6 @@ account is cleared when the chat moves or the payer changes, so the next run tak
 - A chat not started yet takes its state from `ChatApi::blank($project)`: the payer, the balance and the refusal depend on the
   project, so choosing another one asks the service again. The window always sends the project, `null` included.
 - A closed chat shows its reason instead of the message field, but the field stays while a run is going: it holds «stop».
-- The list and the page of a project use no CRM data: the same window works without the CRM. Links to CRM records are step П3.
+- The lists use no CRM data and the same window works without the CRM; links are a tab and marks shown only when the service gives them.
 - One composer and one window of files serve the conversation and the page: they are moved, not duplicated. After a focus is lost
   inside an overlay of a modal `<dialog>`, Esc closes the whole window: focus a button that is really shown.

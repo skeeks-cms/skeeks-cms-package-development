@@ -48,6 +48,9 @@ add a package block to a core view.
   [record-sources.md](record-sources.md)) through
   `sx.classes.backend.widgets.Action`; the default `updateSuccess` reloads
   the card after saving. Do not add `_sxb[noa]` to such URLs.
+- One block for all four CRM cards at once (`cms-ai` `CardBlock`, 2026-12-22): take the record by its kind instead of the class and ignore
+  `position`. Buttons that open a panel of the page instead of a backend window are delegated `data-*` attributes on the same
+  `sx-contact-add` links. The company card needs `cms/admin-company/manage`, not only `cms/admin-company`: a test employee needs both.
 - Test: `skeeks/cms/tests/crm-extension-points.php` (order, priority,
   position, empty blocks, the three views render the place).
 

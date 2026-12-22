@@ -372,7 +372,7 @@ Read the relevant reference completely before acting:
   [references/ai-lifecycle.md](references/ai-lifecycle.md).
 - For SkeekS AI projects (a project with a number of its own, hidden projects of chats without one, one class of rights for
   every entry point, lists of chats and projects and pages of the window, a chat moved to another project by the executor first and the records after, the project's name and
-  description as data in the prompt, who pays), read [references/ai-projects.md](references/ai-projects.md).
+  description as data in the prompt, links to records of the CRM and a kind added by another package, who pays), read [references/ai-projects.md](references/ai-projects.md).
 - For what a person of the client may see and do in a deal (a service): access
   areas and levels, roles, company-wide and deal grants, the owner of a
   personal deal, the `dealAccess` service and RBAC rule, deal resources from
