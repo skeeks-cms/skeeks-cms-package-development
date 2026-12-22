@@ -334,7 +334,8 @@ Read the relevant reference completely before acting:
   unit account of a service (an append-only journal, the row lock and the order of locks, idempotency keys,
   below zero, renewal, burn; runs tied to the account: the switch, the debit in `finish`, the acceptance check under
   the account lock with READ COMMITTED; the CRM side: service type, resource, rights of the service, the term through
-  the model, days in the CRM time zone, the scheduled burn and warnings), read [references/ai-units.md](references/ai-units.md).
+  the model, days in the CRM time zone, the scheduled burn and warnings; the section «SkeekS AI» with its list and
+  journal), read [references/ai-units.md](references/ai-units.md).
 - For the launch environment of SkeekS AI engine commands (one entry with
   replaceable implementations, limits, network mediator, key gateway, what an
   unprivileged systemd service can and cannot do), read
@@ -372,7 +373,7 @@ Read the relevant reference completely before acting:
 - For what a person of the client may see and do in a deal (a service): access
   areas and levels, roles, company-wide and deal grants, the owner of a
   personal deal, the `dealAccess` service and RBAC rule, deal resources from
-  package providers, tasks of a deal and client task visibility, managing it
+  package providers (also those that never move), the code of a service type, tasks of a deal and client task visibility, managing it
   in the deal, company and client cards (openness, effective rights with
   their origin, composition, moving a resource), the «Каналы связи» extension
   point and the place of client subscriptions, read

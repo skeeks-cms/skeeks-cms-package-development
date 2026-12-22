@@ -373,7 +373,12 @@ stays in the window; the window page triggers
 `sx.Window.openerWidgetTriggerEvent('model-update', {submitBtn: 'apply'})`
 and the list reloads when the window closes. Hide the package controller's
 own `index`/`create` tabs (`isVisible => false`) so the window has no tab
-bar. Prefer this to a separate menu item when the feature belongs to the
+bar. A tab list **with filters** gets the tab's `url` in the `actionsMap` config
+too, not after the action is created: `BackendGridModelAction::init()` builds the
+address of the filter form from it, and a later `$index->url` sends the filters to
+the package controller — out of the card, over all its records (verified
+2026-12-22, `cms-ai-service` `AdminAiUnitEntryController::renderTab()`, one list as
+a tab of its section and of a service card). Prefer this to a separate menu item when the feature belongs to the
 section.
 
 ## Windows of a package on a core record (hidden actions of its section)
@@ -404,7 +409,13 @@ reloads after the save. The section's own record scope applies for free
   field: the window shows it under the field and stays open.
 - A repeated submit of the same window: issue the idempotency key when the
   form opens (`Html::activeHiddenInput` in an `HtmlBlock` — `HiddenField`
-  renders a label) and pass it to the operation.
+  renders a label) and pass it to the operation. When the operation creates a
+  service, a unique key alone is not enough for submits at the same moment: saving
+  a `CmsDeal` recounts the protection of the client (`CrmProtection`), two
+  transactions meet on the client's row and one ends as a deadlock (500 instead of
+  «created»). Take a named lock of the key around the transaction (`GET_LOCK`),
+  look for the finished operation under it, keep the unique key as the last guard
+  (verified 2026-12-22 with six simultaneous requests, `UnitServiceForm`).
 - Server-side number filters (spaces in «10 000 000») need
   `'enableClientValidation' => false` on the number rules: the browser checks
   the raw value before the filter.
@@ -418,7 +429,9 @@ reloads after the save. The section's own record scope applies for free
   actions after `parent::actions()` (which carries `actionsMap`), so a listed
   `visibleColumns` comes first; list the section's leading columns before
   yours (`['checkbox', 'actions', 'customName', 'aiUnits']`) — the grid keys
-  columns by code, a repeated code keeps its first place. Never put
+  columns by code, a repeated code keeps its first place. A column most records
+  have nothing to say in is given only in `columns`, without `visibleColumns`: it is
+  off by default and offered in the settings of the list. Never put
   `rowOptions` or `on init` there: they replace the section's own. Prefetch
   the page's records once in the column value
   (`$column->grid->dataProvider->getModels()`).

@@ -110,6 +110,27 @@ core never names a package:
   A provider is registered under `dealAccess.resourceProviders` by the owner of
   the resource, including a project-owned module (the `skeeks.com` promotion
   project, type `promo_project`, in the application web config).
+- **A resource that belongs to its deal for good** (a balance and a journal of
+  this deal) is answered with `DealResource::$isMovable = false` (the default is
+  true, older providers change nothing): the card shows no «Перенести в другую
+  услугу», `move-resource` is closed (403) and `moveResource()` refuses before it
+  asks the provider. A package that also runs with an older core sets the property
+  only when `property_exists(DealResource::class, 'isMovable')` and keeps refusing
+  in `move()`. Verified 2026-12-22, `cms` `tests/deal-client-access.php`,
+  `cms-ai-service` `tests/units-section-stand.php` (with both cores).
+
+## The code of a service type
+
+`cms_deal_type.code` (`CmsDealType::$code`, 2026-12-22) is optional and unique:
+a package finds the type of its own service by `CmsDealType::findByCode()`; the
+name belongs to the people of the site and may be changed. The core puts no code
+itself. A package that found its type by a name before sets the code once in its
+own migration (a later version than `m261222_100000` of `skeeks/cms`), only to a type
+without a code, and keeps the search by name while no type has the code (the core
+or the migration may come later) — among types without a code, so a new type with
+the former name never takes the place of the renamed one. Guard the column with
+`CmsDealType::hasCodeColumn()`. Packages that still find a type by its name:
+`cms-hosting` («Домен», «Сайт в облаке», «Быстрый сайт»).
 
 ## Tasks of a deal
 

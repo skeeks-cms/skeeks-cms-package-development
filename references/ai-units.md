@@ -106,9 +106,10 @@ Verified 2026-12-21, branches `units` (steps У2-1, У2-2 of platform-plan `crm/
 
 ## The CRM side of the service (`UnitCrm`, `UnitForm`, `UnitMaintenance`)
 
-- The service type «SkeekS AI» is found by its name (`CmsDealType` has no code; `cmsAi.units.dealType`), created by
-  `cms-ai-units/deal-type`. The account is a deal resource (`dealAccess.resourceProviders`, `skeeks_ai_units`); its
-  `move()` refuses: the balance and the journal belong to the term of this service.
+- The service type «SkeekS AI» is found by its code `skeeks-ai` ([deal-client-access.md](deal-client-access.md), «The code
+  of a service type»); by its name only while no type has the code. The account is a deal resource
+  (`dealAccess.resourceProviders`, `skeeks_ai_units`) that says it does not move (`DealResource::$isMovable`): the balance
+  and the journal belong to the term of this service.
 - No rights of the package: an employee acts on the account when the service is his — the administration, the services
   permission `cms/admin-company` and the service in `CmsDeal::find()->forManager()` (`UnitCrm::canManage`), the same as
   the card's own windows. The windows are hidden actions of `AdminCmsDealController`
@@ -132,6 +133,21 @@ Verified 2026-12-21, branches `units` (steps У2-1, У2-2 of platform-plan `crm/
   the tone in its own cell.
 
   end, `refusal`, `reason`, `warning`, next to `limitNotice`); `ChatApi::usage` gives the project account's summary.
+
+## The section «SkeekS AI» of the services
+
+Verified 2026-12-22, branch `ai-section` of `cms-ai-service`, set `units-section-stand` and the pages on the stand.
+
+- One rule of visibility for the accounts, the journal and the choices of their filters: the services of
+  `CmsDeal::find()->forManager()` (`AiUnitAccountQuery::visibleDeals()`), as `IN` subqueries, never joins. Names of projects
+  and people in a filter come from the entries the employee sees, not from the whole installation.
+- The list has the tones and the order of the other service lists: over or in debt first and red, ending or low yellow,
+  switched off pale and last. The tone is one PHP function (`UnitCrm::tone`) and one SQL expression for the order
+  (`AiUnitAccountQuery::toneOrder`); the set compares them for every account.
+- Records for the standard grids are read-only models (`beforeSave`/`beforeDelete` throw): an append-only journal gets the
+  grid, filters and saved views without a second way to write it.
+- Rows use the windows of the card: the same action configs, only the record differs (`UnitCrmActions::dealOf()` gives the
+  service of an account row).
 
 ## The window: units for everybody, tokens for administrators
 

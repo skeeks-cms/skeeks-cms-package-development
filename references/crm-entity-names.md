@@ -48,6 +48,10 @@ then sorts each level by `priority` (default 100).
 - Packages and projects add their service resources to the same key
   `project` without a priority (`cms-hosting`: Сайты, VPS, DNS, SSL; a project:
   Продвижение, Товарные базы…). No package depends on another for this.
+  An item that must stand between the packages' sections and the project's takes a
+  priority above 100 (`cms-ai-service` «SkeekS AI» — 105, through
+  `components.backendAdmin.menu.data`, only when configured) and the project gives
+  its own items greater ones.
 - «Сделки» (`cms/admin-cms-lead`) stays in the group `crm` «Клиенты и сделки».
 - A collapsed group renders no children in the sidebar; open a page of the
   group to check its items.
