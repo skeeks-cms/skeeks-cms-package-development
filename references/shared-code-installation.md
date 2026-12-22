@@ -99,6 +99,29 @@ A widget overriding run() without calling its parent must guard its own
 render call. cms-mcp's cms_tree_create/update use model save(), and
 cms_tree_validate uses validate().
 
+## Widgets in page text
+
+`[sx]w=form&form_id=N[/sx]` is searched in the finished HTML of every view
+outside the backend, because site themes and editor fields both contain it.
+That HTML also carries visitor input, so the markup is untrusted by contract
+(`skeeks\cms\helpers\TextWidgetMarkup`, verified 2026-12-22):
+
+- Only widgets listed in `Skeeks::$textWidgets` run: by short code or by the
+  full class name of old records (`-` for `\`). The package lists only the
+  form widget. Anything else stays on the page as text.
+- Only listed parameters pass, as strings matching their regular expression;
+  others are dropped silently. Never list scripts, HTML, options arrays, paths
+  or object settings. The view name for markup has no slashes or aliases.
+- Marks inside attributes, `script`, `style`, `title`, `textarea` and comments
+  are not run.
+- A project adds a widget in its configuration:
+  `components.skeeks.textWidgets['code'] = ['class' => …, 'params' =>
+  ['name' => '~\A…\z~']]`. List it only if any visitor may see it with any
+  accepted value: a visitor can still place a listed widget in text that shows
+  their own input.
+- Without `namespace` the stored settings key is `md5` of the decoded mark;
+  keep it, or saved block settings are lost.
+
 ## Closing an API tool or an admin section by configuration
 
 - REST/MCP: `components.cmsMcp.toolPermissions[<tool name>]` replaces the
