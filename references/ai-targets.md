@@ -1,8 +1,9 @@
 # SkeekS AI: keys and targets of a run
 
 Verified 2026-12-22 on `cms-ai-service`, `cms-ai` and `skeeks-ai-runner`, branches `site-targets`, with test doubles of a site and its
-platform (`tests/targets-stand.php`, `tests/access-stand.php`; runner `tests/site-scenarios.mjs`). Projects, links and rights —
-[ai-projects.md](ai-projects.md); runs and the bridge — [ai-engine.md](ai-engine.md). A real quick site was not used.
+platform (`tests/targets-stand.php`, `tests/access-stand.php`; runner `tests/site-scenarios.mjs`), and the same day on a real
+quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteTarget`, `tests/quick-sites-ai-stand.php`). Projects, links and rights —
+[ai-projects.md](ai-projects.md); runs and the bridge — [ai-engine.md](ai-engine.md).
 
 ## Separate keys
 
@@ -29,6 +30,24 @@ platform (`tests/targets-stand.php`, `tests/access-stand.php`; runner `tests/sit
   surely nothing was issued. Any other exception means «not known»: the service withdraws by `$ref` and asks with a new one.
 - One working project of a record: `Projects::create(['target' => 'quick_site:5'])` returns the existing one, so no source key is needed. A
   project in the trash frees the record.
+
+- Rights by number must be the package's own rule, not a copy: give its `canAct()` an employee number and pass it to **every**
+  nested call. An extra argument to a method that does not take it is dropped by PHP without a word, and the signed-in user's
+  right is used instead. Check a kind three ways: each employee signed in, all of them while an administrator is signed in, and
+  in a console process.
+- `forManager($user)` still needs `Yii::$app->user` in the console: `User::getSubordinates()` reads its `identityClass`. Fill
+  the relation first: `$user->populateRelation('subordinates', …CmsDepartment::subordinateIds($id)…)`.
+- The number is the record people have a card of, not a helper row, and lives as long as the thing itself.
+- `exists()`, `offered()`, `search()`, `links()`, `numberOf()` serve cards and the choice. A package that makes a record calls
+  `ProjectTargets::create($record)` after its own transaction and swallows any failure into the log; after deletion —
+  `release($record)`. The daily `sweep()` finds the missed ones.
+- A kind registered by a package yields when the installation has set its code in params: two packages with one leaf key
+  break the merged config.
+- Name the class in params, never touch it when the service is absent; `composer.json`: `suggest` and `conflict` with older ones.
+- An external command within a minute, repeated once, has four waits (connection and answer, twice): limit each by a quarter.
+- A label finds all keys of a repeated issue. Mask keys in the text of an unreadable answer: its tail goes into errors.
+- Skill of a kind: `cms-ai-service` `knowledge/targets/<code>/SKILL.md`, only for runs holding a key of such a site; every line
+  checked on a real site.
 
 ## The key's life
 

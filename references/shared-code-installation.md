@@ -252,9 +252,19 @@ Open on the same check: `cms/oauth/register` creates a client for anyone, and
 consent screen (a link sent to the owner is enough for a 30-day key with any
 scopes). A shared installation closes both routes for every role with the
 before-action handler above when owners are not meant to connect their own
-clients. `cms_storage_file_upload` writes base64 and `source_url` files through
-`tempnam()`, so they keep mode 0600 and are served only when the web server
-runs as the PHP user.
+clients. `cms_storage_file_upload` of `cms-mcp` 1.0.31 and older leaves base64
+and `source_url` files with mode 0600 (`tempnam()`), served only when the web
+server runs as the PHP user; newer ones give them `0666 & ~umask()`, as
+`move_uploaded_file()` does. Do the same wherever a `tempnam()` file is moved
+into the public storage.
+
+A caller that works through the technical address of a site needs a key without
+a resource (`both`): one bound to REST carries the main domain and is refused
+with 403 elsewhere. Pages of the technical address redirect to the main domain
+(`cms-seo` CanUrl); `X-Skeeks-Site-Preview` on GET keeps the page there
+(`QuickSite::previewHere()` sets host, scheme and port of `canUrl` before the
+action). Limits of the web PHP are not those of the CLI: let the web process
+write them down and let the check read the file (`web_request_size`).
 
 ### Widget templates chosen by code
 
