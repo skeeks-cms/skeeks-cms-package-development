@@ -158,7 +158,10 @@ the window on the stand with an administrator and an employee without the admini
   (`ChatApi::showTokens()`): accounting off — everybody, as before; on — only `CmsManager::PERMISSION_ROLE_ADMIN_ACCESS`.
   For the rest the fields are never put into a response (chat state: the figures under an answer and the context;
   `usage`); the window draws what came and hides nothing itself. A new response to the window with tokens goes through
-  the same check. Run events carry no tokens.
+  the same check. Run events carry no tokens, except the line of a
+  ready picture: the executor ends it with `; токены генератора: …` (the text model that calls the picture tool, not the
+  picture itself), and `ChatApi::stepText()` cuts that tail for those who may not see tokens — in the live progress, the
+  opened chat and the finished steps. Change the wording in both packages together.
 - Accounting off must leave every response to the window as it was, key for key: new keys (`units` under an answer,
   `unitsEstimated`, `unitsEnabled`, `tokens` in `usage`) appear only with accounting on; the set compares the full key
   lists. The window switches by them (`units` null, no `unitsEnabled`), never by its own guess.
