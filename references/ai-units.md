@@ -25,8 +25,14 @@ Verified 2026-12-21, branches `units` (steps У2-1, У2-2 of platform-plan `crm/
 - Pictures (verified 2026-12-22, branches `units-images` of `skeeks-ai-runner` and `cms-ai-service`): the number of
   pictures of the executor's shared generator ([ai-images.md](ai-images.md)) comes with the run's usage,
   `agentFinish.usage.images`, next to `calls` and `tools`; the generator's tokens are another model's and never enter the
-  engine's tokens, so a picture is counted by number (`perImage`, 100 000 by default). **The executor counts**: only a
-  picture written into the draft, never a refusal of the generator, a refused reference or a full queue. **Never twice,
+  engine's tokens, so a picture is counted by number (`perImage`, 100 000 by default). **The executor counts** a paid
+  generation — a picture the generator returned — never a refusal of the generator, a refused reference or a full queue.
+  Order: the generator's answer → the run's marker → the usage → the file in the draft. A crash after the marker counts
+  the picture even without its file (paid); an engine that makes it again after a crash is a second paid generation
+  (2); only a crash between the generator's answer and the marker loses one (an undercount, never a charge for a picture
+  that cannot be proved). The scenarios set the engine's own state after the crash, never wait for an event's timing
+  (a check that killed the executor on the «picture ready» event failed once in four: the engine had not yet recorded
+  the directive and made the picture again). **Never twice,
   never lost**: the count lives in the run's usage (the release checkpoint `checkpoint.usage`) and in the run's marker
   of the draft (`skeeks-ai-run.json` in the draft's git folder — the executor's, read-only for the engine), which a
   redelivery of the same run after a crash reads; the run takes the larger of the two, never their sum. A repeated answer
