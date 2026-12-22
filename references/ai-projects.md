@@ -1,7 +1,8 @@
 # Projects of SkeekS AI
 
 Verified 2026-12-22, branches `projects-core` of `cms-ai-service` (`Projects`, `ChatMove`, migration `m261222_200000`),
-`skeeks-ai-runner` (`src/executor/workspace/move.mjs`) and `cms-ai`; step П1 of platform-plan `crm/ai-projects.md`. The
+`skeeks-ai-runner` (`src/executor/workspace/move.mjs`) and `cms-ai`; the window — branches `projects-window` of
+`cms-ai-service` (`ChatList`) and `cms-ai`; steps П1 and П2 of platform-plan `crm/ai-projects.md`. The
 operations and their answers — README of `cms-ai-service`, «Проекты».
 
 ## One number, one key
@@ -59,3 +60,19 @@ agent's `#prompthas` proves nothing when the word is in the directive itself: co
 
 The payer of the project (`cms_ai_project.account_id`), else the chat's account, else the account bound to the site. The chat's
 account is cleared when the chat moves or the payer changes, so the next run takes the new one; a run keeps its own.
+
+## Lists and pages of the window
+
+- `ChatList` is the only source of lists of chats and projects: `Projects::visible()` (one query) and one query of the employee's
+  chats, joined in PHP; the number of queries must not depend on their number (`tests/projects-window-stand.php` measures it).
+- Where a chat is shown follows from its project: active — under it; archived or in the trash — on the project's page and in the
+  search, never among chats without a project; left by the employee — among the latest ones, `closed`, without the project's name;
+  being moved — where it is going.
+- The window draws only what the answer allows (`canEdit`, `canManage`, `isAdmin`) and never decides; a button without the right
+  is not shown, the service refuses anyway. New HTTP operations go into `tests/access-stand.php`.
+- A chat not started yet takes its state from `ChatApi::blank($project)`: the payer, the balance and the refusal depend on the
+  project, so choosing another one asks the service again. The window always sends the project, `null` included.
+- A closed chat shows its reason instead of the message field, but the field stays while a run is going: it holds «stop».
+- The list and the page of a project use no CRM data: the same window works without the CRM. Links to CRM records are step П3.
+- One composer and one window of files serve the conversation and the page: they are moved, not duplicated. After a focus is lost
+  inside an overlay of a modal `<dialog>`, Esc closes the whole window: focus a button that is really shown.
