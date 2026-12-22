@@ -34,8 +34,8 @@ deletion with 409.
 
 ## The CRM side
 
-- Deleting the project's files and restoring them is the **administrator's** right
-  (`PERMISSION_ROLE_ADMIN_ACCESS`), checked by `Workspace`, plus the project's name typed for the deletion; a run of any
+- Deleting the project's files and restoring them is the right of the **administrator**
+  and of the project's author (`Projects::MANAGE`, [ai-projects.md](ai-projects.md)), checked by `Workspace`, plus the project's name typed for the deletion; a run of any
   chat of the project refuses it before the executor is asked.
 - A chat whose draft went with the trash is «without files»: `cms_ai_chat.workspace_state = removed`; the history
   stays (owner decision 6b), `ChatApi::send`/`confirm` refuse with the reason and the restore date, the window shows the
@@ -49,7 +49,7 @@ deletion with 409.
   trash term, and the trash ends in a final removal (owner decision 20.12.2026, `StorageSync::siteState`). The reason
   `site_disabled` is only read: an entry trashed with it earlier comes back at the next pass. A deleted site's chats and records are removed `StorageSync::DELETED_SITE_DAYS` (30) after it was
   found and only when nothing of it is left in the trash (owner decision 6a).
-- The reconciliation covers every site with a workspace record, a chat or a trash entry (a project with attachments
+- The reconciliation covers every project with a workspace record, a chat or a trash entry (a project with attachments
   only is swept too), but opens no folder for a project that has none (`parts.repo` of the usage is 0 and no record).
 
 ## Moving data out of the database

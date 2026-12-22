@@ -78,7 +78,9 @@ Verified 2026-12-21, branches `units` (steps У2-1, У2-2 of platform-plan `crm/
   account: no account looked up, no refusal by the balance or the term, no debit, the `account_id` columns not touched
   (the code runs without their migration); units of runs are still counted. A run accepted with accounting on is
   debited when it closes even if the switch went off meanwhile; a run accepted with it off never is.
-- The account belongs to the chat: `cms_ai_chat.account_id` is the project's account when the chat is created (an
+- The payer: the project's own account (`cms_ai_project.account_id`), else the chat's, else the one bound to the site
+  ([ai-projects.md](ai-projects.md), «Who pays»).
+- The account belongs to the chat: `cms_ai_chat.account_id` is that account when the chat is created (an
   older chat gets it at its next accepted run), a run copies it into `cms_ai_run.account_id` — confirmations and
   follow-ups too. The debit goes to the run's account, so moving or unbinding a project does not rewrite history;
   existing chats keep spending from their account, a new chat of an unbound project is refused.

@@ -8,7 +8,7 @@ the steps of a run and reports the total with `agentFinish`. The site stores tok
 calls, tool calls and the model on `cms_ai_run`; the reference cost is the engine's own
 figure when every call reported one, otherwise the price of `ModelCatalog`
 (`params cmsAi.models`, USD per million tokens), otherwise null. A cost is a reference,
-not a bill. Reports group runs by chat, CRM project, employee and installation.
+not a bill. Reports group runs by chat, project, employee and installation.
 The engine's own figure is accepted only from a program at its own provider; through another provider's gateway or
 by a subscription the executor sends none ([ai-folder-engines.md](ai-folder-engines.md), «Failures and usage»). A failed,
 stopped or expired run carries its usage too.
@@ -89,11 +89,7 @@ to them: it checks the employee's rights for every operation, checks the relativ
 then asks the executor (`ExecutorClient`, bridge key, project and chat — no machine path)
 and keeps a pointer.
 
-- Rights: reading the project (and a chat's draft, which holds project files) needs
-  `cmsAi/use` plus `cms/admin-tree/index` on the site's root section; writing it
-  (upload, delete, transfer from a draft, saving an attachment into it) also
-  `cms/admin-tree/update`; a draft belongs to its chat's owner (another one's — 404).
-  The panel controller only forwards to `Workspace`.
+- Rights: `Projects` of `cms-ai-service` — members of the project, [ai-projects.md](ai-projects.md).
 - The pointer `cms_ai_workspace_file` (path, size, kind, git id, who changed it: employee,
   chat, run) is updated from the `changes` of every executor answer and reconciled with the
   executor's full list whenever the project list is opened; with the executor down the
