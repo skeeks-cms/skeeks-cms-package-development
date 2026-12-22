@@ -232,3 +232,27 @@ before-action handler above when owners are not meant to connect their own
 clients. `cms_storage_file_upload` writes base64 and `source_url` files through
 `tempnam()`, so they keep mode 0600 and are served only when the web server
 runs as the PHP user.
+
+### Widget templates chosen by code
+
+`WidgetRenderable::run()` applies the rule by the origin of `viewFile`:
+
+- mass assignment (`setAttributes()`: stored component settings, settings
+  form, API) and `[sx]...[/sx]` page markup (`Skeeks::textWidget()`) use
+  `forRender()`: a name or `@app/views/...` only;
+- widget configuration in PHP and a direct `$widget->viewFile = ...` use
+  `forCode()`: additionally another alias with a path, for example
+  `@skeeks/cms/search/views/result/_widget` or `@template/widgets/...`.
+  `..`, dots in names, absolute paths and other extensions are refused.
+  `@app/...` keeps the settings rule because themes append setting values to it.
+
+A stored value equal to the value set by code stays trusted. The settings form
+still refuses any other alias, so a widget with a package template cannot save
+its form with that value prefilled.
+
+Do not treat widget configuration built from data as code: text, request or
+database parameters must go through `setAttributes()` or be checked with
+`ViewNameValidator::isSettingsName()` first. Do not use `callAttributes` as
+proof of origin: it also contains values assigned from markup.
+
+Contract test: `skeeks/cms` `tests/widget-code-view.php`.
