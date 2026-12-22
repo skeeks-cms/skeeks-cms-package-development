@@ -71,6 +71,19 @@ execution machine (Ubuntu 24.04 with AppArmor).
   failed unit stays loaded until `reset-failed`.
 - The tree is killed through the unit's `cgroup.kill`, never by signalling the
   started process: `systemd-run` is only a client of the unit.
+- **The command never gets the executor's socket as stdout or stderr** (verified 2026-12-22, branch
+  `codex-stdout`, WSL). `O_NONBLOCK` belongs to the open description, and a program may set it on its own output:
+  Codex does (openai/codex issue 55242), Node does to the streams it opens, also when they are inherited. A program that
+  prints with plain writes then dies with `EAGAIN` once the reader is slow (Codex: exit 101, «failed printing to
+  stdout»). Clearing the flag before the start or a pipe in between does not help: the flag comes back on the new
+  stream. The command writes regular files of a private tmpfs (`/run/skai/out`), and `netbridge.mjs` — in every
+  launch, with or without network — passes them on.
+  - A file has no backpressure and `LimitFSIZE` counts its size: at 8 MB the bridge stops the writers (`SIGSTOP`, found
+    by their descriptors; a process that hides them counts as a writer), waits until every thread is stopped, passes the
+    rest, truncates and lets them go. The file is opened with `O_APPEND`, so writing goes on from the new end.
+  - When the executor dies the bridge drops the output and sends the command no signal: one came in the middle of a
+    session-file write and left it empty. The next start of the executor stops such launches.
+  - A new way to start an engine keeps this: do not hand an engine a pipe or a socket for its output on Linux.
 - `bwrap` options go through `--args <fd>` from a file: the process list
   inside the environment shows the command line of PID 1, and with options on
   the command line it shows the machine's paths.
