@@ -1,0 +1,55 @@
+# SkeekS AI: keys and targets of a run
+
+Verified 2026-12-22 on `cms-ai-service`, `cms-ai` and `skeeks-ai-runner`, branches `site-targets`, with test doubles of a site and its
+platform (`tests/targets-stand.php`, `tests/access-stand.php`; runner `tests/site-scenarios.mjs`). Projects, links and rights —
+[ai-projects.md](ai-projects.md); runs and the bridge — [ai-engine.md](ai-engine.md). A real quick site was not used.
+
+## Separate keys
+
+- One run carries a **link key** (the bridge, this run and chat, the current lease) and one key per **target**: `crm` — the employee's REST
+  token, `site` — content of one site. Never reuse one for another door: the executor refuses a delivery with equal keys.
+- The link key is not an OAuth token: `cms_ai_run.link_hash` holds its sha256, a new one for every delivery. REST and MCP of the CRM
+  answer 401. The CRM token does not open the bridge. An operation of the bridge that reads the CRM takes the run's own token
+  (`RunCredentials::accessToken($run)`).
+- The list of targets may be empty: folder, attachments and pictures only. `cms_ai_run.credential` NULL means «without the CRM»; one that
+  cannot be read is a lost run.
+- `POST /runs` contract 2 carries `targets`; the runner still takes contract 1. An older runner refuses 2 with a clear text, so the runner
+  is updated first. A change of meaning gets a new version number, never a silent field.
+- In the runner keys live in `Run`; requests go through `run.call(target, …)`, and every text for the engine, the service or the journal
+  through `run.hide()`: a site can send the request back.
+
+## A kind of target from another package
+
+- `params cmsAiTargets.kinds` (code => class) in the web **and** console config, class extends `TargetKind`: `describe`, `issue`, `revoke`.
+  The service knows nothing of hosting. A link gives no access, a target does.
+- `describe($id, $user)` uses local data only and an explicit employee: the worker has no signed-in user, so no `Yii::$app->user`,
+  no `forManager()` without an identity. Null covers «none» and «no right» alike. `address` is the technical origin on the platform's
+  domain; the public `url` may be the client's own domain.
+- `issue(…, $ref)` stores `$ref` with the key (the label of `site:key-issue`), `revoke($id, $ref)` withdraws by it. `TargetClosed` only when
+  surely nothing was issued. Any other exception means «not known»: the service withdraws by `$ref` and asks with a new one.
+- One working project of a record: `Projects::create(['target' => 'quick_site:5'])` returns the existing one, so no source key is needed. A
+  project in the trash frees the record.
+
+## The key's life
+
+- Asked for in the job at delivery, not when a message is sent, and not in a web request or a transaction. The row is written first.
+  A repeat takes the same key while enough time is left.
+- `ChatApi::finish()` only marks the keys; job `cms-ai.target-keys` asks the site, requeueing itself until an answer or the key's end.
+  The daily reconciliation finds lost ones. A key whose answer was lost is withdrawn twice, the second time after three minutes.
+- A slow external call and the next network step do not share one pass of a job: past a threshold the job requeues itself and goes on
+  with what is saved.
+
+## Writes
+
+- A pending write remembers its target (record, address). The same check runs at the button, at delivery and in `agentClaimWrite`;
+  any difference is a refusal, never a write elsewhere. A migration down drops such pending writes: older code would send them to the CRM.
+- `site_publish` proposes stored bytes, attached to the answer; the confirmed run sends exactly those.
+- Links to a site are built by the service from the path the executor reports. The window makes live links only for the CRM's own origin and
+  the project's site.
+
+## Pitfalls found
+
+- `encryptByKey()` returns binary: the column is `binary()`, not `text()` (utf8mb4 refuses it).
+- Several presses creating a project for one record deadlocked in InnoDB on `DELETE … JOIN` of a missing row and `ON DUPLICATE KEY`. A named
+  lock per record (`GET_LOCK`), a read before the delete and a plain insert: 96 simultaneous calls, no error.
+- Two executors of one Linux user kill each other's launches at start (cleanup of `skai-run-*`): run closed-environment suites one at a time.

@@ -136,15 +136,15 @@ lost one commits nothing.
   with JSON-RPC, 202 for notifications, 405 for GET (no server stream), the
   client's protocol version echoed when known. A tool failure is an `isError`
   result, not a broken connection.
-- A tool decides nothing: a read is a REST call with the employee's token
-  (the service checks rights); a write only records the run's pending
+- A tool decides nothing: a read is a REST call with the key of its target
+  (the CRM or the site checks rights); a write only records the run's pending
   confirmation and tells the engine to finish. A second write in one run is
   refused. The engine's own approval prompts are switched off for these tools
   (Codex: `default_tools_approval_mode = "approve"`, `required = true`;
   Claude: `--allowedTools mcp__<server>`; OpenCode: an allow rule
   `<server>_*`) — otherwise a headless program silently refuses them.
-- A tool whose backing step is not built answers with a clear refusal and is
-  named in the README as the place to connect it (`site_publish`).
+- A tool exists only when the run has its target: `crm_*` and `site_*` are one
+  set of code with different keys ([ai-targets.md](ai-targets.md)).
 - A refusal of the CRM reaches the engine and the employee as the CRM's reason, never as a bare «HTTP 422» (verified
   2026-12-21, `crmRefusal` of `src/executor/run.mjs`): only the message and the field errors of the answer (`error` or
   `message`, `errors` as «field → messages» or `[{field, message}]`), masked, up to 500 characters. A confirmed write the
