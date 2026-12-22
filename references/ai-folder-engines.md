@@ -54,6 +54,10 @@ program rebuilds by itself.
   folder): the backups exclude it and the archive of a draft drops it. It still counts in the place — it is used.
 - No cache folder shared between chats with write access for engines: plugins carry skills and MCP settings the
   program runs, so one project could plant them for another. Read-only sharing breaks the program's own updates.
+- One adapter object serves every run of its engine, several at once, so it keeps nothing of a launch in itself. What
+  belongs to a launch goes out through `launch()` and comes back: `built.model` → `reader({model})`, `journal({…, model})`
+  (runner 1.0.4; a shared «last model» had counted one of two simultaneous runs by the other's price). A new adapter is
+  checked with two runs on different models at once (`tests/folder-scenarios.mjs`).
 - An adapter may reject a program version it does not speak to (`versionProblem(line)`): `check` reports the engine
   «not ready» with the reason instead of «ready» and a failure at the first run (OpenCode 1.x from npm vs the 2.x the
   adapter is written for).
