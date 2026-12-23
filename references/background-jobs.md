@@ -113,6 +113,16 @@ must obtain `created_at` from `TimestampBehavior`, not from
   updates without discarding one as a duplicate of another; a repeat of the same
   operation still uses skip. Scope keys to the data rather than multiplying jobs
   by historical site fields when an installation operates as one site.
+- **A mass periodic publisher must give way to people on a shared lane.** The DB
+  transport reserves by `priority`, then id (smaller first), and every push
+  defaults to 100. A sweep that publishes one job per object passes a larger
+  number (`'priority' => 200`); actions keep the default. Priority alone is not
+  enough when a person can request the same job: a pending sweep run absorbs the
+  request through the common dedup key and keeps its place at the end. Give the
+  urgent push its own `dedupKey` option, keep the common `resourceKey`, and let
+  the sweep skip an object with an active urgent run. A running job is never
+  interrupted, and long actions still hold a one-worker lane. Example:
+  `SiteQueuePolicyService` and `tests/site-queue-priority-db.php` in cms-hosting.
 - Resource locks live in their own table keyed by `resource_key`, acquired with
   `INSERT`. The primary key makes the acquisition atomic; a read-then-write
   check would race.
