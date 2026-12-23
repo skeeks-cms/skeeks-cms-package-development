@@ -1,4 +1,4 @@
-# SkeekS AI: writes without a button («Подтверждать за меня»)
+# SkeekS AI: writes without a button («Подтверждать за меня») and the way back
 
 Verified 2026-12-23 on branches `ai-approval` of `cms-ai-service` (`Approval`, `RunActions`), `cms-ai`, `skeeks-ai-runner` (`acts.mjs`) and `cms-hosting`
 (`QuickSiteRules`, `SiteMarkup`): test doubles, the closed environment in WSL and a real quick site of the stand with the test engine. Real engines — not run.
@@ -31,6 +31,31 @@ Targets and keys — [ai-targets.md](ai-targets.md), the store — [ai-storage.m
 - «Not done» is believed only after the longest request could have ended (`runs.settleSeconds`).
 - What is begun is finished and reported before the end or the release of the run; what stays open is looked up by the next run of the chat.
 - Keys of former states live in the service's table, so `StorageSync::liveObjects()` and `ChatMove` must know them.
+
+## The way back («Вернуть как было», step З8-2)
+
+Verified 2026-12-23 on the same branches and `cms-mcp`: `Reverts` of the service, `revert.mjs`, `restore.mjs`, `pages.mjs`, `pictures.mjs` of the
+runner; every kind of write there and back on a real quick site of the stand, all fields compared.
+
+- Both modes keep the journal: a confirmed action on the site goes through `agentAct` with its number when `agentStart.journal` is there, and is
+  done to the letter — no `patch`. An older executor ignores the mark and uses `agentClaimWrite`; each road refuses what the other has taken.
+- One answer is one message of the employee: the order and its confirmations carry `message_id`. The window sends that number only.
+- A revert is a run (`cms_ai_run.kind = 'revert'`, contract 4) without engine, CRM, message, units and limits. Every count or report of runs
+  filters `kind IS NULL`.
+- Put back former values, never a difference: read, write only fields that are as the assistant left them, read again. A lost answer, a second
+  press and a restart are then harmless. Several changes of a record are worked out in memory from the last to the first and written once.
+- Somebody else's edit of the same field stays and is named; of another field — neither hinders nor is lost. A made page somebody has worked on
+  is not taken off.
+- A setting of the theme not saved before is taken out (`cms_theme_update` `unset`), not written with a default.
+- The core deletes a replaced picture at once (`HasStorageFile`): a former number is not enough, keep the bytes with the former state and send
+  them again. `image_ids` come as `{id: id}`: JSON of another language loses the order, it is in `priority` of the files.
+
+## A page after a write
+
+- Remember which pages open before the write, look after it, conclude after two failures. 500 or a fatal error of PHP — the change, if another page
+  of the site opens; 502–504, 429, silence — the change only if the rest of the site opens; a redirect, 404, a page broken before — nothing.
+- `cms-mcp` refuses a `view_file` the page would not find (`PageTemplates` repeats the search of `TreeController` and the theme); an old value is not
+  checked, what cannot be told is not refused.
 
 ## Looking for code in texts
 

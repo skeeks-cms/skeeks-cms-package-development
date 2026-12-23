@@ -377,7 +377,8 @@ Read the relevant reference completely before acting:
   another package, issuing and withdrawing its key, confirmed writes on a site), read [references/ai-targets.md](references/ai-targets.md).
 - For changes the assistant makes without a button («Подтверждать за меня»: the mode of a
   chat, a run without the CRM, the kind's list of what is allowed, the journal, a lost
-  result, code in texts), read [references/ai-approval.md](references/ai-approval.md).
+  result, code in texts), for taking them back («Вернуть как было») and for the
+  look at a page after a write, read [references/ai-approval.md](references/ai-approval.md).
 - For what a person of the client may see and do in a deal (a service): access
   areas and levels, roles, company-wide and deal grants, the owner of a
   personal deal, the `dealAccess` service and RBAC rule, deal resources from
