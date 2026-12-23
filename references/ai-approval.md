@@ -1,0 +1,45 @@
+# SkeekS AI: writes without a button («Подтверждать за меня»)
+
+Verified 2026-12-23 on branches `ai-approval` of `cms-ai-service` (`Approval`, `RunActions`), `cms-ai`, `skeeks-ai-runner` (`acts.mjs`) and `cms-hosting`
+(`QuickSiteRules`, `SiteMarkup`): test doubles, the closed environment in WSL and a real quick site of the stand with the test engine. Real engines — not run.
+Targets and keys — [ai-targets.md](ai-targets.md), the store — [ai-storage.md](ai-storage.md), engine folders — [ai-folder-engines.md](ai-folder-engines.md).
+
+## The mode
+
+- Off for an installation until params `cmsAi.siteApproval === true`. It belongs to a chat **and** one site: `Approval::of($chat)` is the only
+  answer whether it is in force, never the column itself. Every road that takes the site away or moves the chat clears the mark as well.
+- A run keeps the mode it was made in; the chat's mode is read again before every change.
+- A run that writes to a public place gets no CRM: no key is issued, not «issued and unused». A key is not the only road — the engine's session, names
+  of linked records, the employee's profile, former answers and their files are closed too. Whatever is added to `agentStart` or `get` is checked for it.
+- One session file is not enough: the whole engine folder is mounted. The mode has its own (`ENGINE_FOLDERS`); moving, packing, backups and quotas
+  go through that list.
+
+## One change
+
+- former state → intention (`agentAct`) → do | ask | no → change → result (`agentActed`). The service decides on every change anew: a stop, the lease,
+  the site of the project, the employee's right, the mode, the limit of 300, then the kind's `judge()`.
+- `judge()` is a list of what is allowed. A kind without a list, an exception, an unknown decision, tool, field or value — ask. The words of the
+  engine are not an argument. It may put arguments right (`patch`), and the confirmed action goes through the same road.
+- `do` is given once for a `ref`, one at a time. The lock of the chat is the first statement of the transaction: a read before it makes a REPEATABLE
+  READ snapshot, and ten simultaneous intentions got five permissions in a check that read first (one, when locked first).
+- Fields of a bridge call never override its own `op`, `id`, `run`, `lease`: a record's `id` among the fields once replaced the chat's.
+
+## A result nobody knows
+
+- Never repeat. Compare fingerprints of the changed fields: equal to the sent — done, to the former — not done, anything else — unknown (somebody else,
+  or the site changed the value). A created record is looked for by name among those that were not there before; no clocks are compared.
+- «Not done» is believed only after the longest request could have ended (`runs.settleSeconds`).
+- What is begun is finished and reported before the end or the release of the run; what stays open is looked up by the next run of the chat.
+- Keys of former states live in the service's table, so `StorageSync::liveObjects()` and `ChatMove` must know them.
+
+## Looking for code in texts
+
+- A list of allowed tags and attributes, not of forbidden words. Take every `<` + letter for a tag start wherever it stands and read its attributes by
+  the HTML rules from there: whatever state a browser is in, its tag starts at one of these places. Decode entities as a browser does (numeric
+  ones without `;`, `&colon;`, `&Tab;`), drop control characters from URLs, unescape CSS.
+- Values of attributes are checked decoded: tooltips and popups of a theme insert them as markup, `data-*` opens foreign pages.
+- Plain fields (names, search data) are checked as markup, raw and decoded.
+
+## Pitfalls found
+
+- News and goods lie in one table: only the content's `base_role` tells them apart, so the content is read with the record.
