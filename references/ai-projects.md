@@ -26,6 +26,8 @@ operations and their answers — README of `cms-ai-service`, «Проекты».
 - `Projects::require($id, VIEW|EDIT|MANAGE)` for a project number, `Projects::ofChat($chat, VIEW|EDIT)` for a chat found by its
   owner. Every entry point calls one of them: controllers, `ChatApi`, `Workspace`, the bridge, the observer (without a
   signed-in user — `chatRefusal`). Site section rights (`cms/admin-tree`) have no part in it.
+- A project belongs to the studio or to one client service (`space_deal_id`) and is found only from its own space, by an administrator too:
+  [ai-clients.md](ai-clients.md).
 - Not in the project — 404, the same as no such project; in it without the right — 403; archived or in the trash — 409.
 - Being the owner of a chat is not enough for what lies in its project. Somebody removed from the project keeps the
   text of his chats and loses drafts, attachments, new runs and moves (a draft holds the project's files); a run

@@ -37,6 +37,7 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
   in a console process.
 - `forManager($user)` still needs `Yii::$app->user` in the console: `User::getSubordinates()` reads its `identityClass`. Fill
   the relation first: `$user->populateRelation('subordinates', …CmsDepartment::subordinateIds($id)…)`.
+- A client's service asks `describeFor($id, $deal)` instead: the same client, no right of an employee ([ai-clients.md](ai-clients.md)). Without it the kind is closed to clients.
 - The number is the record people have a card of, not a helper row, and lives as long as the thing itself.
 - `exists()`, `offered()`, `search()`, `links()`, `numberOf()` serve cards and the choice. A package that makes a record calls
   `ProjectTargets::create($record)` after its own transaction and swallows any failure into the log; after deletion —

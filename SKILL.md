@@ -375,6 +375,9 @@ Read the relevant reference completely before acting:
   description as data in the prompt, links to records of the CRM and a kind added by another package, who pays), read [references/ai-projects.md](references/ai-projects.md).
 - For the keys and targets of a SkeekS AI run (the link key of the bridge, the CRM, a site the assistant manages, a kind of target added by
   another package, issuing and withdrawing its key, confirmed writes on a site), read [references/ai-targets.md](references/ai-targets.md).
+- For SkeekS AI used by clients (whose a project, a chat and a run are, profiles of a person, «all contacts of the company» on top of
+  `dealAccess`, a run that never has the CRM, the only payer, sites opened to a service, a gift once for a person and a phone, places kept
+  for the studio, an employee looking at a client's conversation), read [references/ai-clients.md](references/ai-clients.md).
 - For changes the assistant makes without a button («Подтверждать за меня»: the mode of a
   chat, a run without the CRM, the kind's list of what is allowed, the journal, a lost
   result, code in texts), for taking them back («Вернуть как было») and for the
