@@ -46,6 +46,25 @@ contact and hide who was really given a right. `explain()` does not know these p
 
 Its own class with reading methods only, its own permission AND the ordinary visibility of the deal; the line of the journal is written before the content is read.
 
+## A resource of its own at the sign-in server
+
+Verified 2026-12-23, step К1-2 (`ClientSite`, `ClientApiController`; suite `client-api-http`, `skeeks/cms-oauth2-server` unchanged).
+
+- A resource, its scope and the scope's name on the consent screen are configuration (`oauth2Server.resources`, `scopeLabels` with the whole scope as the key). Keep the
+  first resource first: a request without `resource` means it. The package's resource comes after the MCP ones only while its config is merged later; the suite checks it.
+- Registration of applications is open, so resource and scope say nothing of who asks. An interface for one site checks the client of the token too.
+- `isForResource()` accepts a token without a resource: an interface of its own refuses such tokens itself.
+- One constant client: an id without the prefix `oauth_` (the cleanup never touches it), `scope_mode` fixed, the secret printed once. «Выйти» ends one family of tokens,
+  `OauthConnectionService::revokeConnection()` ends them all.
+- A key of a bearer interface is the only identity: switch the session and auto login of `user` off and drop the cookies the site's components have set.
+- Operations are a constant list; the test compares it with its own list of numbers of another person, so a new one cannot be forgotten.
+- The pace of polling belongs to the server's answer (`poll`). An answer costs the start of the site (about 150 ms on the stand, 26 queries), so the pace is the load.
+
+## A client's files in the CRM
+
+Text is encoded. HTML — `srcdoc` of an iframe with an empty `sandbox` and a policy of its own; by an address only `attachment` with `default-src 'none'; sandbox`. An action
+of a card that takes a number of a chat checks that it belongs to the service in the address.
+
 ## Pitfalls found
 
 - `Yii::$app->user->can()` caches answers until the identity is set again: a test that gives a right must sign in anew.
