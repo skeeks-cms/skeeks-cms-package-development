@@ -368,6 +368,11 @@ the daterangepicker popup adapter for its surface, arrows, calendars, range
 options and active/in-range states through `--sx-calendar-*`, form and accent
 tokens.
 
+Never put a Select2 widget (`Select`, `AjaxSelect`, `AjaxSelectModel`) inside a
+`<label>`: the click is repeated on the hidden native select and the browser
+opens its own empty list next to the Select2 one. Wrap such a field in a `div`.
+A test through `select2('open')` does not show this; click with the mouse.
+
 Current Select2 renders the inline search of a multiple selector as a
 textarea. The backend form adapter must override the ordinary textarea minimum
 height for that internal field: an empty selector and a one-chip selector stay
