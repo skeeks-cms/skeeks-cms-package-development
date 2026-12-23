@@ -75,6 +75,24 @@ Verified 2026-12-23, step К1-2 (`ClientSite`, `ClientApiController`; suite `cli
 Text is encoded. HTML — `srcdoc` of an iframe with an empty `sandbox` and a policy of its own; by an address only `attachment` with `default-src 'none'; sandbox`. An action
 of a card that takes a number of a chat checks that it belongs to the service in the address.
 
+## The site between the browser and the CRM
+
+Verified 2026-12-23, step К1-3 (`skeeks/cms-ai-client`: `Session`, `Crm`, `ClientController`; suites `site-http`, `browser`).
+
+- The browser talks to its own site only. Keys lie in a table, encrypted with two halves: the number from the cookie and the site's key — a dump of the base opens nothing.
+- One place renews a key: under `GET_LOCK` of the session, the row read again, the new pair stored before its first use. Eight requests at the end of a key renew it once.
+- The token endpoint answers 400 for a spent or revoked key and 401 for a wrong secret of the site. Only 400 signs a person out.
+- Yii writes cookies into error records and signs their values: hide them before anything can fail, and take the number out of the signed value when a test looks a row up.
+- A consent is remembered for return addresses of this computer, so a stand shows no consent screen the second time; a public address asks each time.
+
+## One window for employees and clients
+
+- `window.js` of `skeeks/cms-ai-client` is the only window; `skeeks/cms-ai` includes it. The differences are one object, `window.sxAiHost`; its defaults are the employee's window.
+  The client's side translates operations and fields instead of branching in the window. A change of the window is checked on both.
+- The window's prefix is `sx-ai-`: a page around it uses another one (a body class `sx-ai-site` had taken a rule of the window).
+- A published directory of assets holds scripts and styles only: a stand serves it as a link.
+- Limits count by service: with one run at a time colleagues of one company wait for each other, and suites with people of one service go one after another.
+
 ## Pitfalls found
 
 - `Yii::$app->user->can()` caches answers until the identity is set again: a test that gives a right must sign in anew.
