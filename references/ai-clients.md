@@ -60,6 +60,16 @@ Verified 2026-12-23, step К1-2 (`ClientSite`, `ClientApiController`; suite `cli
 - Operations are a constant list; the test compares it with its own list of numbers of another person, so a new one cannot be forgotten.
 - The pace of polling belongs to the server's answer (`poll`). An answer costs the start of the site (about 150 ms on the stand, 26 queries), so the pace is the load.
 
+## A request of a signed-in person becomes a deal
+
+`ClientRequests` over the core's `CmsLeadService` ([lead-ingestion.md](lead-ingestion.md)), reusable for any interface with a person's key:
+
+- `source_ref` holds the person and his key, so repeats and daily limits are counted by the deals themselves, under a named lock taken before the count.
+- Contacts are the confirmed ones only, each validated first (one wrong old phone fails the whole creation). A typed phone is a line of the text: the inbound
+  queue finds clients by contacts, and somebody else's number would tie the deal to that client.
+- The answer is the same for a new request and a repeat and names no deal. The consent is kept with the server's time.
+- An operation allowed behind a closed door is the exception in the list; the test walks the whole list with the door closed.
+
 ## A client's files in the CRM
 
 Text is encoded. HTML — `srcdoc` of an iframe with an empty `sandbox` and a policy of its own; by an address only `attachment` with `default-src 'none'; sandbox`. An action
