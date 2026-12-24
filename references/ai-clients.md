@@ -36,17 +36,15 @@ for all services. The column `cms_ai_account.client_people` stays unread for the
   employee sees, no permission of its own.
 - Before tightening who has access, count: a read-only command with numbers per service (with access, contacts without) lets the installation be checked before the update.
 
-## What a model is not for, and a dear continuation
+## A model that is not for a site, and a dear continuation
 
-Verified 2026-12-24 on branch `model-choice` (`ClientModels`, `ChatResume`, `UnitAccount::origin`; suite `client-models-stand`, thirteen rules switched off in turn; part `models`
+Verified 2026-12-24 on branch `model-choice` (`ClientModels`, `ChatResume`; suite `client-models-stand`, ten rules switched off in turn; part `models`
 of `browser.py` of `cms-ai-client`). Settings — README of `cms-ai-service`.
 
 - A rule belongs to the row of the model and is off by default. The service refuses, the window only shows: `available` false with a reason. A model hidden without a reason (another
   engine) and one closed with it are different things for the window.
 - Never replace the model of a chat in silence. The state offers the fitting one together with `modelNotice`; an order without a model in such a chat is refused, not moved.
-- Refuse after the search for a repeat (an accepted order must get its run whatever the rules are now), but before anything is made for the person: the first message of the personal
-  profile makes his service.
-- «Only free units» is told by the journal (`source` of every positive entry), not by the balance. A new kind of giving units needs a key prefix of its own.
+- Refuse after the search for a repeat: an accepted order must get its run whatever the rules are now.
 - A price that depends on time is sent as «after N seconds»: the page stays open for hours. The threshold has a floor — what the alternative (a new chat) costs itself.
 - A new field of the state goes to `ClientModels::STATE` and to the lists of keys in `units-window-stand`.
 - A new field of `agentStart` (`audience`: client | employee) is safe with an older executor: it reads named fields only. The texts that rely on it change after the executor.
