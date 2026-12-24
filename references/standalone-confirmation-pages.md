@@ -55,6 +55,40 @@ a link or confirms an action somebody else prepared.
   not verified. The fact the user must judge (where the access goes) is the
   largest thing on the page.
 
+## The owner's own application
+
+Verified 24.12.2026 (`skeeks/cms-oauth2-server` `OauthOwnAppService`,
+`skeeks/cms-ai-service` `ClientSite::ownApp()`). A page written for unknown
+parties frightens a person who signs in to the owner's second site. The same
+page may speak shorter for an own application when:
+
+- only the configuration of the installation says "own", by an identifier a
+  stranger cannot obtain (self-registered ids have their own prefix and are
+  refused even when listed); nothing sent by the party and nothing stored
+  with it in the database is read for that;
+- the short form is shown only when every part of the request is inside the
+  declaration (return address as an exact string and https, resource,
+  rights); one mismatch falls back to the strict form, never to an error;
+- only the words change: the request, CSRF, headers, limits and the rule of
+  remembering stay those of every party;
+- the generic package knows no application by name: the consumer declares
+  the words next to its resources and checks each sentence against the code;
+  a phrase that repeats another interface is copied word for word and both
+  places name each other;
+- the fact a person must see (the address of the site) is still shown by the
+  server itself, not only inside the configured words.
+
+"Another account" on such a page is one more decision of the same form: POST
+with CSRF and the signed request, the logout on the server, the return
+address rebuilt from the signed value. Use the response's own redirect for a
+route in an array (`Yii::$app->response->redirect()`, as
+`User::loginRequired()` does): `Controller::redirect()` resolves it from the
+current module (`cms/cms/auth/login`). Never carry a decision in a hidden
+field: clients and test helpers copy all hidden fields of a page and would
+send it; make it the value of the pressed button, and put a secondary button
+into a form of its own (`form="…"`) after the main one so that Enter keeps
+choosing the refusal.
+
 ## Tests
 
 The real controller runs in an isolated `yii\web\Application` on SQLite with

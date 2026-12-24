@@ -95,6 +95,8 @@ Verified 2026-12-23, step К1-3 (`skeeks/cms-ai-client`: `Session`, `Crm`, `Clie
 - One place renews a key: under `GET_LOCK` of the session, the row read again, the new pair stored before its first use. Eight requests at the end of a key renew it once.
 - The token endpoint answers 400 for a spent or revoked key and 401 for a wrong secret of the site. Only 400 signs a person out.
 - Yii writes cookies into error records and signs their values: hide them before anything can fail, and take the number out of the signed value when a test looks a row up.
+- The site of the chat is the owner's own application: its sign-in shows the short consent screen in the words of `ClientSite::ownApp()` when the return
+  address is listed in `cmsAi.client.site.redirectUris`; the contract is in [standalone-confirmation-pages.md](standalone-confirmation-pages.md), "The owner's own application".
 - A consent is remembered for return addresses of this computer, so a stand shows no consent screen the second time; a public address asks each time.
 
 ## Signing in to another site in a small window
