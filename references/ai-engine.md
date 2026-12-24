@@ -37,11 +37,13 @@ default). Every run of the site counts by its creation time, whatever its result
 
 The provider's own limit of a connection is common to employees, clients and pictures. `EngineLimits` of cms-ai-service owns it; it
 never mixes with units or `UsageLimits`. Contract: `agentFinish.limits` [{window (minutes), usedPercent, resetsAt|null, at, engine?}] and
-`agentFinish.limitReached` {resetsAt|null, model?}.
+`agentFinish.limitReached` {resetsAt|null, scope?: "model"}.
 
 - The report is checked field by field and kept after the commit of the answer: a deadlock or a fault there must not take the answer
   with it. The newest `at` of a period wins; a period whose time has come shows no per cent.
-- Only a refusal (`limitReached`) closes, never 100 % in a report: the named model, otherwise the whole connection. The server asks twice: when
+- Only a refusal (`limitReached`) closes, never 100 % in a report: with `scope: "model"` the model of the run, otherwise the whole connection.
+  The model is the one chosen in the chat, else `usage.model`; a refusal of a run without a choice also closes every chat without a choice (`unchosen`),
+  since the default model may have no name in the settings. The server asks twice: when
   an order or a confirmation is taken (429) and in `RunJobHandler` before the first delivery (closed without the executor and units). A run
   refused in the middle keeps its draft and usage; reverts go on.
 - It opens by the named time (half an hour when unknown, past or beyond a month), by a newer report or a run that worked while no period is full,
