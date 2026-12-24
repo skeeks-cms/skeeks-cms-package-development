@@ -134,6 +134,15 @@ Verified 2026-12-24 (`cms-ai-client` `login.js`, `window/return.php`, `tests/log
 - A published directory of assets holds scripts and styles only: a stand serves it as a link.
 - Limits count by service: with one run at a time colleagues of one company wait for each other, and suites with people of one service go one after another.
 
+## Files named in an answer
+
+Verified 2026-12-24 (`appendAnswer`, `answerFile`, `openFiles` of `cms-ai-client`; `tests/links.py`).
+
+- The engine names files by the paths of its closed environment: `/work` — the draft of the chat, `/project` — the project, read only. Nobody but the window knows them; a person sees the name.
+- Whether a name opens something is decided by the list «Файлы» gives this person, never by the address: a wrong or foreign path finds nothing. A way out (`..`, also `%2e%2e`) and
+  folders of the machine are text at once. An address that only may be a file (`labtile.ru`) stays as written until it is found.
+- Words of a file link need no warning (it opens a file of the chat); links to sites keep theirs: two functions, the second is not loosened by the first.
+
 ## Pitfalls found
 
 - `Yii::$app->user->can()` caches answers until the identity is set again: a test that gives a right must sign in anew.
