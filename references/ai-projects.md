@@ -60,6 +60,20 @@ skills of the project are instructions and stay a separate part. Checking that a
 agent's `#prompthas` proves nothing when the word is in the directive itself: compare prompt lengths, or
 read the whole prompt with `#promptdump=PATH`. Names of linked records are written by clients too and go the same way (`recordContext`).
 
+## A record for the project's memory from a chat (verified 2026-12-24, branch `memory-propose`)
+
+The engine proposes (`memory_propose`), a person saves with a button, in every mode of confirmation. `MemoryProposal` of cms-ai-service owns it.
+
+- `agentStart.memory` {limit} — only in a chat of an ordinary active project; without it the executor gives no tool. The answer:
+  `agentFinish.memoryProposal` {changes: [{section: instructions|skills, action: add|replace|remove, old?, text?}], note?}, of a succeeded run only.
+- `old` is an exact passage of the section before all changes, met once; passages do not overlap; additions go to the end (a skill begins with
+  «## Название»). One bad change drops the whole proposal, the answer stays. The set of invisible characters is the same in both packages.
+- Saving applies the changes to the text of that moment under `Projects::hold()`, never to a snapshot; a passage that is gone or met twice is
+  409 and the card waits. The number binds the button to what is shown, a second press makes no second edition. The right is EDIT.
+- The edition keeps `user_id` and `chat_id`. A chat moved to another project loses the proposal.
+- The card shows the text as text only. A new field of a chat's state goes to a client through `ClientModels::STATE`, a new operation — through the
+  lists of `ClientApiController`, of `ClientController` of cms-ai-client and of `PanelController` of cms-ai.
+
 ## Links to records
 
 - A link (`cms_ai_project_link`: project, kind, number) is a hint and a line in the record's card. It never gives a right, never chooses
