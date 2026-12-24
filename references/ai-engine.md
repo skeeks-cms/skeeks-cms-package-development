@@ -37,14 +37,18 @@ default). Every run of the site counts by its creation time, whatever its result
 
 The provider's own limit of a connection is common to employees, clients and pictures. `EngineLimits` of cms-ai-service owns it; it
 never mixes with units or `UsageLimits`. Contract: `agentFinish.limits` [{window (minutes), usedPercent, resetsAt|null, at, engine?}] and
-`agentFinish.limitReached` {resetsAt|null}.
+`agentFinish.limitReached` {resetsAt|null, model?}.
 
 - The report is checked field by field and kept after the commit of the answer: a deadlock or a fault there must not take the answer
   with it. The newest `at` of a period wins; a period whose time has come shows no per cent.
-- Only a refusal (`limitReached`) closes a connection, never 100 % in a report. While closed: a new order and a confirmation get 429, a run
-  waiting in the queue is closed by `RunJobHandler` before its first delivery (no executor, no units), reverts and working runs go on.
-  It opens by the named time (half an hour when unknown), a newer report below 100 %, a run that worked after it, or an administrator.
-- The window gets `engineLimits` by engine, for a client by the code of his model, with the seconds the words stay true.
+- Only a refusal (`limitReached`) closes, never 100 % in a report: the named model, otherwise the whole connection. The server asks twice: when
+  an order or a confirmation is taken (429) and in `RunJobHandler` before the first delivery (closed without the executor and units). A run
+  refused in the middle keeps its draft and usage; reverts go on.
+- It opens by the named time (half an hour when unknown, past or beyond a month), by a newer report or a run that worked while no period is full,
+  or by an administrator (`lift`, POST, journal). A refusal of a run begun before that lifting is late and closes nothing.
+- The reason and the per cents are an administrator's: an employee reads which engine is closed and what else he may take, a client only when to
+  come back. The executor's own text of a refusal is never shown. One notification for one closing.
+- The window gets `engineLimits` by engine or `engine|model`, for a client by the code of his model, with the seconds the words stay true.
 - People to warn are those with the administrator's right: the owner has the role `root`, not `admin`, and `getUserIdsByRole()` of Yii
   fails on the CRM's `auth_assignment` (`cms_user_id`). `EngineLimits::administrators()`.
 
