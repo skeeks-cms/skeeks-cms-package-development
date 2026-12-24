@@ -79,6 +79,17 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
 - A site gives a phone its own header by the browser's name: ask for the page of a phone as a phone, both the HTML and the window.
 - Checks and looks share one line on the machine and Chromium has a limit of memory, measured on Linux only.
 
+## Skills of a kind and their files (verified 2026-12-25, branches `site-skills` of cms-ai-service and `site-skill-files` of skeeks-ai-runner)
+
+- Skills of a site lie in `cms-ai-service/knowledge/targets/<kind>/`. One text serves an employee and a client: a line that begins with
+  `[сотруднику] ` or `[клиенту] ` is for one of them. Never a second copy of the text.
+- A skill may have `files/`: only their names go with the run, a text is asked for by its name (`agentSkillFile`) and with `save_to` goes
+  straight into the draft. An older executor or service works with the text of the skill alone, so the text must make sense without files.
+- A sample is a structure on the variables of `base.css`, with `{{…}}` where real data goes, never an invented price, phone or review. It has no
+  scripts and no foreign addresses, no class names of the theme (`row`, `lead`, `card`: Bootstrap changes them), motion only under
+  `prefers-reduced-motion: no-preference`, scroll effects inside `@supports`. `tests/skills.php` checks every one.
+- The factory template of quick sites is changed by `template:tidy` of cms-quick-sites, never by a migration: a migration goes to all sites.
+
 ## Pitfalls found
 
 - `encryptByKey()` returns binary: the column is `binary()`, not `text()` (utf8mb4 refuses it).
