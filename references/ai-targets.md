@@ -67,6 +67,18 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
 - Links to a site are built by the service from the path the executor reports. The window makes live links only for the CRM's own origin and
   the project's site.
 
+## The check of a site by a program (verified 2026-12-24, branch `site-skills` of skeeks-ai-runner)
+
+- `site_check` answers with words, not pictures: page, trouble, how to correct it. Not every model sees the pictures of tools, so what must be
+  right on a page is a rule of the program (`site-rules.mjs`), not a sentence of a skill.
+- A run that has changed pages is checked by the executor itself after the engine's answer; the line «Проверка сайта: …» is the program's.
+  New errors give the engine one more turn, once a run; remarks and former errors never do. Whatever doubts a rule leaves makes it a remark:
+  an error costs a turn of the model.
+- Former errors are told by the page as it was: its HTML is kept before the first change and opened only when there are errors at all. The
+  `id` of a finding names the trouble, not its place, so it survives an edit of the text around it.
+- A site gives a phone its own header by the browser's name: ask for the page of a phone as a phone, both the HTML and the window.
+- Checks and looks share one line on the machine and Chromium has a limit of memory, measured on Linux only.
+
 ## Pitfalls found
 
 - `encryptByKey()` returns binary: the column is `binary()`, not `text()` (utf8mb4 refuses it).
