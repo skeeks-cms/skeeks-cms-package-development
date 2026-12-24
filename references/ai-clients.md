@@ -24,6 +24,20 @@ contact and hide who was really given a right. `explain()` does not know these p
 
 `openByDefault` false and a type without rows: write the levels the core areas have now together with the new one, or `saveTypeOpenLevels()` closes them.
 
+## Who comes in
+
+Verified 2026-12-24, step К1-5 (`Clients::admits`, `ClientInvites`, `AiClientInvite`; suites `client-trial-stand`, `client-gift-stand`, `client-stand`, `client-api-http`, `client-card-http`).
+
+- The door is one query: the active account AND (params OR a trial access OR a service of a company open to him). The condition of services (`services()`) never asks about the
+  door, `uses()` asks both: otherwise they call each other.
+- A service of a company lets in and replaces the personal profile, also when it is over: the person must be able to read why. The list of profiles is then never empty.
+  Code that falls back to `personal` has to ask `hasCompany()`; what gives something once asks it again under its lock.
+- The end of an access and work under way are two questions. A run the executor already has is served to its end: the observer asks with `$going`, requests of the executor
+  itself carry it in the space chosen by their link key (`Space::going`), only while the run is active. A check of the door on that way without it kills the run halfway.
+- A list people are put on: rules in the model (`save()` under a named lock, asked again in `beforeSave()`), `delete()` writes who and when instead of deleting, a nullable
+  `current` in the unique key keeps one live row and any number of former ones. The standard section over it needs no actions of its own.
+- A window opened from a record (`create?lead=`) takes the person from that record on the server before validation as well; the number in the form is ignored.
+
 ## Rules, one place each
 
 - No CRM: a predicate asked at three moments — the run is made, handed over, reads through the bridge. A key put into the row by hand is not sent. A proposed action
