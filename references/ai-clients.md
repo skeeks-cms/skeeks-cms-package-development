@@ -15,28 +15,26 @@ off in turn is caught by them; the bridge of `cms-ai` 1.4.0 over HTTP without a 
 - An employee in a client's profile is a client. Ask `Projects::isAdmin()`, not `user->can(ADMIN)`: the second is still true there.
 - A key a person sends (`clientKey`, `key` of a project) is looked up inside the space only.
 
-## Everybody by default on top of dealAccess
+## Who comes in: dealAccess and nothing beside it
 
-A package area never opens by itself and a contact without a grant gets nothing ([deal-client-access.md](deal-client-access.md)). A service whose people are «all contacts»
-keeps both: openness stays with `openCondition()` (the type and the deal), and «all» is a setting of the package's own record, joined with it in one condition —
-contact of the company AND (`all` OR `dealCondition()`). No grants are written for everybody: they would open the deal in «my services», need care at every new
-contact and hide who was really given a right. `explain()` does not know these people: a card has to say it in words.
+Verified 2026-12-24, step К1-5 (`Clients::admits`, `uses`, `people`, `Gifts::letIn`, `ClientLetInForm`; suites `client-access-stand`, `client-gift-stand`, `client-stand`,
+`client-api-http`, `client-card-http`; nine rules switched off in turn are caught). It replaces «everybody of the company by default» of 1.6.0: the owner wants one mechanism of access
+for all services. The column `cms_ai_account.client_people` stays unread for the way back to 1.6.0.
 
-`openByDefault` false and a type without rows: write the levels the core areas have now together with the new one, or `saveTypeOpenLevels()` closes them.
-
-## Who comes in
-
-Verified 2026-12-24, step К1-5 (`Clients::admits`, `ClientInvites`, `AiClientInvite`; suites `client-trial-stand`, `client-gift-stand`, `client-stand`, `client-api-http`, `client-card-http`).
-
-- The door is one query: the active account AND (params OR a trial access OR a service of a company open to him). The condition of services (`services()`) never asks about the
-  door, `uses()` asks both: otherwise they call each other.
-- A service of a company lets in and replaces the personal profile, also when it is over: the person must be able to read why. The list of profiles is then never empty.
-  Code that falls back to `personal` has to ask `hasCompany()`; what gives something once asks it again under its lock.
-- The end of an access and work under way are two questions. A run the executor already has is served to its end: the observer asks with `$going`, requests of the executor
-  itself carry it in the space chosen by their link key (`Space::going`), only while the run is active. A check of the door on that way without it kills the run halfway.
-- A list people are put on: rules in the model (`save()` under a named lock, asked again in `beforeSave()`), `delete()` writes who and when instead of deleting, a nullable
-  `current` in the unique key keeps one live row and any number of former ones. The standard section over it needs no actions of its own.
-- A window opened from a record (`create?lead=`) takes the person from that record on the server before validation as well; the number in the form is ignored.
+- A package area on a service: `dealCondition($user, AREA, LEVEL, 'd')` for the person's list and for one service, `usersQuery($deal, AREA, LEVEL)` for the people of a service. A setting of
+  the package's own beside it is a second answer to «who has access», which `explain()` and the card do not show.
+- Being a contact of the company gives nothing: a full grant, a role with the area or the area itself, on the service or on the whole company. Taking a person out of the company removes his
+  grants in the core, so there is no condition on `cms_company2user`.
+- The door is one query: the active account AND (params OR a service open to him). A service that is over lets in too: he has to read why. The condition of services never asks about the door.
+- A grant may be on a personal service of another person: «his own» is `cms_company_id` NULL and `cms_user_id` = he, not the first alone.
+- What is given once (a gift) asks for every service of the person, also one closed to him or not connected yet (`Clients::standing`): otherwise closing his service in its card earns
+  him another one with new units.
+- `openByDefault` false and a type without rows: write the levels the core areas have now together with the new one, or `saveTypeOpenLevels()` closes them.
+- An employee's «let in» is not a list of people but an ordinary personal service, made under the same lock as the automatic one: two employees, a repeated form and the person's own first
+  message make one. The key of the form is the key of the journal's entry, so a repeat finds what it has made.
+- A window opened from a record (`let-in?lead=`) takes the person from that record on the server; the number in the form is ignored. It asks for the deal and the person among those the
+  employee sees, no permission of its own.
+- Before tightening who has access, count: a read-only command with numbers per service (with access, contacts without) lets the installation be checked before the update.
 
 ## Rules, one place each
 
