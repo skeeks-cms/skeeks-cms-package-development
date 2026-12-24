@@ -33,6 +33,21 @@ default). Every run of the site counts by its creation time, whatever its result
 - The window learns a spent limit before sending (`limitNotice` of the chat state); «Расход» shows `usage.limits` to
   everyone and `usage.limitsByUser` to an administrator.
 
+### Limits of a connection (verified 2026-12-24, branch `engine-limits` of cms-ai-service and cms-ai-client)
+
+The provider's own limit of a connection is common to employees, clients and pictures. `EngineLimits` of cms-ai-service owns it; it
+never mixes with units or `UsageLimits`. Contract: `agentFinish.limits` [{window (minutes), usedPercent, resetsAt|null, at, engine?}] and
+`agentFinish.limitReached` {resetsAt|null}.
+
+- The report is checked field by field and kept after the commit of the answer: a deadlock or a fault there must not take the answer
+  with it. The newest `at` of a period wins; a period whose time has come shows no per cent.
+- Only a refusal (`limitReached`) closes a connection, never 100 % in a report. While closed: a new order and a confirmation get 429, a run
+  waiting in the queue is closed by `RunJobHandler` before its first delivery (no executor, no units), reverts and working runs go on.
+  It opens by the named time (half an hour when unknown), a newer report below 100 %, a run that worked after it, or an administrator.
+- The window gets `engineLimits` by engine, for a client by the code of his model, with the seconds the words stay true.
+- People to warn are those with the administrator's right: the owner has the role `root`, not `admin`, and `getUserIdsByRole()` of Yii
+  fails on the CRM's `auth_assignment` (`cms_user_id`). `EngineLimits::administrators()`.
+
 The executor's test engine (`test`, `test-<profile>`) is never a profile of an installation by being listed in
 `cmsAi.engines`: `AiAccess::engineKeys` drops it unless `cmsAi.testEngine === true` (a stand set up for checks), so no
 right, no window and no order can reach it by default (verified 2026-12-21, `chat-api-stand`).
