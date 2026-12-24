@@ -64,6 +64,10 @@ runner; every kind of write there and back on a real quick site of the stand, al
   ones without `;`, `&colon;`, `&Tab;`), drop control characters from URLs, unescape CSS.
 - Values of attributes are checked decoded: tooltips and popups of a theme insert them as markup, `data-*` opens foreign pages.
 - Plain fields (names, search data) are checked as markup, raw and decoded.
+- `popover`, `popovertarget`, `popovertargetaction`, `inert` pass with their own values, `@property` with one of a closed list of types: `"<angle>"`
+  looks like a tag, so exactly that text inside styles is let through and nothing near it (verified 2026-12-25, branch `site-markup` of cms-hosting).
+- A form written by hand asks, whatever address it has: nobody takes it. Only the search of this very site by GET does not. Requests go through the
+  site's own form.
 
 ## Pitfalls found
 
