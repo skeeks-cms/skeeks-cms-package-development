@@ -85,6 +85,20 @@ Verified 2026-12-23, step К1-3 (`skeeks/cms-ai-client`: `Session`, `Crm`, `Clie
 - Yii writes cookies into error records and signs their values: hide them before anything can fail, and take the number out of the signed value when a test looks a row up.
 - A consent is remembered for return addresses of this computer, so a stand shows no consent screen the second time; a public address asks each time.
 
+## Signing in to another site in a small window
+
+Verified 2026-12-24 (`cms-ai-client` `login.js`, `window/return.php`, `tests/login.py`; Chrome and Firefox).
+
+- A real window (`window.open` in the click itself), never a frame: the consent page forbids framing. The plain link stays the way for phones, blocked windows and
+  modified clicks.
+- Open an empty window, set its `opener` to null, then lead it to the sign-in: the handle tells whether it is blocked or closed, and the other site cannot move the page.
+- The end is told by `BroadcastChannel` (same origin only) with a random word of the page that asked, the result and its text; no code, key or person. The window closes
+  when the page has answered; nobody answers — it stays with a button.
+- How the sign-in was begun is kept with its `state`, not read from the return address. Tabs sign in side by side: keep a few starts, each used once.
+- An answer to a request with a former session must not delete the cookie: another tab may already hold the new one under the same name.
+- The sign-in page of `cms-theme-unify-v2` sends people to the cabinet and overwrites the return address; `for=app`, which `cms-oauth2-server` adds, keeps it and removes
+  the header and footer.
+
 ## One window for employees and clients
 
 - `window.js` of `skeeks/cms-ai-client` is the only window; `skeeks/cms-ai` includes it. The differences are one object, `window.sxAiHost`; its defaults are the employee's window.
