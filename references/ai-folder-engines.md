@@ -181,6 +181,11 @@ lost one commits nothing.
   2026-12-25). Where the model must not reach it, the engine has no shell, no write access to its own folder, no reading of the
   sign-in, and a draft that already holds the program's own hooks, MCP servers or plugins is refused before the launch.
   These rules are kept by the program, not by the environment: prove them on the real program before a real sign-in.
+  Commands are given back as the executor's tool (`shell_run`, `src/executor/shell.mjs`, `commands: "apart"` of the adapter):
+  each is a launch of its own through `sandbox.run` with the draft and without the engine's folder, the gateway and the
+  executor's services, so the sign-in is not hidden there but absent. The folders a program loads code from are closed for
+  the command (`spec.closed`), otherwise it would plant there what the program runs beside the sign-in. Verified in the closed
+  environment 2026-12-25; without isolation there is no such tool.
 
 ## An adapter written before the program was run
 
