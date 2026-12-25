@@ -394,6 +394,9 @@ Read the relevant reference completely before acting:
   their origin, composition, moving a resource), the «Каналы связи» extension
   point and the place of client subscriptions, read
   [references/deal-client-access.md](references/deal-client-access.md).
+- For a public page of a SkeekS product built from the blocks and scenes of `skeeks/skeeks-brand` (what the site passes, pages without jQuery,
+  the first screen where words become a site, a second product site in one installation), read
+  [references/brand-pages.md](references/brand-pages.md).
 - For CRM entity words in the interface («Сделки» = `CmsLead`, «Услуги» =
   `CmsDeal`), what may and may not be renamed, and the shared «Услуги» admin
   menu group, read

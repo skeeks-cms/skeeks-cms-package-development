@@ -85,6 +85,16 @@ Verified 2026-12-23, step К1-2 (`ClientSite`, `ClientApiController`; suite `cli
 - Operations are a constant list; the test compares it with its own list of numbers of another person, so a new one cannot be forgotten.
 - The pace of polling belongs to the server's answer (`poll`). An answer costs the start of the site (about 150 ms on the stand, 26 queries), so the pace is the load.
 
+## A request of a guest becomes a deal
+
+`SiteRequests` (`site-request`) serves a page of ours on another installation where nobody has signed in. There is no person, so the
+site is the one who is told: `Basic` with the number and secret of its constant sign-in client; the pair opens this operation only. Unlike the
+signed-in request the typed phone is a contact of the deal, as in every public form. The visitor's address comes as a hash and stands in `source_ref`
+before the key: the limit of an address is a prefix of an indexed column, the repeat is told by the key alone (a phone changes networks).
+Repeats and limits are counted under one `GET_LOCK`; a suite that sends only equal requests at once does not see that lock missing — send different ones.
+The page itself owns the CSRF token, the check of `Origin` and the escaping. Next to addresses given to clients (`*.skeeks-site.ru` is one site for a browser)
+the token's cookie is `__Host-` and `Origin` must equal the page's own address.
+
 ## A request of a signed-in person becomes a deal
 
 `ClientRequests` over the core's `CmsLeadService` ([lead-ingestion.md](lead-ingestion.md)), reusable for any interface with a person's key:

@@ -1,0 +1,16 @@
+# Pages from the blocks of `skeeks/skeeks-brand`
+
+Read the package README first (blocks, scenes, demonstrations). Here is what a new product page has to know.
+
+- The site passes data: texts, photos, prices, fonts. Markup, styles and motion of the shell, blocks and scenes stay in the package; each widget
+  registers its own bundle, a page loads only what it shows. The package needs neither jQuery nor Bootstrap; a page stays free of them only if the
+  site avoids `registerJs()` with the default position (Yii adds jQuery for it) and the core's cookie notice (`LegalComponent::registerAssets()`).
+- The product and its accent come from `Products`; the accent is shown only in the header of the product's own site.
+- Scenes about building sites: `WordsScene`, `SiteWall`, `WordEdits` over `MiniSite`. `[data-sx-live]` is the section, a scenario runs only while it is on
+  screen. A scenario must give way to the visitor: every pause checks that the run is still the current one, or an old loop writes over his words.
+- Drawn sites are measured in `cqw` of their window, so one markup serves a phone and a desktop. They are decoration (`aria-hidden`): say the same in text.
+- A server renders the finished state; motion is added by the script. Without scripts and with `prefers-reduced-motion` nothing is missing.
+- The form of a first screen is an ordinary form with an `action`; the script only turns its second step into a dialog. A key of a repeat is made anew when the
+  visitor has corrected his data after a lost answer, otherwise the correction is lost as a repeat.
+- A second product site may live in the installation of another one: the site is chosen by its domain, the look by the active theme of the site. Rules that must
+  hold on one of them only (cookies, headers, routes) check the theme. The built-in PHP server gives no `SERVER_NAME` of the request: a stand sets it itself.
