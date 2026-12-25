@@ -184,8 +184,13 @@ lost one commits nothing.
 
 ## An adapter written before the program was run
 
-Verified 2026-12-25 with a test double only (`src/folder/antigravity.mjs`, `tests/fake-antigravity.mjs`):
+Verified 2026-12-25 (`src/folder/antigravity.mjs`, `tests/fake-antigravity.mjs`, then the real `agy` 1.6.4):
 
+- Before any sign-in run the real program in a container without a network against a double of the model (its own API address
+  setting, a fake key, a fake sign-in file) with the settings the adapter writes, and let the model ask for everything it must
+  not get. It found what the documentation did not say: input tokens told without the cache; an action no rule names
+  ends the turn in silence instead of a refusal; tools that run scripts missing from the list of tools; hooks and MCP servers
+  of the project folder started though the folder is not trusted, from two more folder names. Repeat it for a new version.
 - Say in the adapter, its double and README that the format comes from the publisher's documentation, and list what the
   first real launch must confirm. A double repeats the author's reading of the documentation; it proves the executor's
   side, never the program's.
