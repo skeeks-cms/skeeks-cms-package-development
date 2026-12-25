@@ -175,6 +175,12 @@ lost one commits nothing.
   the program starts, and an engine that needs an owner (`antigravity`) is a settings error without exactly one. A user's
   number is a person only within one service, so it goes with `ownerService` (the main service by default). In the folder
   mode the setting was silently dropped before: a restriction needs a scenario with a foreign owner, not a setting.
+  Such an engine (`personal: true` of the adapter) is refused to every audience but an employee, whoever's number a client has.
+- **The closed environment does not hide a subscription's sign-in from the model.** The program needs the file in its engine
+  folder and a command of the model runs as the same user: `cat` read the whole of a fake one (closed environment,
+  2026-12-25). Where the model must not reach it, the engine has no shell, no write access to its own folder, no reading of the
+  sign-in, and a draft that already holds the program's own hooks, MCP servers or plugins is refused before the launch.
+  These rules are kept by the program, not by the environment: prove them on the real program before a real sign-in.
 
 ## An adapter written before the program was run
 
@@ -186,6 +192,11 @@ Verified 2026-12-25 with a test double only (`src/folder/antigravity.mjs`, `test
 - Totals whose scope the documentation does not tell for a continued session (this launch or the whole conversation) are
   not counted in a continued one: `reader({model, resumed})`; the steps are. An undercount is visible, a double count is
   a wrong charge.
+- The suites of a site run through another adapter without a copy of them: the double of the program carries out the test
+  engine's orders and tells them in its own format (`approval-bench.mjs`, `--engine=antigravity`). Take the order alone from
+  the prompt: the chat's former orders are quoted in it too.
+- Tools of the executor are given to the model at once where the program would list them lazily (`mcp.tools` of `launch()`);
+  otherwise engines are not compared alike.
 - A tool is told to the chat at its first event, not at its end: a long command otherwise looks like silence.
 - A program's own web tool that no permission rule names is refused by its hook; where a failing hook lets the call
   through, the hook is a single `echo` of the decision, and the double runs it through the shell to prove it.
