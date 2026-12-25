@@ -1,0 +1,41 @@
+# A talk with a guest before the sign-in
+
+Verified in source on 2026-12-25: `skeeks/cms-ai-service` (`SiteTalk`, `SiteTalkRules`, `SiteContacts`), `skeeks-ai-runner` (`talk.mjs`),
+`skeeks/cms-ai-client` (`talk/`, `TalkController`). The design is `cms-ai-service/docs/site-talk.md`, fields are in its `docs/client-api.md`.
+
+## Borders
+
+- A guest never gets an engine: `POST /talk` of the executor is words in, one JSON object out. No folder, tools, launch environment or CRM. The key is the
+  gateway provider's own file, and `talk.url` must be of the same origin as its `baseUrl`. The talk has places of its own, never those of runs.
+- The service owns the rules, the limits and the state; the executor owns the key and «has the person said it» (`heardAs` of `brief.mjs`). Do not write
+  that comparison in PHP. The scheme, the needs of a kind and readiness are `SiteBrief` and `SiteKinds`; the model's «done» means nothing.
+- The site owns the page, the Origin, the token and the consent. The key of the talk lives only in an HttpOnly cookie; journals get `***`.
+- An executor without the talk, a limit, the money, a failure and the switch all end the same way: `form.reason`, and the page shows its ordinary form
+  with the person's words. There is nothing else to handle.
+
+## Contracts
+
+- **Contacts are marks.** Phone, mail and messenger are replaced before the model and kept as marks in the talk and the brief; the real ones are put back for the
+  person and for the deal. A contact field takes only a mark the program has made. Give the model a mark for every kind of contact a person may name:
+  without one it invents a mark.
+- **The words and the brief agree.** A field was refused while the reply says «записано» → one repeat with the reason, then the program's own reply. Test both what is
+  shown and what is kept.
+- **No circle.** The program asks again about a field once; then the person's own words are taken with a note. A field asked twice without an answer is not asked again.
+- **Facts are added, not replaced.** Everything that is the person's alone is a line of `content.facts` (scenes are made of them, `SiteBrief::scenes`); the model sends new lines only, so
+  the program merges them and removes one only by `forget`. The executor names what the last words tell and the brief lacks (`untold`); the service reminds the model once, at once: the
+  words are erased with the talk. The first answer survives a failed reminder.
+- **Figures: a retelling is not an invention.** «Полторы тысячи» is 1500, «с полдевятого» is 8:30, 12.06 is «12 июня». Keep samples in both directions; a year nobody has said is dropped.
+- **Encrypted with the visitor's key.** The database has the hash of the key and a ciphertext, so a backup of the base does not outlive the promised day in readable form.
+  The price: an employee cannot look at a talk that is not sent.
+- **Whose model it is** is said only in the document of the consent, a page of the site with its edition: no page or no edition — no talk. The program does not pass a reply that
+  names a provider or denies there is one, and adds the address of the document when the person asks.
+- **Money is reserved before the call** by one `UPDATE … WHERE spent + :c <= :limit` and corrected by the reported usage. No usage reported — the reserve stays.
+- **Counting talks**: under `GET_LOCK`, by the browser and by the address (an HMAC with the site's key; IPv6 by /64). An erased talk keeps its row without words until
+  its day is over, or erasing would be a way around the limit.
+- **A database error holds the words** in its message: `run()` writes only the class, the code and the line; the deal is made inside an outer transaction, because
+  `CmsLeadService` writes the failed statement when it retries by itself.
+
+## Checks
+
+`tests/site-talk-http.php` needs the real executor of the branch behind a fake provider whose next answers are scripted; run it on a base of its own, it empties the
+tables. A race test needs answers that really cost what was reserved, otherwise it passes without the condition it is about.

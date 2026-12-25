@@ -382,6 +382,8 @@ Read the relevant reference completely before acting:
 - For SkeekS AI used by clients (whose a project, a chat and a run are, profiles of a person, «all contacts of the company» on top of
   `dealAccess`, a run that never has the CRM, the only payer, sites opened to a service, a gift once for a person and a phone, places kept
   for the studio, an employee looking at a client's conversation), read [references/ai-clients.md](references/ai-clients.md).
+- For a talk of a guest with the assistant before the sign-in (a call to a model without an engine, contacts as marks, the brief from a talk, limits and money of guests,
+  the consent), read [references/ai-guest-talk.md](references/ai-guest-talk.md).
 - For changes the assistant makes without a button («Подтверждать за меня»: the mode of a
   chat, a run without the CRM, the kind's list of what is allowed, the journal, a lost
   result, code in texts), for taking them back («Вернуть как было») and for the

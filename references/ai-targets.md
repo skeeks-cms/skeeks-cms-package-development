@@ -111,10 +111,35 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
   leave a note on the card: his very words (`quote`) and the named picture (`file`). A picture in the chat vouches for nothing by itself.
 - A site that tells of a person: his file is not his word that everybody may read it. A phone, mail, home address only the file has need his words in the chat; a date of
   birth and numbers of documents are looked for on the pages as well.
+- What the person has said is never judged as a factory value or an example, whatever it looks like: a rule that did so made the engine take away her only contact. A check that
+  can make the engine remove something must also check that it is there: contacts of the brief and the main action are errors when absent.
+- An example in a skill is copied, not understood: «a line of years for an architect» came out on the first real site. Show how to test an idea and say that the examples are not to be taken.
+- Pictures of a site are ordered by the engine at once and before the layout, and made by the program: the manner (a seventh axis of `SiteLook`), the palette and what must never be in a
+  picture are added to every request by the executor, the engine gives the place and the subject from the words of the person. People, papers, rooms, his works and goods are refused.
+  A page names a picture by a word (`picture:hero`); the write waits for it and puts the address, the size, the loading and the frame. A generator that cannot work never stops a
+  build: `SiteBrief::pictures` turns from `made` to `drawn` (`svg.drawing` by code), told by `agentBrief.plain`.
+- In a stored look no key of an axis means «chosen before it existed», `null` means «not needed»: only the second may turn into something by itself. An executor names its level in
+  `agentStart.brief` (2 — makes and checks pictures) and sends `pictures` with changes of the brief; an older one is told nothing. A new axis follows the same order.
+- What the person has told of his thing alone is data too: `SiteBrief::scenes` gives each fact an id made of its words, a section of the page names it (`data-scene`), the check looks for all of
+  them. Words of the chat that are not in the brief are told to the engine once before the look is chosen. A check of «is it there» needs a mark on the page, not a guess by the text.
+- A build of a site is a run with an engine, a model and a session of its own: the run carries them (`agentStart.engine`), the chat keeps its choice, the brief is the only thing passed over.
+  A strong model that cannot work now delays the build and takes no try (`SiteBuild::delay`): never a weaker one in silence.
+- What moves is measured by frames held at a share of the time (`hold` of page-probe.mjs), not by a rule in the styles: a change from one dark tone to another is a rule and no motion.
+- Built-in skills and tools of an engine that argue with those of the executor are switched off in its config (Codex: `image_generation = false`, `[skills.bundled] enabled = false`).
+- Work paid by the studio (`SiteBuild`) is told from other work by the service when the run is accepted and by facts when it closes, never by a word of the engine: a build is the run of a
+  button with a fixed order, what the person adds during it waits for a run of his own, `cms_ai_run.free` and the account of the studio stand on the run. The executor only narrows it
+  (`agentStart.free`). A right given once is a row with unique keys for the site and for its owner, written under the lock of the studio's account;
+  an unfinished build, stopped by the person too, is a try of it, and one more is allowed by an employee from the card of the service (`SiteBuild::allow`: the row and the journal of the service).
+- What the engine writes as SVG passes a list of what is allowed, never of what is forbidden, before the write (`drawing.mjs` of the runner, `drawingRefusal`): tags, `href` and `url()` to
+  its own parts only, entities and CSS escapes decoded first. `SiteMarkup` of cms-hosting still lets `url(https://…)` through in a style: do not rely on it alone.
+- The size of a drawing is measured by touched cells (24 px from the corner, 1440x900), not by paint: a large line has 1–2 % of paint and 11 % of cells. A drawing is blamed for pushing
+  something off the screen of a phone only when without it that thing would be there.
 - From a stranger's page only values of closed lists are taken: there is no place in the brief for its words or orders.
 - Variety is chosen by the program, not asked of the model: six axes compared with the last sites of the installation. The last looks are one row read
   `FOR UPDATE` — bridge operations run inside a transaction, and a named lock would be let go before the commit. Make such a row with `INSERT … ON DUPLICATE KEY UPDATE`, not `INSERT IGNORE`: the latter shares the
   row, and two that share it deadlock at `FOR UPDATE`.
+- A section of a quick site taken off (`publish: false`) still answers 200 by its address and stays in the sitemap; with `redirect_tree_id` it answers 301 and leaves the map
+  (stand, 2026-12-25). Whether something is gone is asked of the address itself, never told from the answer of the API.
 - A mode given for one run is a mark with the number of that run, valid while the run is active: nothing has to be switched back after a crash.
 - A question that waits for a button ends the work of the engine. Whatever is proposed at the end (`site_sections_off`) is remembered and proposed after the check, or
   the check could not give its one correction.
@@ -127,3 +152,19 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
 - Several presses creating a project for one record deadlocked in InnoDB on `DELETE … JOIN` of a missing row and `ON DUPLICATE KEY`. A named
   lock per record (`GET_LOCK`), a read before the delete and a plain insert: 96 simultaneous calls, no error.
 - Two executors of one Linux user kill each other's launches at start (cleanup of `skai-run-*`): run closed-environment suites one at a time.
+
+## Sets of skills for a site (verified 2026-12-25 on a stand with test doubles, branches `site-skills`)
+
+- One of a project (`SiteSets`, `cms_ai_project.site_set`), chosen by the studio before the site is begun; afterwards 409: the talk and the pages
+  already have the marks of the former set. A client's window neither shows it nor sends it: the list of allowed fields drops it, the store refuses it.
+- The run keeps the set it has **really** worked with (`cms_ai_run.site_set`). An executor says what it can do (`agentStart.skillFiles`); a set
+  that needs more falls back to the ordinary one and that is what is written down, so a comparison never counts the wrong one.
+- Skills of a set lie apart (`knowledge/targets/<kind>/sets/<set>/<skill>`): the ordinary glob never meets them, and a file is given only from the
+  set of the run. A shared text marks its lines for a set; the text of the ordinary set stays letter for letter.
+- Who chooses the look is a field of the set. `look` made by skills carries only what pictures or a drawing need, and the check asks nothing the look does
+  not name: every rule of the look must allow for an absent axis. The brief, contacts, private data and motion that can be stopped are asked always.
+- Facts of the person, their scenes and the thought of the first screen are of the brief: the same lines and the same check with every set. A skill of a set leans on
+  them and does not tell them again. Skills reach an engine as lines of the prompt and through `skill_read`, so switching off the built-in ones of Codex does not touch them.
+- A skill of others comes with its commit, licence and NOTICE of what was taken out. What starts by itself (`hooks`), needs the network or a program
+  that is not in the closed environment is removed; a program that stays is read first and its imports are pinned by a check.
+- A skill has a `label` for the progress of the chat: its code would tell the client what he is not told elsewhere.
