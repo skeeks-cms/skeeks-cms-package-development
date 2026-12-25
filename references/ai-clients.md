@@ -88,7 +88,7 @@ Verified 2026-12-23, step К1-2 (`ClientSite`, `ClientApiController`; suite `cli
 ## A request of a guest becomes a deal
 
 `SiteRequests` (`site-request`) serves a page of ours on another installation where nobody has signed in. There is no person, so the
-site is the one who is told: `Basic` with the number and secret of its constant sign-in client; the pair opens this operation only. Unlike the
+site is the one who is told: `Basic` with the number and secret of its constant sign-in client; the pair opens this operation only. Every site of ours has a client of its own (`ClientSite::CLIENTS`). Unlike the
 signed-in request the typed phone is a contact of the deal, as in every public form. The visitor's address comes as a hash and stands in `source_ref`
 before the key: the limit of an address is a prefix of an indexed column, the repeat is told by the key alone (a phone changes networks).
 Repeats and limits are counted under one `GET_LOCK`; a suite that sends only equal requests at once does not see that lock missing — send different ones.

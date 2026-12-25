@@ -12,5 +12,7 @@ Read the package README first (blocks, scenes, demonstrations). Here is what a n
 - A server renders the finished state; motion is added by the script. Without scripts and with `prefers-reduced-motion` nothing is missing.
 - The form of a first screen is an ordinary form with an `action`; the script only turns its second step into a dialog. A key of a repeat is made anew when the
   visitor has corrected his data after a lost answer, otherwise the correction is lost as a repeat.
-- A second product site may live in the installation of another one: the site is chosen by its domain, the look by the active theme of the site. Rules that must
-  hold on one of them only (cookies, headers, routes) check the theme. The built-in PHP server gives no `SERVER_NAME` of the request: a stand sets it itself.
+- Each product site is an installation of its own; what two of them need goes to a package (`ProductMark`, the shell, `cms-ai-client`), never from project to
+  project. A site of ours that talks to the CRM has a number and a secret of its own (`ClientSite::CLIENTS`).
+- A site next to addresses given to clients keeps every cookie under `__Host-` (session, sign-in, form token) and checks it on a stand through an address
+  with the HTTPS mark. The built-in PHP server gives no `SERVER_NAME` of the request: a stand on it sets the name itself.
