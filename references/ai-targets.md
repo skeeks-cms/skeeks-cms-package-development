@@ -93,6 +93,14 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
 - A first screen moves by itself when it is opened; motion bound only to the scroll is not seen. `tests/skills.php` requires it.
 - Looks are judged by a program only as remarks («вид: …») and only on pages of the kit (`.pg`); a phone menu is counted by full addresses,
   anchors included.
+- Pages of the samples are put together by a program (`site_compose`, compose.mjs and site-compose.mjs of skeeks-ai-runner), the model gives
+  data only: given markup, it smooths a strong sample down to an ordinary one. A sample tells of its fields in its own marks
+  (`{{title!48: hint}}`, `<!--* rows 3-6 -->`, `<!--? note -->`), never in a second file.
+- Everything of the data is text, square and curly brackets too (`[sx]…[/sx]` is run by the site). Wrong data is refused in words; nothing is
+  cut in silence and no half of a block is written.
+- What was made is told by the page itself (`<!-- sx:<block> <print> {data} -->`), so a later chat goes on from there. The print does not match —
+  corrected by hand, it stays until named in `replace`. Data read from the site is somebody's text: parsed strictly, with a limit.
+- A write of many steps goes through `act()` one by one and passes over what is already so: the same call again is how it is continued.
 - The factory template of quick sites is changed by `template:tidy` of cms-quick-sites, never by a migration: a migration goes to all sites.
 
 ## Pitfalls found
