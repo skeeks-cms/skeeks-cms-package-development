@@ -23,6 +23,27 @@ rotation, unchanged cart, paid-state changes during lookup, pending cooling
 period and the mutex acquisition boundary. Provider-specific status names and
 retry behavior belong to that package's README.
 
+## A provider that issues the payment identity itself
+
+YooKassa returns the payment id only in the creation answer, so the durable
+identity before the request is the bill. Verified by
+`cms-shop-paysystem-yookassa/tests/payment-stand.php` (2026-12-25):
+
+- Put the bill id and its random `code` into the provider metadata. A
+  notification finds the bill by the remembered payment id, otherwise by this
+  mark, so money paid on an earlier payment page is not lost. The state, the
+  amount and the mark itself are read from the provider API, never from the
+  notification body.
+- The idempotency key is derived from the request and the number of known
+  attempts: a repeat after a lost answer gets the same payment.
+- One merchant account serves more than the site (invoices made in the provider
+  cabinet, a cash desk, another site). A payment that is not ours is answered
+  with success and an info record: an error makes the provider repeat it for a
+  day and hides real failures.
+- Book a bill under a row lock. A second successful payment of a paid bill and
+  another amount are reported to administrators, not booked.
+- Never write the merchant's secret key into a log.
+
 ## Paid operations on the studio's own provider account
 
 An operation that spends the studio's balance at a provider (a domain
