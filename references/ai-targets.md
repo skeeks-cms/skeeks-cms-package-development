@@ -122,6 +122,8 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
   `agentStart.brief` (2 — makes and checks pictures) and sends `pictures` with changes of the brief; an older one is told nothing. A new axis follows the same order.
 - What the person has told of his thing alone is data too: `SiteBrief::scenes` gives each fact an id made of its words, a section of the page names it (`data-scene`), the check looks for all of
   them. Words of the chat that are not in the brief are told to the engine once before the look is chosen. A check of «is it there» needs a mark on the page, not a guess by the text.
+- A build of a site is a run with an engine, a model and a session of its own: the run carries them (`agentStart.engine`), the chat keeps its choice, the brief is the only thing passed over.
+  A strong model that cannot work now delays the build and takes no try (`SiteBuild::delay`): never a weaker one in silence.
 - What moves is measured by frames held at a share of the time (`hold` of page-probe.mjs), not by a rule in the styles: a change from one dark tone to another is a rule and no motion.
 - Built-in skills and tools of an engine that argue with those of the executor are switched off in its config (Codex: `image_generation = false`, `[skills.bundled] enabled = false`).
 - Work paid by the studio (`SiteBuild`) is told from other work by the service when the run is accepted and by facts when it closes, never by a word of the engine: a build is the run of a
