@@ -154,7 +154,7 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
   that needs more falls back to the ordinary one and that is what is written down, so a comparison never counts the wrong one.
 - Skills of a set lie apart (`knowledge/targets/<kind>/sets/<set>/<skill>`): the ordinary glob never meets them, and a file is given only from the
   set of the run. A shared text marks its lines for a set; the text of the ordinary set stays letter for letter.
-- Who chooses the look is a field of the set. `look` made by skills carries only the manner of pictures, and the check asks nothing the look does
+- Who chooses the look is a field of the set. `look` made by skills carries only what pictures or a drawing need, and the check asks nothing the look does
   not name: every rule of the look must allow for an absent axis. The brief, contacts, private data and motion that can be stopped are asked always.
 - A skill of others comes with its commit, licence and NOTICE of what was taken out. What starts by itself (`hooks`), needs the network or a program
   that is not in the closed environment is removed; a program that stays is read first and its imports are pinned by a check.
