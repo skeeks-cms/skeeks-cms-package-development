@@ -152,3 +152,19 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
 - Several presses creating a project for one record deadlocked in InnoDB on `DELETE … JOIN` of a missing row and `ON DUPLICATE KEY`. A named
   lock per record (`GET_LOCK`), a read before the delete and a plain insert: 96 simultaneous calls, no error.
 - Two executors of one Linux user kill each other's launches at start (cleanup of `skai-run-*`): run closed-environment suites one at a time.
+
+## Sets of skills for a site (verified 2026-12-25 on a stand with test doubles, branches `site-skills`)
+
+- One of a project (`SiteSets`, `cms_ai_project.site_set`), chosen by the studio before the site is begun; afterwards 409: the talk and the pages
+  already have the marks of the former set. A client's window neither shows it nor sends it: the list of allowed fields drops it, the store refuses it.
+- The run keeps the set it has **really** worked with (`cms_ai_run.site_set`). An executor says what it can do (`agentStart.skillFiles`); a set
+  that needs more falls back to the ordinary one and that is what is written down, so a comparison never counts the wrong one.
+- Skills of a set lie apart (`knowledge/targets/<kind>/sets/<set>/<skill>`): the ordinary glob never meets them, and a file is given only from the
+  set of the run. A shared text marks its lines for a set; the text of the ordinary set stays letter for letter.
+- Who chooses the look is a field of the set. `look` made by skills carries only what pictures or a drawing need, and the check asks nothing the look does
+  not name: every rule of the look must allow for an absent axis. The brief, contacts, private data and motion that can be stopped are asked always.
+- Facts of the person, their scenes and the thought of the first screen are of the brief: the same lines and the same check with every set. A skill of a set leans on
+  them and does not tell them again. Skills reach an engine as lines of the prompt and through `skill_read`, so switching off the built-in ones of Codex does not touch them.
+- A skill of others comes with its commit, licence and NOTICE of what was taken out. What starts by itself (`hooks`), needs the network or a program
+  that is not in the closed environment is removed; a program that stays is read first and its imports are pinned by a check.
+- A skill has a `label` for the progress of the chat: its code would tell the client what he is not told elsewhere.
