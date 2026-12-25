@@ -176,6 +176,12 @@ lost one commits nothing.
   number is a person only within one service, so it goes with `ownerService` (the main service by default). In the folder
   mode the setting was silently dropped before: a restriction needs a scenario with a foreign owner, not a setting.
   Such an engine (`personal: true` of the adapter) is refused to every audience but an employee, whoever's number a client has.
+  An order may name another engine than its chat (`agentStart.engine`, a build): the check is on the engine of the order.
+- **In the service such a profile is given by name** (verified 2026-12-25, `cms-ai-service` branch `google-engine`,
+  `tests/engine-users-stand.php`): params `cmsAi.engineUsers = ['<profile>' => [<user id>]]`. No permission is made of it, so
+  `rbac/init` gives it to nobody and `root` does not get it; the list alone decides, a wrong value closes it. Whatever is common
+  (permissions, `client.models`, the studio's builds) takes `AiAccess::commonEngineKeys()`; whatever shows a connection to
+  administrators (limits, notifications) asks `AiAccess::seesEngine()`. `engineKeys()` only tells that a profile is set up.
 - **The closed environment does not hide a subscription's sign-in from the model.** The program needs the file in its engine
   folder and a command of the model runs as the same user: `cat` read the whole of a fake one (closed environment,
   2026-12-25). Where the model must not reach it, the engine has no shell, no write access to its own folder, no reading of the
@@ -196,6 +202,11 @@ Verified 2026-12-25 (`src/folder/antigravity.mjs`, `tests/fake-antigravity.mjs`,
   not get. It found what the documentation did not say: input tokens told without the cache; an action no rule names
   ends the turn in silence instead of a refusal; tools that run scripts missing from the list of tools; hooks and MCP servers
   of the project folder started though the folder is not trusted, from two more folder names. Repeat it for a new version.
+- Then the same inside the executor's own closed environment (`tests/antigravity-scenarios.mjs --agy=<program>`,
+  `tests/agy-with-model.mjs`): the engine's command is a small program that starts the double of the model on the loopback of the
+  environment and the real program beside it, with the executor, its MCP server and its tools as they are. It found six skills
+  the program adds of its own; like those of Codex they are switched off, by name (`skills.json`, `exclude`). Never on a working
+  machine: an executor ends every launch of its user when it starts.
 - Say in the adapter, its double and README that the format comes from the publisher's documentation, and list what the
   first real launch must confirm. A double repeats the author's reading of the documentation; it proves the executor's
   side, never the program's.
@@ -204,7 +215,8 @@ Verified 2026-12-25 (`src/folder/antigravity.mjs`, `tests/fake-antigravity.mjs`,
   a wrong charge.
 - The suites of a site run through another adapter without a copy of them: the double of the program carries out the test
   engine's orders and tells them in its own format (`approval-bench.mjs`, `--engine=antigravity`). Take the order alone from
-  the prompt: the chat's former orders are quoted in it too.
+  the prompt: the chat's former orders are quoted in it too. The double keeps a session for each conversation id: with one for the
+  folder a build in a session of its own is not proved.
 - Tools of the executor are given to the model at once where the program would list them lazily (`mcp.tools` of `launch()`);
   otherwise engines are not compared alike.
 - A tool is told to the chat at its first event, not at its end: a long command otherwise looks like silence.
