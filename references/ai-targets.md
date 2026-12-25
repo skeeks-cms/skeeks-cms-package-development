@@ -111,6 +111,9 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
   leave a note on the card: his very words (`quote`) and the named picture (`file`). A picture in the chat vouches for nothing by itself.
 - A site that tells of a person: his file is not his word that everybody may read it. A phone, mail, home address only the file has need his words in the chat; a date of
   birth and numbers of documents are looked for on the pages as well.
+- What the person has said is never judged as a factory value or an example, whatever it looks like: a rule that did so made the engine take away her only contact. A check that
+  can make the engine remove something must also check that it is there: contacts of the brief and the main action are errors when absent.
+- An example in a skill is copied, not understood: «a line of years for an architect» came out on the first real site. Show how to test an idea and say that the examples are not to be taken.
 - From a stranger's page only values of closed lists are taken: there is no place in the brief for its words or orders.
 - Variety is chosen by the program, not asked of the model: six axes compared with the last sites of the installation. The last looks are one row read
   `FOR UPDATE` — bridge operations run inside a transaction, and a named lock would be let go before the commit. Make such a row with `INSERT … ON DUPLICATE KEY UPDATE`, not `INSERT IGNORE`: the latter shares the
