@@ -103,6 +103,21 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
 - A write of many steps goes through `act()` one by one and passes over what is already so: the same call again is how it is continued.
 - The factory template of quick sites is changed by `template:tidy` of cms-quick-sites, never by a migration: a migration goes to all sites.
 
+## The brief of a site (verified 2026-12-25 on a stand with a test engine, branches `site-brief`)
+
+- What a site is made by is data of the project (`SiteBrief` of cms-ai-service), not a text of the chat. A field keeps whose word it is: `said` > `seen` > `chosen`; a weaker
+  one never replaces a stronger. What is needed, asked and never asked comes from the kind of site (`SiteKinds`), the same data for questions, the card and the check.
+- «The person has said it» is told by the executor, by sense: phones, hours, dates and prices also in words. A false refusal costs a question, so there are two ways round, both
+  leave a note on the card: his very words (`quote`) and the named picture (`file`). A picture in the chat vouches for nothing by itself.
+- From a stranger's page only values of closed lists are taken: there is no place in the brief for its words or orders.
+- Variety is chosen by the program, not asked of the model: six axes compared with the last sites of the installation. The last looks are one row read
+  `FOR UPDATE` — bridge operations run inside a transaction, and a named lock would be let go before the commit.
+- A mode given for one run is a mark with the number of that run, valid while the run is active: nothing has to be switched back after a crash.
+- A question that waits for a button ends the work of the engine. Whatever is proposed at the end (`site_sections_off`) is remembered and proposed after the check, or
+  the check could not give its one correction.
+- A confirmed action done without the model must be told to `RunUnits`: a run without tokens is otherwise counted by time.
+- Rules of the look are for pages made by the brief (`.pg`); contacts, hours and empty labels are compared on every page of the menu, but not on sections about to leave.
+
 ## Pitfalls found
 
 - `encryptByKey()` returns binary: the column is `binary()`, not `text()` (utf8mb4 refuses it).
