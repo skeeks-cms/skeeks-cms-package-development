@@ -88,6 +88,11 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
 - A sample is a structure on the variables of `base.css`, with `{{…}}` where real data goes, never an invented price, phone or review. It has no
   scripts and no foreign addresses, no class names of the theme (`row`, `lead`, `card`: Bootstrap changes them), motion only under
   `prefers-reduced-motion: no-preference`, scroll effects inside `@supports`. `tests/skills.php` checks every one.
+- An engine given a long list of samples reads none and writes its own page. So the list describes a few variants of a block and names the
+  rest (`Skills::SHOWN`), and the skill starts from a draft put together by one call: `skill_read` with `files` and `save_to`.
+- A first screen moves by itself when it is opened; motion bound only to the scroll is not seen. `tests/skills.php` requires it.
+- Looks are judged by a program only as remarks («вид: …») and only on pages of the kit (`.pg`); a phone menu is counted by full addresses,
+  anchors included.
 - The factory template of quick sites is changed by `template:tidy` of cms-quick-sites, never by a migration: a migration goes to all sites.
 
 ## Pitfalls found
