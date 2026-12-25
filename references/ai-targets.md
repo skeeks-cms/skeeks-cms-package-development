@@ -114,10 +114,15 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
 - What the person has said is never judged as a factory value or an example, whatever it looks like: a rule that did so made the engine take away her only contact. A check that
   can make the engine remove something must also check that it is there: contacts of the brief and the main action are errors when absent.
 - An example in a skill is copied, not understood: «a line of years for an architect» came out on the first real site. Show how to test an idea and say that the examples are not to be taken.
-- A site without photos has a drawing made by the engine in the code of the page (`svg.drawing`, first screen). Whether it is needed and which of five ways is a decision of the
-  service (`SiteBrief::draws`, the seventh axis `drawing` of `SiteLook`); the subject comes from the words of the person. In a stored look no key `drawing` means «chosen before
-  drawings», `null` means «not needed»: only the second may turn into a drawing by itself. An executor names its level in `agentStart.brief` (2 — checks drawings) and sends `draws` with
-  changes of the brief; an older one is told nothing. A new axis follows the same order: level, key, and no surprise for sites already made.
+- Pictures of a site are ordered by the engine at once and before the layout, and made by the program: the manner (a seventh axis of `SiteLook`), the palette and what must never be in a
+  picture are added to every request by the executor, the engine gives the place and the subject from the words of the person. People, papers, rooms, his works and goods are refused.
+  A page names a picture by a word (`picture:hero`); the write waits for it and puts the address, the size, the loading and the frame. A generator that cannot work never stops a
+  build: `SiteBrief::pictures` turns from `made` to `drawn` (`svg.drawing` by code), told by `agentBrief.plain`.
+- In a stored look no key of an axis means «chosen before it existed», `null` means «not needed»: only the second may turn into something by itself. An executor names its level in
+  `agentStart.brief` (2 — makes and checks pictures) and sends `pictures` with changes of the brief; an older one is told nothing. A new axis follows the same order.
+- Work paid by the studio (`SiteBuild`) is told from other work by the service when the run is accepted and by facts when it closes, never by a word of the engine: a build is the run of a
+  button with a fixed order, what the person adds during it waits for a run of his own, `cms_ai_run.free` and the account of the studio stand on the run. The executor only narrows it
+  (`agentStart.free`). A right given once is a row with unique keys for the site and for its owner, written under the lock of the studio's account.
 - What the engine writes as SVG passes a list of what is allowed, never of what is forbidden, before the write (`drawing.mjs` of the runner, `drawingRefusal`): tags, `href` and `url()` to
   its own parts only, entities and CSS escapes decoded first. `SiteMarkup` of cms-hosting still lets `url(https://…)` through in a style: do not rely on it alone.
 - The size of a drawing is measured by touched cells (24 px from the corner, 1440x900), not by paint: a large line has 1–2 % of paint and 11 % of cells. A drawing is blamed for pushing
