@@ -169,6 +169,26 @@ lost one commits nothing.
   back when renewed; they are never read or logged. The engine can read them:
   record that as a residual risk.
 - Keys and tokens in an engine's `env` setting are a settings error.
+- **A personal subscription is one person's** (verified 2026-12-25, `skeeks-ai-runner` branch `google-engine`,
+  `tests/antigravity-scenarios.mjs`). Rights of the service are not enough: `rbac/init` gives every engine to
+  administrators. The executor holds the rule: `engines.<key>.ownerUserIds` refuses the runs of other chat owners before
+  the program starts, and an engine that needs an owner (`antigravity`) is a settings error without exactly one. A user's
+  number is a person only within one service, so it goes with `ownerService` (the main service by default). In the folder
+  mode the setting was silently dropped before: a restriction needs a scenario with a foreign owner, not a setting.
+
+## An adapter written before the program was run
+
+Verified 2026-12-25 with a test double only (`src/folder/antigravity.mjs`, `tests/fake-antigravity.mjs`):
+
+- Say in the adapter, its double and README that the format comes from the publisher's documentation, and list what the
+  first real launch must confirm. A double repeats the author's reading of the documentation; it proves the executor's
+  side, never the program's.
+- Totals whose scope the documentation does not tell for a continued session (this launch or the whole conversation) are
+  not counted in a continued one: `reader({model, resumed})`; the steps are. An undercount is visible, a double count is
+  a wrong charge.
+- A tool is told to the chat at its first event, not at its end: a long command otherwise looks like silence.
+- A program's own web tool that no permission rule names is refused by its hook; where a failing hook lets the call
+  through, the hook is a single `echo` of the decision, and the double runs it through the shell to prove it.
 
 ## What differs between program versions
 
