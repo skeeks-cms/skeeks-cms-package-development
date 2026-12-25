@@ -118,6 +118,8 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
 - Variety is chosen by the program, not asked of the model: six axes compared with the last sites of the installation. The last looks are one row read
   `FOR UPDATE` — bridge operations run inside a transaction, and a named lock would be let go before the commit. Make such a row with `INSERT … ON DUPLICATE KEY UPDATE`, not `INSERT IGNORE`: the latter shares the
   row, and two that share it deadlock at `FOR UPDATE`.
+- A section of a quick site taken off (`publish: false`) still answers 200 by its address and stays in the sitemap; with `redirect_tree_id` it answers 301 and leaves the map
+  (stand, 2026-12-25). Whether something is gone is asked of the address itself, never told from the answer of the API.
 - A mode given for one run is a mark with the number of that run, valid while the run is active: nothing has to be switched back after a crash.
 - A question that waits for a button ends the work of the engine. Whatever is proposed at the end (`site_sections_off`) is remembered and proposed after the check, or
   the check could not give its one correction.
