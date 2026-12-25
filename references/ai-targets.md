@@ -109,9 +109,12 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
   one never replaces a stronger. What is needed, asked and never asked comes from the kind of site (`SiteKinds`), the same data for questions, the card and the check.
 - «The person has said it» is told by the executor, by sense: phones, hours, dates and prices also in words. A false refusal costs a question, so there are two ways round, both
   leave a note on the card: his very words (`quote`) and the named picture (`file`). A picture in the chat vouches for nothing by itself.
+- A site that tells of a person: his file is not his word that everybody may read it. A phone, mail, home address only the file has need his words in the chat; a date of
+  birth and numbers of documents are looked for on the pages as well.
 - From a stranger's page only values of closed lists are taken: there is no place in the brief for its words or orders.
 - Variety is chosen by the program, not asked of the model: six axes compared with the last sites of the installation. The last looks are one row read
-  `FOR UPDATE` — bridge operations run inside a transaction, and a named lock would be let go before the commit.
+  `FOR UPDATE` — bridge operations run inside a transaction, and a named lock would be let go before the commit. Make such a row with `INSERT … ON DUPLICATE KEY UPDATE`, not `INSERT IGNORE`: the latter shares the
+  row, and two that share it deadlock at `FOR UPDATE`.
 - A mode given for one run is a mark with the number of that run, valid while the run is active: nothing has to be switched back after a crash.
 - A question that waits for a button ends the work of the engine. Whatever is proposed at the end (`site_sections_off`) is remembered and proposed after the check, or
   the check could not give its one correction.
