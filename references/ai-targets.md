@@ -124,6 +124,7 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
   them. Words of the chat that are not in the brief are told to the engine once before the look is chosen. A check of «is it there» needs a mark on the page, not a guess by the text.
 - A build of a site is a run with an engine, a model and a session of its own: the run carries them (`agentStart.engine`), the chat keeps its choice, the brief is the only thing passed over.
   A strong model that cannot work now delays the build and takes no try (`SiteBuild::delay`): never a weaker one in silence.
+- One series of pictures has one colour mode, said first in every request; the palette is named as the colours of the site, never as an order for the picture. Typography of numbers is put by the executor on the way to the site (`typeset.mjs`), not asked of the model.
 - What moves is measured by frames held at a share of the time (`hold` of page-probe.mjs), not by a rule in the styles: a change from one dark tone to another is a rule and no motion.
 - Built-in skills and tools of an engine that argue with those of the executor are switched off in its config (Codex: `image_generation = false`, `[skills.bundled] enabled = false`).
 - Work paid by the studio (`SiteBuild`) is told from other work by the service when the run is accepted and by facts when it closes, never by a word of the engine: a build is the run of a
