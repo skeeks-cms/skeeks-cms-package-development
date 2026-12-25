@@ -1,0 +1,20 @@
+# Pages from the blocks of `skeeks/skeeks-brand`
+
+Read the package README first (blocks, scenes, demonstrations). Here is what a new product page has to know.
+
+- The site passes data: texts, photos, prices, fonts. Markup, styles and motion of the shell, blocks and scenes stay in the package; each widget
+  registers its own bundle, a page loads only what it shows. The package needs neither jQuery nor Bootstrap; a page stays free of them only if the
+  site avoids `registerJs()` with the default position (Yii adds jQuery for it) and the core's cookie notice (`LegalComponent::registerAssets()`).
+- The product and its accent come from `Products`; the accent is shown only in the header of the product's own site.
+- Scenes about building sites: `WordsScene`, `SiteWall`, `WordEdits` over `MiniSite`. `[data-sx-live]` is the section, a scenario runs only while it is on
+  screen. A scenario must give way to the visitor: every pause checks that the run is still the current one, or an old loop writes over his words.
+- Drawn sites are measured in `cqw` of their window, so one markup serves a phone and a desktop. They are decoration (`aria-hidden`): say the same in text.
+- Words of a drawn site are never broken: the title takes the size its longest word needs (`--mini-long`, `--mini-char` of the font). Pictures of a moving wall are
+  asked for before the section is seen: lazy loading does not see what an ancestor cuts off, and a column would move with empty places.
+- A server renders the finished state; motion is added by the script. Without scripts and with `prefers-reduced-motion` nothing is missing.
+- The form of a first screen is an ordinary form with an `action`; the script only turns its second step into a dialog. A key of a repeat is made anew when the
+  visitor has corrected his data after a lost answer, otherwise the correction is lost as a repeat.
+- Each product site is an installation of its own; what two of them need goes to a package (`ProductMark`, the shell, `cms-ai-client`), never from project to
+  project. A site of ours that talks to the CRM has a number and a secret of its own (`ClientSite::CLIENTS`).
+- A site next to addresses given to clients keeps every cookie under `__Host-` (session, sign-in, form token) and checks it on a stand through an address
+  with the HTTPS mark. The built-in PHP server gives no `SERVER_NAME` of the request: a stand on it sets the name itself.
