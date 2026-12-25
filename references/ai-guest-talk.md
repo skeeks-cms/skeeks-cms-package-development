@@ -24,6 +24,8 @@ Verified in source on 2026-12-25: `skeeks/cms-ai-service` (`SiteTalk`, `SiteTalk
 - **Figures: a retelling is not an invention.** «Полторы тысячи» is 1500, «с полдевятого» is 8:30, 12.06 is «12 июня». Keep samples in both directions; a year nobody has said is dropped.
 - **Encrypted with the visitor's key.** The database has the hash of the key and a ciphertext, so a backup of the base does not outlive the promised day in readable form.
   The price: an employee cannot look at a talk that is not sent.
+- **Whose model it is** is said only in the document of the consent, a page of the site with its edition: no page or no edition — no talk. The program does not pass a reply that
+  names a provider or denies there is one, and adds the address of the document when the person asks.
 - **Money is reserved before the call** by one `UPDATE … WHERE spent + :c <= :limit` and corrected by the reported usage. No usage reported — the reserve stays.
 - **Counting talks**: under `GET_LOCK`, by the browser and by the address (an HMAC with the site's key; IPv6 by /64). An erased talk keeps its row without words until
   its day is over, or erasing would be a way around the limit.
