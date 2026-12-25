@@ -122,7 +122,8 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
   `agentStart.brief` (2 — makes and checks pictures) and sends `pictures` with changes of the brief; an older one is told nothing. A new axis follows the same order.
 - Work paid by the studio (`SiteBuild`) is told from other work by the service when the run is accepted and by facts when it closes, never by a word of the engine: a build is the run of a
   button with a fixed order, what the person adds during it waits for a run of his own, `cms_ai_run.free` and the account of the studio stand on the run. The executor only narrows it
-  (`agentStart.free`). A right given once is a row with unique keys for the site and for its owner, written under the lock of the studio's account.
+  (`agentStart.free`). A right given once is a row with unique keys for the site and for its owner, written under the lock of the studio's account;
+  an unfinished build, stopped by the person too, is a try of it, and one more is allowed by an employee from the card of the service (`SiteBuild::allow`: the row and the journal of the service).
 - What the engine writes as SVG passes a list of what is allowed, never of what is forbidden, before the write (`drawing.mjs` of the runner, `drawingRefusal`): tags, `href` and `url()` to
   its own parts only, entities and CSS escapes decoded first. `SiteMarkup` of cms-hosting still lets `url(https://…)` through in a style: do not rely on it alone.
 - The size of a drawing is measured by touched cells (24 px from the corner, 1440x900), not by paint: a large line has 1–2 % of paint and 11 % of cells. A drawing is blamed for pushing
