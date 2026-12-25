@@ -9,6 +9,8 @@ Read the package README first (blocks, scenes, demonstrations). Here is what a n
 - Scenes about building sites: `WordsScene`, `SiteWall`, `WordEdits` over `MiniSite`. `[data-sx-live]` is the section, a scenario runs only while it is on
   screen. A scenario must give way to the visitor: every pause checks that the run is still the current one, or an old loop writes over his words.
 - Drawn sites are measured in `cqw` of their window, so one markup serves a phone and a desktop. They are decoration (`aria-hidden`): say the same in text.
+- Words of a drawn site are never broken: the title takes the size its longest word needs (`--mini-long`, `--mini-char` of the font). Pictures of a moving wall are
+  asked for before the section is seen: lazy loading does not see what an ancestor cuts off, and a column would move with empty places.
 - A server renders the finished state; motion is added by the script. Without scripts and with `prefers-reduced-motion` nothing is missing.
 - The form of a first screen is an ordinary form with an `action`; the script only turns its second step into a dialog. A key of a repeat is made anew when the
   visitor has corrected his data after a lost answer, otherwise the correction is lost as a repeat.
