@@ -270,6 +270,10 @@ Read the relevant reference completely before acting:
   bot checks, the server-confirmed conversion event, limits, phone checks,
   diagnostics instead of request dumps), read
   [references/public-form-protection.md](references/public-form-protection.md).
+- For login codes by SMS, call and email (limits by recipient, IP and site, the
+  invisible browser check added to the login widgets, attempts and lifetime
+  of a code), read
+  [references/login-code-protection.md](references/login-code-protection.md).
 - For creating a task, lead, deal or other CRM record from a source (a
   letter, a call) in the standard create window (`?source=<type>:<id>`,
   `Skeeks::$recordSources`), read
