@@ -114,6 +114,14 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
 - What the person has said is never judged as a factory value or an example, whatever it looks like: a rule that did so made the engine take away her only contact. A check that
   can make the engine remove something must also check that it is there: contacts of the brief and the main action are errors when absent.
 - An example in a skill is copied, not understood: «a line of years for an architect» came out on the first real site. Show how to test an idea and say that the examples are not to be taken.
+- A site without photos has a drawing made by the engine in the code of the page (`svg.drawing`, first screen). Whether it is needed and which of five ways is a decision of the
+  service (`SiteBrief::draws`, the seventh axis `drawing` of `SiteLook`); the subject comes from the words of the person. In a stored look no key `drawing` means «chosen before
+  drawings», `null` means «not needed»: only the second may turn into a drawing by itself. An executor names its level in `agentStart.brief` (2 — checks drawings) and sends `draws` with
+  changes of the brief; an older one is told nothing. A new axis follows the same order: level, key, and no surprise for sites already made.
+- What the engine writes as SVG passes a list of what is allowed, never of what is forbidden, before the write (`drawing.mjs` of the runner, `drawingRefusal`): tags, `href` and `url()` to
+  its own parts only, entities and CSS escapes decoded first. `SiteMarkup` of cms-hosting still lets `url(https://…)` through in a style: do not rely on it alone.
+- The size of a drawing is measured by touched cells (24 px from the corner, 1440x900), not by paint: a large line has 1–2 % of paint and 11 % of cells. A drawing is blamed for pushing
+  something off the screen of a phone only when without it that thing would be there.
 - From a stranger's page only values of closed lists are taken: there is no place in the brief for its words or orders.
 - Variety is chosen by the program, not asked of the model: six axes compared with the last sites of the installation. The last looks are one row read
   `FOR UPDATE` — bridge operations run inside a transaction, and a named lock would be let go before the commit. Make such a row with `INSERT … ON DUPLICATE KEY UPDATE`, not `INSERT IGNORE`: the latter shares the
