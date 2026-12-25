@@ -21,6 +21,9 @@ Verified in source on 2026-12-25: `skeeks/cms-ai-service` (`SiteTalk`, `SiteTalk
 - **The words and the brief agree.** A field was refused while the reply says «записано» → one repeat with the reason, then the program's own reply. Test both what is
   shown and what is kept.
 - **No circle.** The program asks again about a field once; then the person's own words are taken with a note. A field asked twice without an answer is not asked again.
+- **Facts are added, not replaced.** Everything that is the person's alone is a line of `content.facts` (scenes are made of them, `SiteBrief::scenes`); the model sends new lines only, so
+  the program merges them and removes one only by `forget`. The executor names what the last words tell and the brief lacks (`untold`); the service reminds the model once, at once: the
+  words are erased with the talk. The first answer survives a failed reminder.
 - **Figures: a retelling is not an invention.** «Полторы тысячи» is 1500, «с полдевятого» is 8:30, 12.06 is «12 июня». Keep samples in both directions; a year nobody has said is dropped.
 - **Encrypted with the visitor's key.** The database has the hash of the key and a ciphertext, so a backup of the base does not outlive the promised day in readable form.
   The price: an employee cannot look at a talk that is not sent.
