@@ -192,6 +192,11 @@ lost one commits nothing.
   executor's services, so the sign-in is not hidden there but absent. The folders a program loads code from are closed for
   the command (`spec.closed`), otherwise it would plant there what the program runs beside the sign-in. Verified in the closed
   environment 2026-12-25; without isolation there is no such tool.
+  A limit counted per launch becomes a limit per command there: the budget of sending to hosts open for reading is one object for
+  all launches of the run (`spec.sent`). Memory stays per launch, so a command and the program may take two limits together.
+  The program's `/tmp`, processes and other chats' drafts are checked by a command that looks for them, each check by a breakage
+  (`tests/antigravity-scenarios.mjs`, closed environment). Skills need no words of their own: the prompt of such an engine says that
+  «выполни команду» and a bash block mean `shell_run`.
 
 ## An adapter written before the program was run
 
