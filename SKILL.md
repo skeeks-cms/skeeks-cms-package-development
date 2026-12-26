@@ -541,6 +541,10 @@ mode (no fancybox, galleries by the site's own script) and default templates of
 a package for element and section pages that a theme overrides, read
 [site-themes.md](references/site-themes.md).
 
+For live data in the text of pages (`<sx-block>`, `skeeks/cms-site-blocks`), the output point of trusted HTML
+`Skeeks::trustedHtml()` that theme and project templates call, and a data source of a package, read
+[site-blocks.md](references/site-blocks.md).
+
 For link previews in messengers and social networks (the generated og:image
 card of pages without their own picture, its cache and the site style), read
 [link-preview-card.md](references/link-preview-card.md).
