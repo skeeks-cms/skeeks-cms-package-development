@@ -50,6 +50,20 @@ runner; every kind of write there and back on a real quick site of the stand, al
 - The core deletes a replaced picture at once (`HasStorageFile`): a former number is not enough, keep the bytes with the former state and send
   them again. `image_ids` come as `{id: id}`: JSON of another language loses the order, it is in `priority` of the files.
 
+## A record being made: nothing is asked (owner's decision of 2026-12-26)
+
+Verified on branches `approve-all` of `cms-hosting`, `cms-ai-service`, `skeeks-ai-runner`, `cms-ai-client`.
+
+- The kind says it of its own record (`TargetKind::describe()['development'] === true`); the service adds who asks: an employee, in «Подтверждать за меня»
+  (`Approval::everything`). Both are looked at before every change, never once per run. A client never has it.
+- With `$context['development']` the rules answer `do` or `no`. Sort every reason of a question: a choice of a person (`ask`, `must`) becomes `do` with the
+  thing named in the title of the journal; what breaks the site or goes round a check (`forbid`) becomes `no` for the assistant. An `ask` that is left is
+  taken for `no`: a card must not appear, and a fault of the rules must not open anything.
+- A mark is a column, not a guess by the address; old records do not get it. What makes it untrue (an own domain) takes it off in the same transaction and
+  is checked when the mark is read as well.
+- An action of the program that waits for a button is done by the same function the button calls (`confirm-all.mjs`), never by a second one.
+- A default is no choice: only what differs from the offered mode is remembered, or the mode would outlive the reason it was offered for.
+
 ## A page after a write
 
 - Remember which pages open before the write, look after it, conclude after two failures. 500 or a fatal error of PHP — the change, if another page
