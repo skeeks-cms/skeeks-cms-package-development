@@ -156,6 +156,30 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
 - A confirmed action done without the model must be told to `RunUnits`: a run without tokens is otherwise counted by time.
 - Rules of the look are for pages made by the brief (`.pg`); contacts, hours and empty labels are compared on every page of the menu, but not on sections about to leave.
 
+## Scripts of a page (verified 2026-12-26 on a stand in Chrome, Firefox and WebKit, branches `site-scripts` of cms-quick-sites, cms-hosting, skeeks-ai-runner and cms-ai-service)
+
+- A script written by a model runs on the origin of the panel, so the border is the **browser's**, set by the platform: a page keeps an inert mark (`<script type="text/sx-page" src integrity>`)
+  and only `PageScripts` of cms-quick-sites turns it into a script, together with CSP and COOP. An older platform shows the page without it. A page without a mark gets no new header.
+- `'self'` in CSP is not a border inside one origin: allow paths (`/form2/backend/`), never the origin or a path ending in «/» at the root. CSP of one page does not hold a script that can reach another
+  window of the site: without `Cross-Origin-Opener-Policy: same-origin` it opens `/robots.txt` and works from there. COOP needs HTTPS (or localhost): no HTTPS — no script.
+- `'unsafe-inline'` beside such a script is a door: a parser-inserted empty `<script>` has not started and runs the text put into it later, a clone of `<template>` runs its own (12 of 25 kinds in
+  three browsers; an SVG script, a quote in the name of an attribute). The scripts that stand on the page get a one-time nonce from the platform, handlers in the markup their hashes: a mistake
+  of the parsing then leaves a script idle instead of opening the door. Cleaning the page of empty scripts alone does not hold: a foreign code adds one after the load.
+- Who is signed in gets no script at all; he looks «as a visitor» in `sandbox allow-scripts` without `allow-same-origin`. There a file with `integrity` does not load (an opaque origin) and fonts need
+  `Access-Control-Allow-Origin`: the platform compares the print itself.
+- Leaving the page (`location`) is closed by no header. Only the reading of the text stops it: `ai\SiteScript` of cms-hosting (a real parser, a list of allowed records and names, scopes of names; a name no browser
+  knows is a field of one's own data). It is the second layer; tests take a script that is evil on purpose, as if it were passed by.
+- What is checked is what runs: the executor gives the text of the file with the page (`scripts: [{src, text}]`), the rules compare it with the print in the mark, the browser runs only that print.
+- The engine names a file by a word (`script:calc.js`, as `picture:hero`); the mark is written by the program alone (`page-scripts.mjs`). The word is offered only when the executor, the kind of the site
+  (`TargetKind::$scripts`) and the mode all allow it (`agentStart.scripts`), and the skill comes with it: an old piece anywhere means the former rule, not a half of the new one.
+- What is wrong with a text the engine wrote is told to the engine, never asked of the person (`agentAct.check`): the person cannot judge code. Corrections are counted (two), then the page is written without the script.
+- A script is for the hands of the visitor: he opens, turns, compares, counts the thing the site is about; that may be the main device of the site. A sample of such a scene in the skill was tried by mouse, finger
+  and keys in three browsers: horizontal drag with `touch-action: pan-y`, or the phone stops scrolling.
+- A page must be whole without its script, and only a program can tell: it is opened both ways as a guest gets it and compared by contacts, heading and amount of text.
+- A double of the rules let through what the real ones ask about (a calculator in `<form>`): scenarios of the executor can run with the real rules (`tests/site-rules-http.php` of cms-hosting, `--rules=`).
+- A foreign script put by a person must not break because of ours: unknown one beside a mark — ours stays silent.
+- A test of a closed door first shows it open: the same attack without the protection must succeed.
+
 ## Pitfalls found
 
 - `encryptByKey()` returns binary: the column is `binary()`, not `text()` (utf8mb4 refuses it).
