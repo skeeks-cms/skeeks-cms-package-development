@@ -541,6 +541,11 @@ mode (no fancybox, galleries by the site's own script) and default templates of
 a package for element and section pages that a theme overrides, read
 [site-themes.md](references/site-themes.md).
 
+For the history of texts of sections, records and themes (`siteRevisions`),
+changing a piece of a text, returning a former one over later changes and the
+64 KB of theme settings, read
+[site-revisions.md](references/site-revisions.md).
+
 For link previews in messengers and social networks (the generated og:image
 card of pages without their own picture, its cache and the site style), read
 [link-preview-card.md](references/link-preview-card.md).
