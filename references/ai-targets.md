@@ -149,6 +149,20 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
 - A confirmed action done without the model must be told to `RunUnits`: a run without tokens is otherwise counted by time.
 - Rules of the look are for pages made by the brief (`.pg`); contacts, hours and empty labels are compared on every page of the menu, but not on sections about to leave.
 
+## Scripts of a page (verified 2026-12-26 on a stand in Chrome, Firefox and WebKit, branches `site-scripts` of cms-quick-sites and cms-hosting; the executor and the skill come later)
+
+- A script written by a model runs on the origin of the panel, so the border is the **browser's**, set by the platform: a page keeps an inert mark (`<script type="text/sx-page" src integrity>`)
+  and only `PageScripts` of cms-quick-sites turns it into a script, together with CSP and COOP. An older platform shows the page without it. A page without a mark gets no new header.
+- `'self'` in CSP is not a border inside one origin: allow paths (`/form2/backend/`), never the origin or a path ending in «/» at the root. CSP of one page does not hold a script that can reach another
+  window of the site: without `Cross-Origin-Opener-Policy: same-origin` it opens `/robots.txt` and works from there. COOP needs HTTPS (or localhost): no HTTPS — no script.
+- Who is signed in gets no script at all; he looks «as a visitor» in `sandbox allow-scripts` without `allow-same-origin`. There a file with `integrity` does not load (an opaque origin) and fonts need
+  `Access-Control-Allow-Origin`: the platform compares the print itself.
+- Leaving the page (`location`) is closed by no header. Only the reading of the text stops it: `ai\SiteScript` of cms-hosting (a real parser, a list of allowed records and names, scopes of names; a name no browser
+  knows is a field of one's own data). It is the second layer; tests take a script that is evil on purpose, as if it were passed by.
+- What is checked is what runs: the executor gives the text of the file with the page (`scripts: [{src, text}]`), the rules compare it with the print in the mark, the browser runs only that print.
+- A foreign script put by a person must not break because of ours: unknown one beside a mark — ours stays silent.
+- A test of a closed door first shows it open: the same attack without the protection must succeed.
+
 ## Pitfalls found
 
 - `encryptByKey()` returns binary: the column is `binary()`, not `text()` (utf8mb4 refuses it).
