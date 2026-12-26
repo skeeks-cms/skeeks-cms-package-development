@@ -156,6 +156,19 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
 - A confirmed action done without the model must be told to `RunUnits`: a run without tokens is otherwise counted by time.
 - Rules of the look are for pages made by the brief (`.pg`); contacts, hours and empty labels are compared on every page of the menu, but not on sections about to leave.
 
+## A site made in passes (verified 2026-12-26 with a test engine and test doubles, branches `site-passes`)
+
+Off until the installation says `params cmsAi.sitePasses` (cms-ai-service, `SitePasses`); the order of the passes and every table of rules are in the README of skeeks-ai-runner, «Сборка в заходах». What other work must respect:
+
+- **The program keeps the order, the engine only works.** A pass is a launch of the engine inside one run (one payment, one try, one «Вернуть как было»); it is over when the executor has seen it on the site itself, never when the engine says so. One return per pass, then an honest line.
+- **Whoever judges is not whoever made it**: a session of its own in an empty folder, pictures and the person's words only, no mark to give, findings with a picture and a place. «Better» is a blind choice between two letters drawn at random. Never tell it who made the site or which one is newer.
+- **The milestone is `made`**, told by the executor in the middle of the run. After it a stop, a spent limit or a crash of the engine leave a finished site and no failed build; code that reads `state === 'made'` must not take the run for over (`brief.working` is still true).
+- **The best state goes back through the journal** (`act()`), so the way back of the whole answer is not broken. After a stop the service lets through only that: `agentAct.closing`, `SitePasses::closing` — an update of a record this very run has written, of a site already made. A new writing tool of a site must report its fields through `finished()` or its changes cannot be put back.
+- **State of a long run is written as it goes** (`skeeks-build.json` beside the session pointer): the checkpoint of `agentRelease` exists only for a graceful restart. What we wrote last is kept after every write: without it a crash makes our own half-made page look like somebody else's.
+- **A long run holds a place**: one build at a time (`SitePasses::place` in the queue, `run.builds()` at the executor for an order of a chat), edits keep the other places. A new kind of long work needs the same.
+- **Lines of the skills** for this way begin with «[в заходах] », those of one go with «[в один заход] »; marks may stand together. The way does not depend on the set of skills.
+- **Questions during a build** come as `agentBrief.questions`, the answer as `SiteBrief::save(…, 'answers', …)`: the same operation of the window, so neither `cms-ai` nor the client's API has a new one. It is the only text of the person that gets into a build the studio pays for, once.
+
 ## Pitfalls found
 
 - `encryptByKey()` returns binary: the column is `binary()`, not `text()` (utf8mb4 refuses it).
