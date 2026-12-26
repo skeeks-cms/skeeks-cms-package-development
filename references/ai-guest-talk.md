@@ -76,3 +76,11 @@ Verified 2026-12-26 in Chrome and Firefox, branch `talk-brief-gaps` of `cms-ai-c
 - A field is freed at once when a message is sent; the message with its number is kept apart till it is taken in, so what is typed meanwhile and what has failed do not overwrite each other.
 - Waiting has to move and to change its words. A still grey «печатает…» in the look of an ordinary message is not noticed, all the more when the answer takes a second or two.
 - A window over the whole page is a step of the history: «Назад» closes it, closing takes the step back. The keyboard of Android does not change `dvh`; the height comes from `visualViewport`.
+
+## Consent by sending
+
+Verified 2026-12-26, branches `talk-first-step` (`Talk::ask/line/given`, `ClientRequests::consent`; `talk.py first` in both ways, also in Firefox).
+
+- The way and the words of a consent are written down by the site from its own settings; the browser only says that it was given and how it was asked. The two differ — the page is old: it is asked to refresh, or a consent nobody has given would be recorded.
+- The line stands where the button is, so that one is never seen without the other: beside it on a wide screen, above it on a phone. Under the button it was below the fold at 1440×900.
+- Only a page that shows the line may send at once (`open(text, from, {send: true})`). A button elsewhere on the page opens the window and sends nothing.
