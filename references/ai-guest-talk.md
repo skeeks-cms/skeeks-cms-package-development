@@ -35,6 +35,34 @@ Verified in source on 2026-12-25: `skeeks/cms-ai-service` (`SiteTalk`, `SiteTalk
 - **A database error holds the words** in its message: `run()` writes only the class, the code and the line; the deal is made inside an outer transaction, because
   `CmsLeadService` writes the failed statement when it retries by itself.
 
+## Thinking with the person
+
+- An idea of the assistant is a wish, not a fact: `pages.ideas` after the person's own yes, `pages.refused` after his no. The model's word about the consent is checked against his message;
+  grounds of a section are only `about`, `goal`, `contact`, `content`.
+- The end is his: «хватит» is understood by the program, and after it a question in the reply is refused.
+- A long talk is cut in steps of ten messages, or the provider's cache is lost at every message; the check of facts still has all his words.
+- Columns `description` and `source_data` of a deal hold 64 KB: a longer value is a refused deal, not a cut one. Whatever goes there passes `SiteRequests::fitted()`.
+- Examples in the rules are repeated by the model word for word; the guard against telling the rules skips what is in «».
+
+## A site the guest likes
+
+Verified in source on 2026-12-26: `sample-look.mjs` of the executor, `SiteTalkLooks` of the service.
+
+- One loader: `web-view.mjs` with its `study` hook. The program measures (pixels, DOM), the model only names the subject, the mood and the devices.
+- The words of a stranger's page go to a call of its own, without the talk, the brief and its rules. What comes back is a value of a closed list or a short device that has passed `clean()`; the
+  sentence for the guest is put together by the program. Never hand the page's text or an unchecked answer to the model of the talk.
+- `seen` is for closed lists only. A device is in the brief (`look.moves`) only after the guest's word; an answer in one press is written down by the program, not by the model.
+- A result that comes later is collected by a request with the key: a background job cannot write into words sealed with the visitor's key.
+- Runs go first: a look waits for the browser of the runs, is refused when the memory is short, and its limit is given back when the fault is ours.
+
+## His own present site
+
+- `SiteTalkOwn`: read deeper than a sample, but nothing gets into the brief without his «да»; a price needs a yes of its own. The steps are the program's words, and a pending step waits
+  through any question of his in between (`talk.step`), it is not derived from the last message.
+- Contacts on the pages are marks before the extraction; the executor checks every value against the page text sent as `heard`.
+- What stands in the way is only what has been measured, on a phone opened as a phone: a narrow window accuses sites that choose the page by the name of the browser.
+- The reply is checked for sense (`SiteTalkSense`): no word of a site nobody has opened, no telephone before the matter and the look are clear, no question twice running.
+
 ## Checks
 
 `tests/site-talk-http.php` needs the real executor of the branch behind a fake provider whose next answers are scripted; run it on a base of its own, it empties the
