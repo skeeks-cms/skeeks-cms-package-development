@@ -59,3 +59,20 @@ Verified 2026-12-26 on a stand with a test double of the model, branches `talk-t
 - `TargetKind::make/made/forOwner` — how a package lets sites of its kind be made for a client; the service knows nothing of hosting.
 - Messages of a chat reach the engine by 1500 letters at most (`agent.mjs`): longer words go in several messages.
 - Yii has no `ServiceUnavailableHttpException`: use `HttpException(503, …)`. The wrong class turns a refusal in words into a 500, and only in the case that is rare.
+
+Verified 2026-12-26, branches `talk-brief-gaps`:
+
+- One message with everything in it makes the model write a priced service into the facts as well. The program compares (`SiteTalk::distinct`), after every answer and every corrected line: a fact goes only
+  when all of its words are in one service, goods or contact line; a word more and it stays.
+- What is missing is said beside the button that sends, with a way to write it in; above a long list it is not read. The card of the deal says it first, and by the brief of the project once there is one.
+
+## One field, one voice, one look of every chat
+
+Verified 2026-12-26 in Chrome and Firefox, branch `talk-brief-gaps` of `cms-ai-client` (`src/chat`, suites `talk.py`, `voice.py`).
+
+- What chats have alike (the field, the microphone, sending, messages, the line of waiting) is one module; a window adds only its own. A copied field parts from the first within a week.
+- Moving rules out of a style changes their order: a rule of the common file that must win over a later one needs the class of the box in its selector.
+- A dictation is stopped by dropping it before `abort()`: results and `onend` of a former one are ignored, or late words come back into the field that has been sent.
+- A field is freed at once when a message is sent; the message with its number is kept apart till it is taken in, so what is typed meanwhile and what has failed do not overwrite each other.
+- Waiting has to move and to change its words. A still grey «печатает…» in the look of an ordinary message is not noticed, all the more when the answer takes a second or two.
+- A window over the whole page is a step of the history: «Назад» closes it, closing takes the step back. The keyboard of Android does not change `dvh`; the height comes from `visualViewport`.
