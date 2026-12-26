@@ -89,6 +89,11 @@ program must not list the family's models, the provider refuses them. `engineMod
 `engineEfforts` and `engineContext` are read by the profile first, then by the engine
 key; `cmsAi.engineTitles` names a profile in the window. The window offers no «default
 model» option when a profile has exactly one model.
+The window of a chat is not the catalog's (verified 2026-12-26, branch `big-context`): the executor gives every program the largest one the model and the
+program take and reports `usage.context` {window, compactAt, source}; `context` of the catalog answers only when nobody has told. A window is raised only by a
+published number of the supplier or a setting: Codex cuts the excess itself, the others would believe a wrong one. Some suppliers count the whole of a call above a
+bound at another price: `long` {from, input, cached, output} of the catalog row, `agentStart.context.longFrom` → `usage.long` (a part of the usage, not an addition) →
+cost, units and the estimate after a break. «Сжать» is one launch with a low point of folding up, not a command of a program: it works for every program that has the point.
 A chat stores its model and effort; the service checks them against the catalog
 and passes them to `runStep({…, model, effort})` of every engine. An engine without a
 choice uses its profile default. A step's `usage` and the service's own parts
