@@ -35,6 +35,17 @@ Verified in source on 2026-12-25: `skeeks/cms-ai-service` (`SiteTalk`, `SiteTalk
 - **A database error holds the words** in its message: `run()` writes only the class, the code and the line; the deal is made inside an outer transaction, because
   `CmsLeadService` writes the failed statement when it retries by itself.
 
+## A site the guest likes
+
+Verified in source on 2026-12-26: `sample-look.mjs` of the executor, `SiteTalkLooks` of the service.
+
+- One loader: `web-view.mjs` with its `study` hook. The program measures (pixels, DOM), the model only names the subject, the mood and the devices.
+- The words of a stranger's page go to a call of its own, without the talk, the brief and its rules. What comes back is a value of a closed list or a short device that has passed `clean()`; the
+  sentence for the guest is put together by the program. Never hand the page's text or an unchecked answer to the model of the talk.
+- `seen` is for closed lists only. A device is in the brief (`look.moves`) only after the guest's word; an answer in one press is written down by the program, not by the model.
+- A result that comes later is collected by a request with the key: a background job cannot write into words sealed with the visitor's key.
+- Runs go first: a look waits for the browser of the runs, is refused when the memory is short, and its limit is given back when the fault is ours.
+
 ## Checks
 
 `tests/site-talk-http.php` needs the real executor of the branch behind a fake provider whose next answers are scripted; run it on a base of its own, it empties the
