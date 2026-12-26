@@ -1,7 +1,7 @@
 # Live blocks in the text of a site (`skeeks/cms-site-blocks`)
 
-Verified 2026-12-26 on a disposable stand against the unreleased `skeeks/cms-site-blocks`, `skeeks/cms` after 6.4.9.107 and
-`skeeks/cms-theme-unify-v2` after 2.2.2.10 (step Ш2-2а of `platform-plan/sites`). The package's `AGENTS.md` owns its internals.
+Verified 2026-12-27 on a disposable stand against the unreleased `skeeks/cms-site-blocks`, `skeeks/cms` after 6.4.9.107 and
+`skeeks/cms-theme-unify-v2` after 2.2.2.10 (steps Ш2-2а, Ш2-2б of `platform-plan/sites`). The package's `AGENTS.md` owns its internals.
 
 ## Trusted HTML: the only output point
 
@@ -40,6 +40,13 @@ Register the class name only, the package does not depend on `cms-site-blocks`:
 - The source itself limits the site, publication and access. `ids`, `section` and filters only narrow that.
 - Load only what the template names: `$context->uses('image')`, `$context->uses('props.city')`.
 - HTML goes through `$context->html()`, a picture through `$context->image($file, $alt)`: `thumb` accepts nothing else.
+- What is open now is `$context->page` (`section`, `element`); a `Param::section()` value `current` is already replaced by an id, `current` in
+  filters is left to the source. When nothing suitable is open, throw `BlockError('current.missing')`, never drop the filter.
+- A linked record of `content` or a section goes through `ContentRecords::linked()` / `SectionRecords::linked()`: the same rule of visibility
+  as in a list, one load per field for the whole list, limits before the query (`$context->links`). Declare it with `Type::link()`:
+  a template passes at most two links. `cache()` includes the tags of linked records (`ContentRecords::tags()`), and is `null` when a linked
+  content checks access per record.
+- Data that change by themselves (publication dates) are reported in `ItemList::$until`.
 - Equal values of a sort are ordered by id, otherwise paging repeats and loses elements.
 - Attribute names of HTML come in lower case: compare codes from them without case.
 - Origins (`content_element:90`, or only the kind when the number reveals something) become `data-sx-item`. The attributes
@@ -55,6 +62,20 @@ Register the class name only, the package does not depend on `cms-site-blocks`:
   template) is read from the database, the rest waits for the period.
 - A menu caches its tree once and the HTML by the set of open items, not by the address of the page.
 - Smaller pictures differ between a phone and a computer (`seo.is_webp`, `seo.is_mobile_webp`): both belong to the key.
+
+## CSS of a site written by its editor
+
+`skeeks\siteblocks\css\CssCheck::error()` refuses what leaves the file: `@import`, foreign and relative addresses in `url()`, `image-set()` and the
+like (escapes are decoded first), unclosed brackets, quotes and comments, `</`. A stylesheet that belongs to a site is written under the uploads of
+the site (`@webroot/uploads/…`) with the hash of its text in the name: `assets` is one folder for all sites of a shared installation, and the
+strict headers of quick sites allow styles only from `/assets/` and `/uploads/`. Register it on `View::EVENT_END_BODY` with `depends` on the
+bundles registered so far: a file without `depends` is printed before the theme, and `renderAjax()` delivers it the same way.
+
+## FAQPage
+
+One FAQPage per page. `schema="faq"` collects questions of all blocks and prints one JSON-LD before `</body>`; it is skipped when the text of the
+page has its own `FAQPage`. The answer is the text the template shows, a question without an answer is left out. Theme templates that print
+`cmsFaqs` of a section have their own microdata: do not ask for both on one page.
 
 ## Batch addresses
 
