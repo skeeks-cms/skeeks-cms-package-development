@@ -59,3 +59,9 @@ Verified 2026-12-26 on a stand with a test double of the model, branches `talk-t
 - `TargetKind::make/made/forOwner` — how a package lets sites of its kind be made for a client; the service knows nothing of hosting.
 - Messages of a chat reach the engine by 1500 letters at most (`agent.mjs`): longer words go in several messages.
 - Yii has no `ServiceUnavailableHttpException`: use `HttpException(503, …)`. The wrong class turns a refusal in words into a 500, and only in the case that is rare.
+
+Verified 2026-12-26, branches `talk-brief-gaps`:
+
+- One message with everything in it makes the model write a priced service into the facts as well. The program compares (`SiteTalk::distinct`), after every answer and every corrected line: a fact goes only
+  when all of its words are in one service, goods or contact line; a word more and it stays.
+- What is missing is said beside the button that sends, with a way to write it in; above a long list it is not read. The card of the deal says it first, and by the brief of the project once there is one.
