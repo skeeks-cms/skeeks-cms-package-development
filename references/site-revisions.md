@@ -13,7 +13,10 @@ Limits and tests are in the packages' `AGENTS.md`.
 - The latest revision is the present value. The history of a text begins with its first change: the value before it is kept as
   `initial`, without an invented author.
 - The value being replaced is read from the database right before the save, not taken from the loaded record: a form opened
-  long ago would otherwise lose what was written meanwhile.
+  long ago would otherwise lose what was written meanwhile. It stands right before the new revision, even when the history had the
+  same text long ago, and the same change never removes it by the limit. `before` of an answer is found by the text itself.
+- Saves that change these texts of one record go one after another under a named lock of the database, without a transaction
+  around the save: what packages do after a save works as before. A save that waits over 3 seconds goes on without the lock.
 - An ordinary save never fails because of its history. `replace()` and `restore()` are the opposite: no history — no change.
 - Imports of products from the console are not kept by default (`productsFromConsole`).
 
@@ -28,6 +31,11 @@ Limits and tests are in the packages' `AGENTS.md`.
   goes on only with `$confirm` and the state of that very answer. A person by hand and a program under the same account are
   different authors: compare user, source and client, not the user alone.
 - Tell the history where a change comes from with `setContext(['api', 'name'])` and put the former context back in `finally`.
+
+## Assistants and other API clients
+
+Whoever has read a text passes `revision` with `cms_html_patch` and `cms_revision_restore`, always. Without it a piece goes into the
+present text, which the caller has not seen; it is left out only when the text was not read at all.
 
 ## Traps
 
