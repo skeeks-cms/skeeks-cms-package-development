@@ -89,3 +89,11 @@ Verified 2026-12-26, branches `talk-create-files` (`SiteTalkFiles`, `SiteTalkPap
 - The row first, then the file; the sweep also erases files without a row. Files go into the storage before the transaction of the deal and are taken back when it fails.
 - Uploads go one by one: two at once would begin two talks. Suites and browser stands must not share the folder of files, or a check fails on what the other has left.
 - When a thing may be offered, the program decides by the brief; names of sections are no content.
+
+## Consent by sending
+
+Verified 2026-12-26, branches `talk-first-step` (`Talk::ask/line/given`, `ClientRequests::consent`; `talk.py first` in both ways, also in Firefox).
+
+- The way and the words of a consent are written down by the site from its own settings; the browser only says that it was given and how it was asked. The two differ — the page is old: it is asked to refresh, or a consent nobody has given would be recorded.
+- The line stands where the button is, so that one is never seen without the other: beside it on a wide screen, above it on a phone. Under the button it was below the fold at 1440×900.
+- Only a page that shows the line may send at once (`open(text, from, {send: true})`). A button elsewhere on the page opens the window and sends nothing.
