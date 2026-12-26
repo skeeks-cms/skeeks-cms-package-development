@@ -35,6 +35,15 @@ Verified in source on 2026-12-25: `skeeks/cms-ai-service` (`SiteTalk`, `SiteTalk
 - **A database error holds the words** in its message: `run()` writes only the class, the code and the line; the deal is made inside an outer transaction, because
   `CmsLeadService` writes the failed statement when it retries by itself.
 
+## Thinking with the person
+
+- An idea of the assistant is a wish, not a fact: `pages.ideas` after the person's own yes, `pages.refused` after his no. The model's word about the consent is checked against his message;
+  grounds of a section are only `about`, `goal`, `contact`, `content`.
+- The end is his: «хватит» is understood by the program, and after it a question in the reply is refused.
+- A long talk is cut in steps of ten messages, or the provider's cache is lost at every message; the check of facts still has all his words.
+- Columns `description` and `source_data` of a deal hold 64 KB: a longer value is a refused deal, not a cut one. Whatever goes there passes `SiteRequests::fitted()`.
+- Examples in the rules are repeated by the model word for word; the guard against telling the rules skips what is in «».
+
 ## A site the guest likes
 
 Verified in source on 2026-12-26: `sample-look.mjs` of the executor, `SiteTalkLooks` of the service.
