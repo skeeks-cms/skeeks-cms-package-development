@@ -76,3 +76,16 @@ Verified 2026-12-26 in Chrome and Firefox, branch `talk-brief-gaps` of `cms-ai-c
 - A field is freed at once when a message is sent; the message with its number is kept apart till it is taken in, so what is typed meanwhile and what has failed do not overwrite each other.
 - Waiting has to move and to change its words. A still grey «печатает…» in the look of an ordinary message is not noticed, all the more when the answer takes a second or two.
 - A window over the whole page is a step of the history: «Назад» closes it, closing takes the step back. The keyboard of Android does not change `dvh`; the height comes from `visualViewport`.
+
+## Files of a guest and «Создать сайт»
+
+Verified 2026-12-26, branches `talk-create-files` (`SiteTalkFiles`, `SiteTalkPaper`, `SiteTalkOffer`; suites `site-talk-files-http`, `site-order-stand`, `talk.py`, also in Firefox; every rule broken in turn is caught).
+
+- A file is what its contents are; the ending of the name is written by the program. A picture is drawn anew (the place of the shot goes, the turn of the phone is applied first), a document is kept byte for byte.
+- A file of an anonymous person is read by PHP only, never by a program of the execution machine. Not read is not refused: it is still a file for the employee, and the person is told.
+- Text of a document is what the person has said (`heard`) and data, not instructions; contacts in it become marks. The model gets names of pictures only and asks; numbers it gives back are checked.
+- Multipart puts the key of the talk into `$_POST` and names into `$_FILES`: the log target writes these with every error. Clear both as soon as they are read.
+- `ClientText` replaces a refusal that has «сотрудник», «администратор» or a name of an engine by common words: write refusals of the client interface without them.
+- The row first, then the file; the sweep also erases files without a row. Files go into the storage before the transaction of the deal and are taken back when it fails.
+- Uploads go one by one: two at once would begin two talks. Suites and browser stands must not share the folder of files, or a check fails on what the other has left.
+- When a thing may be offered, the program decides by the brief; names of sections are no content.
