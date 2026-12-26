@@ -122,6 +122,9 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
   them, the distance from the last sites only inside what is left; a repeat is better than a stranger. A new subject needs its regex, palettes, manners and lines in `tests/site-look.php`.
   What the person has named himself (tone, hue, manner) is stronger. A look already chosen is good by either rule, the new or the former: a change of rules never repaints a made site.
 - Words of a page as a whole (`text-rules.mjs` of the executor): a stub in place of a photo is an error for every site; repeats are a remark and only while a site is being made.
+- What the engine writes of the person beyond his words is judged by stems beside the chat and the files, never beside the lists of the brief: they may hold the engine's own words. Only a
+  promise is an error; the rest is told to the engine once and to the person at the end: a program cannot tell a paraphrase from an invention.
+- One button at a time: a second action waits in `args.then` of the first, and the program run of the first proposes it in its `agentFinish.pending`.
 - In a stored look no key of an axis means «chosen before it existed», `null` means «not needed»: only the second may turn into something by itself. An executor names its level in
   `agentStart.brief` (2 — makes and checks pictures) and sends `pictures` with changes of the brief; an older one is told nothing. A new axis follows the same order.
 - What the person has told of his thing alone is data too: `SiteBrief::scenes` gives each fact an id made of its words, a section of the page names it (`data-scene`), the check looks for all of
