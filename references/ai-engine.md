@@ -54,6 +54,20 @@ never mixes with units or `UsageLimits`. Contract: `agentFinish.limits` [{window
 - People to warn are those with the administrator's right: the owner has the role `root`, not `admin`, and `getUserIdsByRole()` of Yii
   fails on the CRM's `auth_assignment` (`cms_user_id`). `EngineLimits::administrators()`.
 
+### What is left of a connection, asked without a run (verified 2026-12-26, branch `limits-fresh` of skeeks-ai-runner and cms-ai-service)
+
+- The service asks (`EngineCheck`: the job `cms-ai.limits` and a button), the executor answers `POST /limits`; it has no timer of its own, so
+  several services share one check and its short-lived answer. An executor that does not know the point answers 404 and the old way goes on.
+- Only a way the supplier itself offers, never a model call: a documented command of the unmodified program (`usageCheck` of an adapter: Codex
+  `app-server` `account/rateLimits/read`, `agy usage --json`) or a documented balance address of the same host as the key's `baseUrl`. Nothing of
+  the kind — `unsupported`, said so on the page. An address found in a program's sources is not an offer.
+- A check is not a verdict: it neither closes nor opens a connection and never replaces a newer report; a failure keeps the former figures with their
+  time. Our own runs, tokens and cost stand beside what the supplier told and are never shown as what is left.
+- State, a reason from an own list, per cents and amounts with a currency are kept; words of a supplier are not, neither in a journal nor in the database.
+- A program checked with a copy of the sign-in gets time to end by itself after its answer: a renewed sign-in must be copied back.
+- A warning about a level (money below a threshold) is told when the level gets worse and forgotten only above the threshold, not on every check.
+- The backend list action shows no session flash: a button of a block on it says its result in the block.
+
 The executor's test engine (`test`, `test-<profile>`) is never a profile of an installation by being listed in
 `cmsAi.engines`: `AiAccess::engineKeys` drops it unless `cmsAi.testEngine === true` (a stand set up for checks), so no
 right, no window and no order can reach it by default (verified 2026-12-21, `chat-api-stand`).
