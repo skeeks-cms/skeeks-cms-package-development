@@ -94,6 +94,7 @@ program take and reports `usage.context` {window, compactAt, source}; `context` 
 published number of the supplier or a setting: Codex cuts the excess itself, the others would believe a wrong one. Some suppliers count the whole of a call above a
 bound at another price: `long` {from, input, cached, output} of the catalog row, `agentStart.context.longFrom` → `usage.long` (a part of the usage, not an addition) →
 cost, units and the estimate after a break. «Сжать» is one launch with a low point of folding up, not a command of a program: it works for every program that has the point.
+A session of a program may keep its first model whatever its settings file says (Codex since 0.178): an adapter names the model in the command of every launch.
 A chat stores its model and effort; the service checks them against the catalog
 and passes them to `runStep({…, model, effort})` of every engine. An engine without a
 choice uses its profile default. A step's `usage` and the service's own parts
