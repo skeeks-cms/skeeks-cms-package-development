@@ -55,6 +55,14 @@ Verified in source on 2026-12-26: `sample-look.mjs` of the executor, `SiteTalkLo
 - A result that comes later is collected by a request with the key: a background job cannot write into words sealed with the visitor's key.
 - Runs go first: a look waits for the browser of the runs, is refused when the memory is short, and its limit is given back when the fault is ours.
 
+## His own present site
+
+- `SiteTalkOwn`: read deeper than a sample, but nothing gets into the brief without his «да»; a price needs a yes of its own. The steps are the program's words, and a pending step waits
+  through any question of his in between (`talk.step`), it is not derived from the last message.
+- Contacts on the pages are marks before the extraction; the executor checks every value against the page text sent as `heard`.
+- What stands in the way is only what has been measured, on a phone opened as a phone: a narrow window accuses sites that choose the page by the name of the browser.
+- The reply is checked for sense (`SiteTalkSense`): no word of a site nobody has opened, no telephone before the matter and the look are clear, no question twice running.
+
 ## Checks
 
 `tests/site-talk-http.php` needs the real executor of the branch behind a fake provider whose next answers are scripted; run it on a base of its own, it empties the
