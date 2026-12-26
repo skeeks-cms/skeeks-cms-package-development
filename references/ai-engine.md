@@ -64,7 +64,10 @@ never mixes with units or `UsageLimits`. Contract: `agentFinish.limits` [{window
 - A check is not a verdict: it neither closes nor opens a connection and never replaces a newer report; a failure keeps the former figures with their
   time. Our own runs, tokens and cost stand beside what the supplier told and are never shown as what is left.
 - State, a reason from an own list, per cents and amounts with a currency are kept; words of a supplier are not, neither in a journal nor in the database.
-- A program checked with a copy of the sign-in gets time to end by itself after its answer: a renewed sign-in must be copied back.
+- Runs come first on a small machine: programs are asked one after another within one term shorter than the service's wait, and not at all while runs
+  take every place (`busy` — the former figures with their own time, not a failure).
+- A program checked with a copy of the sign-in gets time to end by itself after its answer: a renewed sign-in must be copied back. Several launches hold
+  copies of one sign-in at once: returns stand in line and the file **renewed** last stays (`login.mjs`; mtime of the renewal is kept), not the one returned last.
 - A warning about a level (money below a threshold) is told when the level gets worse and forgotten only above the threshold, not on every check.
 - The backend list action shows no session flash: a button of a block on it says its result in the block.
 
