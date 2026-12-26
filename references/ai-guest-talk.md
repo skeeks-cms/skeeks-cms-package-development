@@ -39,3 +39,23 @@ Verified in source on 2026-12-25: `skeeks/cms-ai-service` (`SiteTalk`, `SiteTalk
 
 `tests/site-talk-http.php` needs the real executor of the branch behind a fake provider whose next answers are scripted; run it on a base of its own, it empties the
 tables. A race test needs answers that really cost what was reserved, otherwise it passes without the condition it is about.
+
+## The brief sent by a person who signs in, and made into a site by an employee
+
+Verified 2026-12-26 on a stand with a test double of the model, branches `talk-to-staff` (`SiteTalk::sendAs`, `ClientSite::allows`, `SiteOrders`; suites `talk-send-http`,
+`site-order-stand`, `site-order-http`, `talk-login.py`; five rules switched off in turn are caught).
+
+- One interface, two sites: what a key opens depends on the client it was given to (`SITE_OPERATIONS`), not on the scope alone. A person let into the chat has no chat by the key of
+  the page that only sends a brief. Its consent screen has words of its own: the words of the other site would promise access there is not.
+- The intention outlives the sign-in in the storage of the tab, never in the address. It is spent before it is acted on, bound to the press in this tab and to 15 minutes; a sign-in in
+  another tab or a change of account sends nothing by itself.
+- Whatever fails after the sign-in is told: a page that waits for the CRM and gives up in silence loses the brief for the person.
+- A sign-in needed for one action is closed by the site when it is done.
+- A deal of a signed-in person has the confirmed contacts of his account; what he has typed is text (the inbound queue finds clients by contacts).
+- A deal's own data written by a guest is checked by the scheme again when it becomes a brief of a project.
+- Words of a guest in a chat of an employee: the project never gets the key of the CRM, in no mode (`RunCredentials::allowed`), asked at every one of its moments.
+- A thing made of several parts by one press: a row per source record, a named lock, each step saved when done and able to find what it has made. The name is written before the thing is
+  made and wiped on a refusal, or a repeat adopts somebody else's thing with that name.
+- `TargetKind::make/made/forOwner` — how a package lets sites of its kind be made for a client; the service knows nothing of hosting.
+- Messages of a chat reach the engine by 1500 letters at most (`agent.mjs`): longer words go in several messages.
+- Yii has no `ServiceUnavailableHttpException`: use `HttpException(503, …)`. The wrong class turns a refusal in words into a 500, and only in the case that is rare.
