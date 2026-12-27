@@ -156,7 +156,7 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
 - A confirmed action done without the model must be told to `RunUnits`: a run without tokens is otherwise counted by time.
 - Rules of the look are for pages made by the brief (`.pg`); contacts, hours and empty labels are compared on every page of the menu, but not on sections about to leave.
 
-## A site made in passes (verified 2026-12-26 with a test engine and test doubles, branches `site-passes`)
+## A site made in passes (verified 2026-12-26 with a test engine and test doubles, branches `site-passes`; the style and the plan by questions — branches `plan-visitor`)
 
 Off until the installation says `params cmsAi.sitePasses` (cms-ai-service, `SitePasses`); the order of the passes and every table of rules are in the README of skeeks-ai-runner, «Сборка в заходах». What other work must respect:
 
@@ -172,6 +172,11 @@ Off until the installation says `params cmsAi.sitePasses` (cms-ai-service, `Site
 - **«Хватит» is not a stop**: `enough` comes with the answer to any event or heartbeat of a site already `made`, the unfinished round is taken back, the run ends as an ordinary success. A round nobody has compared never stays.
 - **Before a build the employee sees its model and level.** An order in the chat runs on the model of the chat; the card has a stronger one — the build is not begun until he presses the button or insists (`site_brief.here`).
 - **Actions behind a button stand in `s.pending`, the next ones in `args.then`.** Where nothing is asked (`s.confirmAll`) the same queue is carried out at once, so put there only what is right without a person's word: sections of common knowledge are allowed by the owner and are only named.
+- **The one question of a build is the style of the pictures, and only when the employee has asked for it** (`level.style = ask`, `brief.passes.style`; the owner, 26.12.2026). By default a site in development is made without a question, `confirmAll` stays what it was. Three hands for the pictures come from the plan, the executor draws the first picture in each, the run ends (`paused: style`) and the machine is free. Do not add a second question of this kind: whatever else is unknown goes to `agentBrief.questions`, which nobody waits for.
+- **A choice shown is answered in one press**: `SiteBrief::save(…, 'style', …)` keeps the answer under the revision of the card and starts the run. The answer names the round of the pictures it was given to; the executor writes it into its own state before the service forgets it. Pictures are on the disk one by one, so a restart, a stop or a second press draws nothing again; those not chosen are never sent to the site.
+- **The brief is of the project, a build is of one chat.** Its session, state and draft lie there; anything on the card that belongs to the build must say which chat it is (`styles.chat`, `styleIn`), or the neighbour chat begins the build anew.
+- **The hand of the pictures is data of the site** (`art`: technique, texture, light, palette, tradition, what to avoid, why): the program puts it into every request, the service keeps it with the brief for later orders. A manner named by the person stands above it; a ready manner of the look is only the spare one.
+- **A plan answers the questions of a visitor** in the order he decides (`visitor`), each closed by a section, a question to the owner or a reasoned nothing; a section that answers none is returned. The program never asks for a number of sections: a resume of three is right.
 - **Questions during a build** come as `agentBrief.questions`, the answer as `SiteBrief::save(…, 'answers', …)`: the same operation of the window, so neither `cms-ai` nor the client's API has a new one. It is the only text of the person that gets into a build the studio pays for, once.
 
 ## Scripts of a page (verified 2026-12-26 on a stand in Chrome, Firefox and WebKit, branches `site-scripts` of cms-quick-sites, cms-hosting, skeeks-ai-runner and cms-ai-service)
