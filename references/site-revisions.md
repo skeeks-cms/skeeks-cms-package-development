@@ -8,8 +8,9 @@ Limits and tests are in the packages' `AGENTS.md`.
 ## What is kept
 
 - Texts: `description_short`, `description_full` of a section and a record; `header_custom_html`, `footer_custom_html`, `css_code` of a
-  theme. Any save through the model is kept, whoever makes it. `updateAll()` and SQL are not seen at once: the value they put is
-  found and kept (`outside`) when the text is changed next.
+  theme. Any save through the model is kept, whoever makes it. `updateAll()`, `updateAttributes()` and SQL go past the events: no
+  history and no drop of the table cache, so the site may go on showing the former text. The value they put is found and kept
+  (`outside`) when the text is changed next.
 - The latest revision is the present value. The history of a text begins with its first change: the value before it is kept as
   `initial`, without an invented author.
 - The value being replaced is read from the database right before the save, not taken from the loaded record: a form opened
@@ -17,18 +18,25 @@ Limits and tests are in the packages' `AGENTS.md`.
   same text long ago, and the same change never removes it by the limit. `before` of an answer is found by the text itself.
 - Saves that change these texts of one record go one after another under a named lock of the database, without a transaction
   around the save: what packages do after a save works as before. A save that waits over 3 seconds goes on without the lock.
-- An ordinary save never fails because of its history. `replace()` and `restore()` are the opposite: no history — no change.
+- A revision is written right after the UPDATE and before the handlers of the save. When a handler fails, the former text is in the
+  history and the exception of the handler comes out unchanged; when the save was inside a transaction that is rolled back, its
+  history goes with it. A handler that saves the record once more does not break the chain.
+- An ordinary save never fails because of its history. The one exception is a deadlock inside a transaction: the database has
+  undone the whole of it, and the save must say so. `replace()` and `restore()` are the opposite: no history — no change.
 - Imports of products from the console are not kept by default (`productsFromConsole`).
 
 ## Writing a text from code
 
-- A whole text: set the attribute and `save()`, nothing else is needed. Do not write these fields with `updateAll()`.
+- A whole text: set the attribute and `save()`, nothing else is needed. Change them only so or through `Revisions`,
+  never with `updateAll()` or `updateAttributes()`.
 - A piece: `Yii::$app->siteRevisions->replace($record, $field, [['old' => …, 'new' => …]], $revision)`. It locks the row and looks for the
   piece in the text of that moment, so changes of others beside it stay. A refusal is `RevisionException` with `reason`.
 - `state($record)` gives `[field => ['revision' => '12-9f8e…', 'number' => 12]]`. The second half is a fingerprint of the text,
   so a change past the history is noticed as well; a bare number is accepted too.
 - A return: `restore($revision, $state, $confirm)`. With somebody else's later change it changes nothing and gives `later`; it
-  goes on only with `$confirm` and the state of that very answer. A person by hand and a program under the same account are
+  goes on only with `$confirm` and the whole `revision` of that very answer: the number and the fingerprint must both be the present
+  ones. The text alone is not enough, others may have changed it and put it back since; the bare number is not either. A piece
+  (`replace()`) needs only the same text. A person by hand and a program under the same account are
   different authors: compare user, source and client, not the user alone.
 - Tell the history where a change comes from with `setContext(['api', 'name'])` and put the former context back in `finally`.
 
