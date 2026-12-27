@@ -18,6 +18,7 @@ Limits and tests are in the packages' `AGENTS.md`.
   same text long ago, and the same change never removes it by the limit. `before` of an answer is found by the text itself.
 - Saves that change these texts of one record go one after another under a named lock of the database, without a transaction
   around the save: what packages do after a save works as before. A save that waits over 3 seconds goes on without the lock.
+  The lock is taken on the master (`useMaster()`): with replicas Yii sends `SELECT GET_LOCK()` to one of them, where nobody waits for it.
 - A revision is written right after the UPDATE and before the handlers of the save. When a handler fails, the former text is in the
   history and the exception of the handler comes out unchanged; when the save was inside a transaction that is rolled back, its
   history goes with it. A handler that saves the record once more does not break the chain.

@@ -95,6 +95,11 @@ A draft may be put into a loaded record only while nobody can save it. The previ
 - A set with a new script is previewed in the browser's sandbox without `allow-same-origin`: the link may be opened by a signed-in
   employee, an empty session on the server does not stop the browser from sending cookies.
 
+- Whitespace of a browser is `[ \t\r\n\f]`; `\s` and `trim()` of PHP know more and must not take part in reading HTML, addresses or CSS.
+  A failure of PCRE is a refusal: patterns go through `skeeks\siteblocks\Pcre`, which throws. Parsing is linear and bounded; what is beyond
+  a bound is refused or shown as plain text, never silently cut.
+- Texts of SQL, pieces of a text the key may not read and the difference between a closed page and an absent one do not leave the API.
+
 ## Names of the palette
 
 Templates that must outlive a theme use only `--site-color-primary`, `--site-color-secondary`, `--site-color-text`, `--site-color-bg`,
