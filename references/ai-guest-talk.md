@@ -35,6 +35,15 @@ Verified in source on 2026-12-25: `skeeks/cms-ai-service` (`SiteTalk`, `SiteTalk
 - **A database error holds the words** in its message: `run()` writes only the class, the code and the line; the deal is made inside an outer transaction, because
   `CmsLeadService` writes the failed statement when it retries by itself.
 
+## Who speaks
+
+Verified in source on 2026-12-27: `SiteTalkRules` (`helper`, `untrue`, `greeted`), `Talk::helper()`.
+
+- The site names its assistant (`cmsAiClient.talk.helper`: `{name, he}`), the service has no name of its own. The name goes into the rules of the model, so only a word or two of letters is a name;
+  anything else is ignored and the talk goes on without one.
+- The page greets and introduces, the talk does not do it again. The studio speaks as «мы»; people are named only when asked, and then the answer is the truth even if the model dodges.
+- A check of an untrue promise needs samples in both directions: the site's own terms («готовый сайт работает бесплатно») and the person's business («заказ за 10 минут») must pass.
+
 ## Thinking with the person
 
 - An idea of the assistant is a wish, not a fact: `pages.ideas` after the person's own yes, `pages.refused` after his no. The model's word about the consent is checked against his message;
