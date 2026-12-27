@@ -18,3 +18,10 @@ Read the package README first (blocks, scenes, demonstrations). Here is what a n
   project. A site of ours that talks to the CRM has a number and a secret of its own (`ClientSite::CLIENTS`).
 - A site next to addresses given to clients keeps every cookie under `__Host-` (session, sign-in, form token) and checks it on a stand through an address
   with the HTTPS mark. The built-in PHP server gives no `SERVER_NAME` of the request: a stand on it sets the name itself.
+- Points of light (`window.sxPoints`): the script only says from where, to where and when a point flies, the video card moves it, so an array is counted once per
+  step. A DOM element crumbles without a jump when its points are painted from its own rectangle, colours and rectangles of words. Do not draw while the
+  section is off screen, the tab is hidden, a `dialog` is open or nothing is shown; without WebGL the same scenario goes on with an ordinary fade.
+- Heavy decoration (clips of the mascot) comes after `load`, when a scene asks for it, and never with `saveData` or reduced motion. The first picture is on the
+  server's page with `fetchpriority`, it is what LCP measures.
+- A control that a script shows later (voice) needs its place from the start, or a centred first screen moves.
+- Works of a portfolio are signed as works of the studio beside every picture; lines of a talk near them are samples, not words of that client.
