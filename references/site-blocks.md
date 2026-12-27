@@ -89,6 +89,9 @@ A draft may be put into a loaded record only while nobody can save it. The previ
   returned, an edition is put on the site. `security\Executable::added($before, $after)` compares pieces with what they stand inside of:
   an edit beside a script needs no right, a wrapper that wakes dormant code does. Whatever the parser does not read exactly as a
   browser does counts as executable. The former tools without a change set are not limited.
+- The text is judged before blocks are cut out of it, so a joint must never make a tag: `AuthorHtml::seal()` turns `<` at the end of a
+  piece into `&lt;`, and anything new that puts the output of a block into a page does the same. Invariant under random test: nothing
+  executable in the text means nothing executable in `prepare()` of it. The fallback of a block inside a template holds no code at all.
 - A set with a new script is previewed in the browser's sandbox without `allow-same-origin`: the link may be opened by a signed-in
   employee, an empty session on the server does not stop the browser from sending cookies.
 
