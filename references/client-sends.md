@@ -42,6 +42,18 @@ personal-link mailer inside a document package.
   Without UI (API, bots, AI): `SendService::request($ref, [...])` then
   `SendService::send()`; refusals are `SendException::$errors` by field.
 
+## One window sends once, and a document with channels of its own
+
+Verified in source on 2026-12-28 (`tests/send.php`, `cms-ai-service/tests/site-handover-stand.php`, a browser).
+
+- `SendOnce`: the window carries `send_key`, the key is written in the transaction of the message (`cms_comm_send_once`, unique by employee and key). A parallel repeat waits and gets the same message, so does a repeat
+  by another channel of the window; a refusal frees the key. After a lost answer the form says that the outcome is unknown, and pressing again is safe. A form without the key sends as before.
+- A sendable that may not go by every channel implements `SendWindowInterface`: its channels in order, why it cannot be sent now (asked at opening and before sending, may take seconds), a note for the employee, the address
+  to check and to copy when the client has no contact for any channel. The list is enforced by `SendService::send()`, not only by the window. The letter form does not go through `send()`: refuse in `createSendLink()` too,
+  under the key `to` for mail and `sendable` for others.
+- A source that makes no sense in «Прикрепить из…» implements `SendWindowOnlyInterface`.
+- «Sent» in a card is the state of the message (`statusName`), never the fact of pressing.
+
 ## Rules learned from the first implementation
 
 - Verified with `cms-communication` (2026-10-23), the test sample

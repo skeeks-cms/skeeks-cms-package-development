@@ -35,6 +35,14 @@ Verified in source on 2026-12-25: `skeeks/cms-ai-service` (`SiteTalk`, `SiteTalk
 - **A database error holds the words** in its message: `run()` writes only the class, the code and the line; the deal is made inside an outer transaction, because
   `CmsLeadService` writes the failed statement when it retries by itself.
 
+## Giving the ready site to the client
+
+Verified in source on 2026-12-28: `SiteHandovers`, `SiteHandover`, `TargetKind::open()`.
+
+- The row of the order (`cms_ai_site_order`) with `state = done` means that the site was made, not that it is ready. Ready is the brief `made`, the site on by the CRM's own data and, at the moment of sending, an answer 2xx.
+- Only an employee sends, by the common window (`client-sends.md`). Who and when is written on the row in the transaction of the message.
+- The service of a quick site has no term: do not name a date to the client until something counts it.
+
 ## Thinking with the person
 
 - An idea of the assistant is a wish, not a fact: `pages.ideas` after the person's own yes, `pages.refused` after his no. The model's word about the consent is checked against his message;
