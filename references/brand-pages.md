@@ -24,4 +24,7 @@ Read the package README first (blocks, scenes, demonstrations). Here is what a n
 - Heavy decoration (clips of the mascot) comes after `load`, when a scene asks for it, and never with `saveData` or reduced motion. The first picture is on the
   server's page with `fetchpriority`, it is what LCP measures.
 - A control that a script shows later (voice) needs its place from the start, or a centred first screen moves.
-- Works of a portfolio are signed as works of the studio beside every picture; lines of a talk near them are samples, not words of that client.
+- Works of a portfolio are signed as works of the studio beside every picture; no talk is invented near them.
+- Sound of a page (`window.sxSceneSound`): nothing sounds or is fetched before a click; `resume()` without one may never end, so it is raced with a timer and the
+  page goes on in text. One bus for everything: cutting it silences what is already scheduled. A page that opens a microphone tells the scene (`sx-voice`).
+  A recorded phrase is one file under a key; its length and loudness are measured, never written down, so a voice is changed by changing files.
