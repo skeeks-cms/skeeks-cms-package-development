@@ -39,6 +39,8 @@ Limits and tests are in the packages' `AGENTS.md`.
   commit, and the next save reads the former text; `together()` holds the locks of all the records until the commit and takes them in one order.
   It relies on several named locks of one connection: MySQL 5.7.5, MariaDB 10.0.2 and newer. Lock your own rows first in `$change`, read after that. Without a lock and after a deadlock it refuses (`busy`), it never goes on as a save does.
 - Revisions something still leads to: `siteRevisions.keepers['<code>'] = callable(int[] $ids): int[]`, those of them the limits must leave.
+- A package may keep one more attribute of a section: `siteRevisions.treeFields` (from 6.4.9.110). It is changed as a whole. What must be true before such
+  a value is put or returned is a callable of `siteRevisions.guards`: it is asked under the locks and refuses with an exception; ordinary saves are not asked.
 - A return: `restore($revision, $state, $confirm)`. With somebody else's later change it changes nothing and gives `later`; it
   goes on only with `$confirm` and the whole `revision` of that very answer: the number and the fingerprint must both be the present
   ones. The text alone is not enough, others may have changed it and put it back since; the bare number is not either. A piece

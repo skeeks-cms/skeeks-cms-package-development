@@ -52,6 +52,21 @@ Register the class name only, the package does not depend on `cms-site-blocks`:
 - Origins (`content_element:90`, or only the kind when the number reveals something) become `data-sx-item`. The attributes
   `data-sx-block`, `data-sx-list`, `data-sx-item` are set by the platform only and removed from everything an author writes.
 
+## A page made of sections
+
+Verified 2026-12-27 on a disposable stand (step Ш2-3б, part 1; unreleased). View `site-sections` of a section's page, tables `cms_site_section`,
+`cms_site_section_version` (immutable), `cms_site_section_order` (the last row is in force).
+
+- What is on the page now, or would be with drafts, is `section\PageState::of($treeId, $versions, $order)`. A draft reaches it only when passed.
+- A section is finished HTML: `html\SectionHtml` allows only what a browser reads exactly as written, so moving it never changes its neighbours. Proved by
+  random sections in a real browser, not by the rules alone. The output of blocks is checked again: templates promise nothing about pairs of tags.
+- `data-part` (the code) and `data-common` (the visitor's question) stand on the only outer element, or on a `<section>` around. The code is unique on the page
+  together with every `data-part` inside of sections; it is judged for the result of the whole change set.
+- The right to scripts is judged for the whole page: `PageSnapshot::added($before, $after)`. Code a visitor sees now may move between the text and sections;
+  hidden code and code of an untouched section lend nothing.
+- `description_full` of such a page stays and is not shown. Whoever reads it for others (a list, a search) asks `PageState::isPage($tree)` first.
+- A view of a section's page that works with any theme is brought by `components.skeeks.treeViews` (`skeeks/cms` AGENTS.md), not by a copy in themes.
+
 ## Change sets
 
 A set keeps drafts of templates, of texts of sections and records and of the header, footer and CSS of a theme; they are published
