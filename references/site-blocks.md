@@ -60,6 +60,9 @@ Register the class name only, the package does not depend on `cms-site-blocks`:
   invalidates after the event and once more on `Connection::EVENT_COMMIT_TRANSACTION`.
 - The console and the site have different file caches: what must be seen at once after a console command (the published version of a
   template) is read from the database, the rest waits for the period.
+- `updateAttributes()`, `updateAll()` and SQL raise no events: the block changes at the end of the period, or after
+  `TagDependency::invalidate(Yii::$app->cache, Yii::$app->skeeks->site->cacheTag)` (the button of the administration does the same).
+- A link field without a configured content type may lead anywhere: one content with access per record makes such blocks uncacheable. Set the type.
 - A menu caches its tree once and the HTML by the set of open items, not by the address of the page.
 - Smaller pictures differ between a phone and a computer (`seo.is_webp`, `seo.is_mobile_webp`): both belong to the key.
 
@@ -74,7 +77,10 @@ bundles registered so far: a file without `depends` is printed before the theme,
 ## FAQPage
 
 One FAQPage per page. `schema="faq"` collects questions of all blocks and prints one JSON-LD before `</body>`; it is skipped when the text of the
-page has its own `FAQPage`. The answer is the text the template shows, a question without an answer is left out. Theme templates that print
+page has its own `FAQPage`. A source gives a question and candidate answers per element
+(`ItemList::$questions`); the platform keeps the longest one found whole in the visible text of the rendered element, outside the question
+itself, and drops the question otherwise (`html\VisibleText`). Own markup is noticed in every trusted area of the page, in any order: the mark is
+kept in `View::$params`, because a page area without blocks creates no component. Theme templates that print
 `cmsFaqs` of a section have their own microdata: do not ask for both on one page.
 
 ## Batch addresses
