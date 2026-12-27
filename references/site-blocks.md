@@ -1,7 +1,7 @@
 # Live blocks in the text of a site (`skeeks/cms-site-blocks`)
 
 Verified 2026-12-27 on a disposable stand against the unreleased `skeeks/cms-site-blocks`, `skeeks/cms` after 6.4.9.107 and
-`skeeks/cms-theme-unify-v2` after 2.2.2.10 (steps Ш2-2а, Ш2-2б, Ш2-3а of `platform-plan/sites`), change sets also `skeeks/cms-mcp` after 1.0.34. The package's `AGENTS.md` owns its internals.
+`skeeks/cms-theme-unify-v2` after 2.2.2.10 (steps Ш2-2а, Ш2-2б, Ш2-3а, Ш2-3в of `platform-plan/sites`), change sets also `skeeks/cms-mcp` after 1.0.34. The package's `AGENTS.md` owns its internals.
 
 ## Trusted HTML: the only output point
 
@@ -71,10 +71,37 @@ Verified 2026-12-27 on a disposable stand (step Ш2-3б; unreleased). View `site
   controller and of the action. The restriction «only own» works then as well. The right to scripts is separate: `cmsSiteBlocks/script`.
 - A form that remembers the revision it has read answers a foreign edit with who and when and keeps what was typed; saving over it is a second, explicit step.
 
+## A page of a record
+
+Verified 2026-12-27 on a disposable stand (step Ш2-3в; unreleased). A template with `purpose=page` shows the whole page of a record between the header and the
+footer of the site: articles, dealers, works.
+
+- **The point of the core** is `components.skeeks.elementPages['<package>'] = callable(CmsContentElement): ?string`, asked by `ContentElementController::actionView()` after the
+  record, the access, the address, the counter and the metadata are done. A package decides none of these again. `null` or any exception is the page of the theme.
+- **Places** (`cms_site_view_place`): `page.content.<id>`, with the condition `tree` for a section. The nearest section above the record wins, then the whole
+  content, then the theme. The place is chosen before the state of its template: a template taken off in a section gives the page of the theme, not the
+  common template; the list of places, the check of a set and a return say so. An assigned template wins over a file of the theme and of the project.
+- `services\PlaceStore` is the only writer. What is in force stands in the row of the place, `cms_site_view_place_version` keeps the history and the row points to it. A place
+  prepared by a set is switched off and points nowhere, so a reader needs no history. Products have no such pages.
+- **Ready parts** `{% part "text" %}`, `{% part "breadcrumbs" %}`, `{% part "schema", type: "article" %}` exist only in the engine of pages. A name and
+  arguments are literals. The engine prints a random mark, the platform puts the HTML in afterwards: no template reads it, and blocks run only in the
+  template and in `Skeeks::trustedHtml()`.
+- **A page is finished HTML**, checked whole after substitution. A text of a record that forgot to close a tag is closed only when nothing is lost (`page\ClosedText` compares
+  the result with the source); otherwise this record keeps the page of the theme and the log names it. A fallback leaves no styles, scripts or markup: new
+  state of `SiteBlocks` that changes the output belongs to `remembered()`.
+- **`filter-<field>="same"`** of `content` takes the value of the same field of the open record. Values are resolved before the cache (`source\PageParams`), so the key holds
+  them and not the page. An empty field gives an empty block, never an unfiltered list; fields of a different kind or target are refused, options of a list are compared by
+  their text; a linked record closed to the visitor is the same as an empty field.
+- **Scripts** are judged by what appears: `PlaceStore::scripts()` before and after, for every place, with fragments and cards of its blocks. Switching a place off may
+  bring a script too, when the common template has one.
+- **Read nothing before the lock.** A `SELECT` inside of the transaction fixes the snapshot, and a foreign assignment made while waiting stays unseen. Found by real processes; a test
+  that only holds a lock did not notice.
+
 ## Change sets
 
 A set keeps drafts of templates, of texts of sections and records and of the header, footer and CSS of a theme; they are published
-and returned in one transaction (`changes\ChangeSets`). A new kind of a thing is a class of `changes\ItemKind`, not a new table.
+and returned in one transaction (`changes\ChangeSets`). A new kind of a thing is a class of `changes\ItemKind`, not a new table. A template and the place it is
+meant for are checked together, as they will be after the set (`SiteBlocks::withDrafts($views, $places)`).
 
 - A draft remembers the state it was made from. Anything changed on the site since is a refusal of the whole set with who and when.
 - The right is the one of the very thing (`cms.tree.write`…), asked when it is added, shown, previewed, published and returned.
