@@ -28,3 +28,8 @@ Read the package README first (blocks, scenes, demonstrations). Here is what a n
 - Sound of a page (`window.sxSceneSound`): nothing sounds or is fetched before a click; `resume()` without one may never end, so it is raced with a timer and the
   page goes on in text. One bus for everything: cutting it silences what is already scheduled. A page that opens a microphone tells the scene (`sx-voice`).
   A recorded phrase is one file under a key; its length and loudness are measured, never written down, so a voice is changed by changing files.
+- A character that follows the page (`Companion`): he rests only in empty boxes given by the page, in a corner when there is none; `absolute` while resting and `fixed` in flight, so he does not
+  tremble against scrolling. He is one real button moved to `body`; he speaks of a section once and after scrolling has stopped, and keeps silent under an open `dialog`.
+  Sound turned on in one block has a switch wherever the next one speaks.
+- A character seen through: one H.264 video of storeys (colour, opacity below it, variants of a small part such as the mouth) put together by a WebGL shader. It plays wherever
+  video plays, Safari included, and weighs less than a sheet of frames. Colour goes on beyond the edge, or compression leaves a dark rim. Playing refused, no WebGL — the still picture stays.

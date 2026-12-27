@@ -125,3 +125,9 @@ Verified 2026-12-26, branches `talk-first-step` (`Talk::ask/line/given`, `Client
 - The way and the words of a consent are written down by the site from its own settings; the browser only says that it was given and how it was asked. The two differ — the page is old: it is asked to refresh, or a consent nobody has given would be recorded.
 - The line stands where the button is, so that one is never seen without the other: beside it on a wide screen, above it on a phone. Under the button it was below the fold at 1440×900.
 - Only a page that shows the line may send at once (`open(text, from, {send: true})`). A button elsewhere on the page opens the window and sends nothing.
+
+## A character of the site in the window
+
+`TalkWidget::$helper` (name, figure, avatar) is empty by default and the window is then the same as before. The window tells what the assistant is doing (`sx-talk-helper`: idle, listen,
+think, speak, glad, hidden) and moves the figure between the beginning and the bar; the picture, its motion and its loading are the site's. The figure is hidden from a screen reader,
+the states it shows are already told by the window's own status line.
