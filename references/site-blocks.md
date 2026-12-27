@@ -66,15 +66,19 @@ and returned in one transaction (`changes\ChangeSets`). A new kind of a thing is
 
 ## A page with drafts
 
-Never put a draft into a loaded record: a handler of a show may save it. The preview writes drafts into the database inside of an XA
-transaction and shows the page by the usual code:
+A draft may be put into a loaded record only while nobody can save it. The preview makes the database read-only for its request
+(`preview\ReadOnlyDatabase`), then substitutes texts on `EVENT_AFTER_FIND` (`preview\Drafts`) and editions in `ViewStore`:
 
-- inside of `XA START` the server itself refuses `COMMIT` and everything that commits silently (`CREATE TABLE`, `TRUNCATE`); savepoints
-  work, so nested transactions of Yii do. A lost connection rolls it back, because it was never prepared;
-- the connection is closed last, after every shutdown handler: an earlier rollback would let a handler save a record that still
-  holds the draft. A new connection within the request is refused for the same reason;
-- the request has its own cache and session, no login, no cookies, and answers `no-store`; styles of a draft go into the page, not into a file;
-- before `EVENT_BEFORE_REQUEST` the theme record may be read already: its settings are set again on `beforeRender` of the theme.
+- `SET SESSION TRANSACTION READ ONLY` on every connection right after it opens (`Connection::EVENT_AFTER_OPEN`), and the result is read
+  back. The server then refuses `UPDATE`, `CREATE TABLE`, MyISAM and `SELECT … FOR UPDATE` alike, inside of a transaction and without
+  one. No row is locked, so saves of the site do not wait for a preview;
+- not for a persistent connection: the next visitor would get the ban. An explicit `START TRANSACTION READ WRITE` lifts it;
+- a command class that skips writes only keeps the page from falling, it is not the protection;
+- a text read as an array and not as a model gets no draft by itself;
+- the request has its own cache and session, no login, no cookies, and answers `no-store`; styles of a draft go into the page, not into a
+  file; mail of Yii and jobs of `yii2-queue` are stopped, direct calls to other services are not;
+- the history of texts is off: its named lock would make a real save wait;
+- the theme record may be read before `EVENT_BEFORE_REQUEST`: its settings are set again on `beforeRender` of the theme.
 
 ## Cache of rendered data
 
