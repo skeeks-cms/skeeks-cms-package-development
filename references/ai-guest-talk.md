@@ -41,7 +41,10 @@ Verified in source on 2026-12-28: `SiteHandovers`, `SiteHandover`, `TargetKind::
 
 - The row of the order (`cms_ai_site_order`) with `state = done` means that the site was made, not that it is ready. Ready is the brief `made`, the site on by the CRM's own data and, at the moment of sending, an answer 2xx.
 - Only an employee sends, by the common window (`client-sends.md`). Who and when is written on the row in the transaction of the message.
-- The service of a quick site has no term: do not name a date to the client until something counts it.
+- A date told to a client is the date of the service: `SiteHandoverTerm` puts the promised day into `cms_deal.end_at` only when the message is `sent` or an employee confirms, once, and never over a term, bill or payment that is there.
+  A text with another date is refused.
+- What the term does belongs to the hosting (`HostingLifecycleJobHandler`): the site is switched off after `end_at` and on again only when `end_at` is ahead — an emptied term does not switch it on. A paid bill moves no term. Nothing deletes a
+  switched-off site and nobody is warned beforehand (2026-12-28).
 
 ## Thinking with the person
 
