@@ -1,8 +1,8 @@
 # History of site texts: pieces, revisions, a return
 
-Verified 2026-12-26 against `skeeks/cms` (`revision\Revisions`, `HasRevisionsTrait`, `TextPatch`, `models\CmsSiteRevision`;
+Verified 2026-12-27 against `skeeks/cms` 6.4.9.108 (6.4.9.107 could lose a former text; `revision\Revisions`, `HasRevisionsTrait`, `TextPatch`, `models\CmsSiteRevision`;
 `tests/text-patch.php`, `site-revisions-stand.php`, `site-revisions-race.php`, `site-revision-migration-db.php`) and
-`skeeks/cms-mcp` (`CmsRevisionService`, `RevisionToolProvider`; `tests/html-patch.php`, `content-create.php`), PHP 8.1 and 8.2.
+`skeeks/cms-mcp` 1.0.34 (`CmsRevisionService`, `RevisionToolProvider`; `tests/html-patch.php`, `content-create.php`), PHP 8.1 and 8.2.
 Limits and tests are in the packages' `AGENTS.md`.
 
 ## What is kept
