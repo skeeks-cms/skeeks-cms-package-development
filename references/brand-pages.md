@@ -33,3 +33,7 @@ Read the package README first (blocks, scenes, demonstrations). Here is what a n
   Sound turned on in one block has a switch wherever the next one speaks.
 - A character seen through: one H.264 video of storeys (colour, opacity below it, variants of a small part such as the mouth) put together by a WebGL shader. It plays wherever
   video plays, Safari included, and weighs less than a sheet of frames. Colour goes on beyond the edge, or compression leaves a dark rim. Playing refused, no WebGL — the still picture stays.
+
+## The mascot in his own place
+
+Verified 2026-12-27 (`skeeks-brand` `MascotSay`, `StepTrack::$now`). `MascotSay` says phrases where he stands and starts only by a call of the page; a page script must look for `window.sxMascotSay` when the event comes, not when it loads: its asset may be registered later. The choice of the sound is one for the page (`sx-scene-sound`, local storage). `StepTrack` with `now` is a still line for windows: the wave of the cards stops while a `dialog` is open.

@@ -131,3 +131,13 @@ Verified 2026-12-26, branches `talk-first-step` (`Talk::ask/line/given`, `Client
 `TalkWidget::$helper` (name, figure, avatar) is empty by default and the window is then the same as before. The window tells what the assistant is doing (`sx-talk-helper`: idle, listen,
 think, speak, glad, hidden) and moves the figure between the beginning and the bar; the picture, its motion and its loading are the site's. The figure is hidden from a screen reader,
 the states it shows are already told by the window's own status line.
+
+## After the brief: a bot link is a key to the deal
+
+Verified 2026-12-27, branches `talk-thanks` (`SiteTalkAfter`, `chat\Invitations`; suites `site-talk-after-http`, `talk-thanks.py`, Chrome and Firefox).
+
+- The site makes the links once, after the deal is committed, and keeps them sealed with the key of the talk; a repeat of `send` or `state` makes no new keys. No messenger, no bot or a failure means no button, never a refused request.
+- The page has the link only during the press: `href` holds the bare address of the bot, the QR code is a canvas, events and storages carry names only. Counters of outbound clicks and session recorders read `href`.
+- A link may be passed on: the greeting of the bot says nothing of the record. The second person who opens it gets nothing.
+- The key of the talk outlives the sending by a day. New words typed after it need that key dropped first, or they come to the talk that has been sent.
+- The window gives a place (`thanks`) and an event (`sx-talk-thanks`); the figure, the voice and the way of the site are the site's.
