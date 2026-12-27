@@ -542,8 +542,13 @@ a package for element and section pages that a theme overrides, read
 [site-themes.md](references/site-themes.md).
 
 For live data in the text of pages (`<sx-block>`, `skeeks/cms-site-blocks`), the output point of trusted HTML
-`Skeeks::trustedHtml()` that theme and project templates call, and a data source of a package, read
-[site-blocks.md](references/site-blocks.md).
+`Skeeks::trustedHtml()` that theme and project templates call, a data source of a package, change sets of a site (drafts published and
+returned together, `change_set_id`) and a page shown with drafts, read [site-blocks.md](references/site-blocks.md).
+
+For the history of texts of sections, records and themes (`siteRevisions`),
+changing a piece of a text, returning a former one over later changes and the
+64 KB of theme settings, read
+[site-revisions.md](references/site-revisions.md).
 
 For link previews in messengers and social networks (the generated og:image
 card of pages without their own picture, its cache and the site style), read
