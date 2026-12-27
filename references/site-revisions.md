@@ -33,6 +33,11 @@ Limits and tests are in the packages' `AGENTS.md`.
   piece in the text of that moment, so changes of others beside it stay. A refusal is `RevisionException` with `reason`.
 - `state($record)` gives `[field => ['revision' => '12-9f8e…', 'number' => 12]]`. The second half is a fingerprint of the text,
   so a change past the history is noticed as well; a bare number is accepted too.
+- A whole text in place of the one that was read: `set($record, $field, $value, $state)`; `null` takes a setting of a theme away.
+- Several texts together (after 6.4.9.108): `together($records, $change)`. A named lock taken inside of somebody's transaction is given back before the
+  commit, and the next save reads the former text; `together()` holds the locks of all the records until the commit and takes them in one order.
+  It relies on several named locks of one connection: MySQL 5.7.5, MariaDB 10.0.2 and newer. Lock your own rows first in `$change`, read after that.
+- Revisions something still leads to: `siteRevisions.keepers['<code>'] = callable(int[] $ids): int[]`, those of them the limits must leave.
 - A return: `restore($revision, $state, $confirm)`. With somebody else's later change it changes nothing and gives `later`; it
   goes on only with `$confirm` and the whole `revision` of that very answer: the number and the fingerprint must both be the present
   ones. The text alone is not enough, others may have changed it and put it back since; the bare number is not either. A piece

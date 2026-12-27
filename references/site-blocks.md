@@ -1,7 +1,7 @@
 # Live blocks in the text of a site (`skeeks/cms-site-blocks`)
 
 Verified 2026-12-27 on a disposable stand against the unreleased `skeeks/cms-site-blocks`, `skeeks/cms` after 6.4.9.107 and
-`skeeks/cms-theme-unify-v2` after 2.2.2.10 (steps Ш2-2а, Ш2-2б of `platform-plan/sites`). The package's `AGENTS.md` owns its internals.
+`skeeks/cms-theme-unify-v2` after 2.2.2.10 (steps Ш2-2а, Ш2-2б, part 1 of Ш2-3а of `platform-plan/sites`), change sets also `skeeks/cms-mcp` after 1.0.34. The package's `AGENTS.md` owns its internals.
 
 ## Trusted HTML: the only output point
 
@@ -51,6 +51,30 @@ Register the class name only, the package does not depend on `cms-site-blocks`:
 - Attribute names of HTML come in lower case: compare codes from them without case.
 - Origins (`content_element:90`, or only the kind when the number reveals something) become `data-sx-item`. The attributes
   `data-sx-block`, `data-sx-list`, `data-sx-item` are set by the platform only and removed from everything an author writes.
+
+## Change sets
+
+A set keeps drafts of templates, of texts of sections and records and of the header, footer and CSS of a theme; they are published
+and returned in one transaction (`changes\ChangeSets`). A new kind of a thing is a class of `changes\ItemKind`, not a new table.
+
+- A draft remembers the state it was made from. Anything changed on the site since is a refusal of the whole set with who and when.
+- The right is the one of the very thing (`cms.tree.write`…), asked when it is added, shown, previewed, published and returned.
+- `change_set_id` in a call of the API means «only the draft». `skeeks/cms-mcp` checks it for every tool before it runs: a tool whose
+  schema does not name it refuses. Your own tool that honours drafts names `change_set_id` in its schema; otherwise do nothing.
+- A tool of `cms-mcp` gets drafts through `params['cmsMcp']['changeSets']` (`tools\ChangeSetsInterface`), without a dependency.
+- Whatever a published set can bring back is kept from the limits of the history by `siteRevisions.keepers`.
+
+## A page with drafts
+
+Never put a draft into a loaded record: a handler of a show may save it. The preview writes drafts into the database inside of an XA
+transaction and shows the page by the usual code:
+
+- inside of `XA START` the server itself refuses `COMMIT` and everything that commits silently (`CREATE TABLE`, `TRUNCATE`); savepoints
+  work, so nested transactions of Yii do. A lost connection rolls it back, because it was never prepared;
+- the connection is closed last, after every shutdown handler: an earlier rollback would let a handler save a record that still
+  holds the draft. A new connection within the request is refused for the same reason;
+- the request has its own cache and session, no login, no cookies, and answers `no-store`; styles of a draft go into the page, not into a file;
+- before `EVENT_BEFORE_REQUEST` the theme record may be read already: its settings are set again on `beforeRender` of the theme.
 
 ## Cache of rendered data
 
