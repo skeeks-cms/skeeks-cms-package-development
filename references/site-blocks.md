@@ -54,7 +54,7 @@ Register the class name only, the package does not depend on `cms-site-blocks`:
 
 ## A page made of sections
 
-Verified 2026-12-27 on a disposable stand (step Ш2-3б, part 1; unreleased). View `site-sections` of a section's page, tables `cms_site_section`,
+Verified 2026-12-27 on a disposable stand (step Ш2-3б; unreleased). View `site-sections` of a section's page, tables `cms_site_section`,
 `cms_site_section_version` (immutable), `cms_site_section_order` (the last row is in force).
 
 - What is on the page now, or would be with drafts, is `section\PageState::of($treeId, $versions, $order)`. A draft reaches it only when passed.
@@ -65,7 +65,11 @@ Verified 2026-12-27 on a disposable stand (step Ш2-3б, part 1; unreleased). Vi
 - The right to scripts is judged for the whole page: `PageSnapshot::added($before, $after)`. Code a visitor sees now may move between the text and sections;
   hidden code and code of an untouched section lend nothing.
 - `description_full` of such a page stays and is not shown. Whoever reads it for others (a list, a search) asks `PageState::isPage($tree)` first.
-- A view of a section's page that works with any theme is brought by `components.skeeks.treeViews` (`skeeks/cms` AGENTS.md), not by a copy in themes.
+- A view of a section's page that works with any theme is brought by `components.skeeks.treeViews`, a tab of the card of a section by `treeActions`, own text in the
+  search of the list of sections by `treeSearch`, own data of a copied section by `Tree::EVENT_COPY` (all in `skeeks/cms` AGENTS.md), not by a copy in themes.
+- An own screen for a thing that belongs to a section asks the right to that very section: the `update` action of `admin-tree` with the model set, `isAllow` of the
+  controller and of the action. The restriction «only own» works then as well. The right to scripts is separate: `cmsSiteBlocks/script`.
+- A form that remembers the revision it has read answers a foreign edit with who and when and keeps what was typed; saving over it is a second, explicit step.
 
 ## Change sets
 

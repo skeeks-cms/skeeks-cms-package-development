@@ -84,3 +84,10 @@ heading. It keeps the search response HTTP 200 and existing noindex. The catalog
 and active sections are resolved per site, never hard-coded by the consuming theme.
 The semantic `--sx-search-accent` variable lets projects assign their action color.
 The adapter checks that the new empty view exists before rendering it, so a theme update with an older optional cms-search package retains its existing output.
+
+A package that shows sections from its own tables gives their text through
+`params['cmsSearch']['pageTexts']` (`services\PageTextInterface`, a query of
+`tree_id` and `text`). The conditions of visibility, dates included, stand in
+that query: nothing is recalculated when a day changes. The group is `pages`.
+`ResultController` adds it for a theme that lists records only; a theme that
+prints `views/result/groups` needs no change.
