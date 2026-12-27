@@ -1,7 +1,7 @@
 # Live blocks in the text of a site (`skeeks/cms-site-blocks`)
 
 Verified 2026-12-27 on a disposable stand against the unreleased `skeeks/cms-site-blocks`, `skeeks/cms` after 6.4.9.107 and
-`skeeks/cms-theme-unify-v2` after 2.2.2.10 (steps Ш2-2а, Ш2-2б, part 1 of Ш2-3а of `platform-plan/sites`), change sets also `skeeks/cms-mcp` after 1.0.34. The package's `AGENTS.md` owns its internals.
+`skeeks/cms-theme-unify-v2` after 2.2.2.10 (steps Ш2-2а, Ш2-2б, Ш2-3а of `platform-plan/sites`), change sets also `skeeks/cms-mcp` after 1.0.34. The package's `AGENTS.md` owns its internals.
 
 ## Trusted HTML: the only output point
 
@@ -79,6 +79,25 @@ A draft may be put into a loaded record only while nobody can save it. The previ
   file; mail of Yii and jobs of `yii2-queue` are stopped, direct calls to other services are not;
 - the history of texts is off: its named lock would make a real save wait;
 - the theme record may be read before `EVENT_BEFORE_REQUEST`: its settings are set again on `beforeRender` of the theme.
+
+## Scripts and the right to them
+
+- One file per page made of published editions: the shared script, then those of fragments and templates that were shown. How it
+  reaches the page is the site's choice: `params['siteBlocks']['scriptOutput']`, a class of `js\ScriptOutput`. A site with rules of its
+  own names it (`js\PageMark` prints the mark of quick sites). A wrong class means no scripts, never the ordinary way.
+- `cms.view.script` is asked when something executable appears that is not there now: when a draft is saved, a set is published or
+  returned, an edition is put on the site. `security\Executable::added($before, $after)` compares pieces with what they stand inside of:
+  an edit beside a script needs no right, a wrapper that wakes dormant code does. Whatever the parser does not read exactly as a
+  browser does counts as executable. The former tools without a change set are not limited.
+- A set with a new script is previewed in the browser's sandbox without `allow-same-origin`: the link may be opened by a signed-in
+  employee, an empty session on the server does not stop the browser from sending cookies.
+
+## Names of the palette
+
+Templates that must outlive a theme use only `--site-color-primary`, `--site-color-secondary`, `--site-color-text`, `--site-color-bg`,
+`--site-color-bg-alt`, `--site-font-heading`, `--site-font-text`, `--site-radius`, `--site-space`, `--site-width`. The names are a contract: a new theme
+gives the same ones (`theme\Palette::VARIABLES` maps them to the settings of the present theme). `--sx-color-*` belongs to the administration.
+The file of a theme's compiled CSS is common to all visitors, so a theme that writes one offers `inlineTemplateCss()` for a preview.
 
 ## Cache of rendered data
 
