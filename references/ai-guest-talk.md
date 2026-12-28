@@ -1,7 +1,9 @@
 # A talk with a guest before the sign-in
 
+Since 2026-12-28 the CRM side of this is the closed package `skeeks/cms-skeeks-site`, installed on skeeks.com only ([ai-extensions.md](ai-extensions.md)); classes `Site*` named below are there.
+
 Verified in source on 2026-12-25: `skeeks/cms-ai-service` (`SiteTalk`, `SiteTalkRules`, `SiteContacts`), `skeeks-ai-runner` (`talk.mjs`),
-`skeeks/cms-ai-client` (`talk/`, `TalkController`). The design is `cms-ai-service/docs/site-talk.md`, fields are in its `docs/client-api.md`.
+`skeeks/cms-ai-client` (`talk/`, `TalkController`). The design is `cms-skeeks-site/docs/site-talk.md`, fields are in its `docs/client-api.md`.
 
 ## Borders
 
@@ -69,7 +71,7 @@ Verified on 2026-12-28 (`cms-ai-service` `SiteLife`, `SitePaid`, `SiteRemoval`; 
   the delivery), and a mark on the bills paid before it appeared, or the first pass renews them backwards.
 - The term is counted from the day of the payment (`shop_bill.paid_at`), not from the day the CRM has learned of it: from the end of the term when it was not over that day, else from the payment.
 - The price of a period is in the service (`cms_deal.amount`): a bill of its multiple is so many periods, a smaller one and any bill of a service without a price renew nothing and tell the employee. The service of a site made by a request is
-  created with `SiteOrders::PRICE` (or params `cmsAi.client.siteOrder.price`), the only place of the CRM; nothing writes the price afterwards but a person. A price starts nothing by itself: no code of the CRM makes bills, sends reminders or
+  created with the price of the project (params `skeeksSite.price`, or `cmsAi.client.siteOrder.price` of the server above it); the code has no figure, and without one the card says so before anything is pressed; nothing writes the price afterwards but a person. A price starts nothing by itself: no code of the CRM makes bills, sends reminders or
   switches services off by `amount`.
 - The same number is promised by the page of the site (`Offer::YEAR` of skeeks-site-portal, another installation): change both together. The page sends its terms with every talk, and `SiteOrders::differs()` writes a warning when the prices part.
 - `paid_at` taken off never shortens a term or switches a site off: the employee is told. A refund is an outgoing payment (`is_debit = 0`) and leaves the bill paid. A bill our own contractor pays may be tied to a service too: it is not the client's money.

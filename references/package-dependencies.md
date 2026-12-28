@@ -110,3 +110,10 @@ expect, verified in the sources:
   installed again. Reinstallation must therefore work with the package's old
   tables and rows in place (idempotent installers and migrations already in
   history).
+
+## One key of params in one file
+
+`yiisoft/config` merges arrays of a params group from several files of the project, but the same scalar key in two of them (`config/common/params.php` and a server file such as
+`params-prod.php`, or a file it includes) is not «the later one wins»: it stops the assembly with «Duplicate key … while building "params-web-prod"», and the whole site is down.
+So a value given in the repository is not repeated on the server; a package that lets a server differ reads another key for that and says which one is above (verified 2026-12-28
+on the assembly of skeeks.com with `ENV=prod`; `skeeksSite.price` and `cmsAi.client.siteOrder.price` of `cms-skeeks-site`).
