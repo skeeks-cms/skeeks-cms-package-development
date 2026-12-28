@@ -1,6 +1,6 @@
 # A package that extends SkeekS AI
 
-Verified 2026-12-28, branches `site-split`: `cms-ai-service` (`Extension`, `RunWork`; `tests/extension-stand.php`), `cms-ai` (`PanelController`, `CardBlock`,
+Verified 2026-12-28, released as `cms-ai-service` 1.32.0, `cms-ai` 1.11.0, `cms-skeeks-site` 1.0.0: `cms-ai-service` (`Extension`, `RunWork`; `tests/extension-stand.php`), `cms-ai` (`PanelController`, `CardBlock`,
 `PanelBootstrap`), and the first package made this way, `cms-skeeks-site` (closed, on skeeks.com only). Methods and params — README of `cms-ai-service`, «Расширения».
 
 ## The border
