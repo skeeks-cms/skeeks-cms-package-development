@@ -5,8 +5,9 @@ Verified 2026-12-28, branches `site-split`: `cms-ai-service` (`Extension`, `RunW
 
 ## The border
 
-- `cms-ai-service`, `cms-ai` and `cms-ai-client` are installed by clients: no product of the studio, no price, no name of it, no table of it. What only skeeks.com
-  needs is a package of its own that depends on them, never the other way round.
+- A site of a client gets `cms-ai-client` only (the owner, 2026-12-28). `cms-ai-service` (accounts, units, chats, runs) and `cms-ai` (the window of an employee) are the
+  service and live on skeeks.com; selling units is what the service is for and stays in it. Another product of the studio, with its price, name and tables, is a package of
+  its own that depends on them, never the other way round.
 - The package names its class in `cmsAiExtensions.kinds` of its config, as with kinds of sites (`cmsAiTargets.kinds`) and links. The common code asks all of them
   (`Extension::any`, `first`, `merged`) and never knows who has answered.
 - A place that is missing is added as a method with a neutral answer, not as a condition on somebody's data. Both sides are checked: `extension-stand` without
