@@ -81,6 +81,9 @@ A subscription is the studio's own: other people's orders go by a key. `cmsAi.cl
 - A supplier may take a picture for a model without sight and put a line in its place, without an error; the model then describes what it has not seen. The service
   sends a chat with the person's picture to the seeing model of the same engine (`pictures` of the row, `ClientModels::forFiles`), and all later orders of the chat too.
   The executor tells such a model so and takes pictures out of tool results (`src/folder/sight.mjs`): screenshots never reach the service's choice.
+- One generator of the executor draws for every engine; the built-in means of the engines are off (Codex `image_generation = false`, `agy` by the hook, Claude Code has
+  none). What a run of a client may draw is told at its start (`ClientPictures` → `agentStart.pictures {left, why}`): the least of his units, his day, the day of all
+  clients and the share of the studio's connection left to them. An order is taken with any balance above zero, so without it a picture made a debt.
 - The limit of a day in money (`ClientSpend`) counts what is spent and an estimate for every run still working, and is asked before a newcomer's gift is made. A
   balance check closes nothing by itself; for clients «the supplier takes no requests» refuses an order before it is written.
 
