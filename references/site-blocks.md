@@ -97,6 +97,27 @@ footer of the site: articles, dealers, works.
 - **Read nothing before the lock.** A `SELECT` inside of the transaction fixes the snapshot, and a foreign assignment made while waiting stays unseen. Found by real processes; a test
   that only holds a lock did not notice.
 
+## The header and the footer
+
+Verified 2026-12-28 on a disposable stand (step Ш2-3г; unreleased): `skeeks/cms` after 6.4.9.111, `skeeks/cms-theme-unify-v2` after 2.2.2.11. Templates with
+`purpose=header` and `purpose=footer`; without a template the theme prints its own, byte for byte as before.
+
+- **The point of the core** is `components.skeeks.siteAreas['<package>'] = callable(string $area): ?string`, asked by the first line of `views/header.php` and `views/footer.php` of the theme,
+  before its settings, `custom` included. `null`, a blank answer and an exception are the header of the theme. A project with its own `header.php` keeps it until the file asks
+  `Skeeks::siteArea()` the same way; the API says so when a template is assigned (`PlaceStore::projectFile()` reads files of the theme of the site, not of the current one).
+- **A site without such a template pays nothing**: whether there is any place is remembered by the cache, no query and no component. A new point asked on every page does the same.
+- **Places** are `header` and `footer`, the condition is empty or `tree`. The nearest section above wins, then the site. A search, a login, a cabinet and an error page have no section.
+- **Limits of their own** (`areaLimits`), apart from the page and from each other: a long page must not leave the site without a header. A limit hit by a block cancels the whole header, any other
+  error of a block is its fallback. A failed header leaves no trace: new state that changes the output belongs to `remembered()` and to the swap of `showArea()`.
+- **The ready header is never cached whole**: the login is in it. Blocks and the menu of the phone are.
+- **Ready parts** `search`, `login`, `mobile-menu` live in the tag `AreaPartTag`; what stands where is decided by the class of the tag, and `sample()` lets the check see the markup. Class names
+  `sx-part-…` are a contract with authors and never change. Everything a part takes from data goes through `AreaPart::encode()`.
+- **What a place hides counts.** Under a template lies `header_custom_html` of the theme. Switching the place off, a return or a section may bring its script to the visitor, so
+  `PlaceStore::scripts()` counts executable pieces of that HTML where no template works, and a set that edits this HTML too is judged by its future text.
+- **Data of the site for a template come from the record of its theme** (`theme\SiteTheme`), never from `Yii::$app->view->theme`: in the administration, the API and the console that is another theme or none.
+  A default of a theme is not a choice of the client: the logo of SkeekS saved by the form of settings means «no logo».
+- A note next to the choice of the header in the settings of a theme: `components.skeeks.siteAreaNotes['<package>']`.
+
 ## Change sets
 
 A set keeps drafts of templates, of texts of sections and records and of the header, footer and CSS of a theme; they are published
@@ -124,6 +145,8 @@ A draft may be put into a loaded record only while nobody can save it. The previ
 - the request has its own cache and session, no login, no cookies, and answers `no-store`; styles of a draft go into the page, not into a
   file; mail of Yii and jobs of `yii2-queue` are stopped, direct calls to other services are not;
 - the history of texts is off: its named lock would make a real save wait;
+- what other code calls stays an object. `seo->canUrl` is replaced by a silent one, not by `false`: lists with filters name their parameters to it, and the catalogue of a shop answered 500;
+- any page of the site can be signed (`cms_change_set_preview` with `url`), the visitor there is always a guest;
 - the theme record may be read before `EVENT_BEFORE_REQUEST`: its settings are set again on `beforeRender` of the theme.
 
 ## Scripts and the right to them
