@@ -71,6 +71,9 @@ same parameter. There are no templates, fields, `min-items` and places.
 - They are built from the records of the list, with no second query; `limit` may be up to 200 with them, 60 otherwise.
 - The contract with authors: classes `sx-part-map`, `sx-part-choices`, `sx-part-choices__button`, the variable `--sx-map-height`, attributes `data-sx-hidden` and `data-sx-marked`, the event `sx:block:update` on the root of the block
   (`detail.shown` — ids of visible records). A script that depends on the visible cards listens to that event.
+- A script of the platform hides an element by its own inline `display: none !important` and gives the former `style` back exactly: a rule in a stylesheet loses to the CSS of the author.
+- A map without a visible point takes no space; on its return the service is told the new size (`map.container.fitToViewport()`). The points of `contacts` have no record id (`null`): one card stands for all addresses.
+- A script of a template finds its elements by an explicit mark of its own wrapper and is safe to run twice: the same text may stand on a page under two template codes.
 - A key of an outside service never goes into the HTML of a block: that HTML is cached and returned by the API. It is put into the page at every render.
 - An outside service is loaded when the visitor scrolls to it; without it the list stays and no empty box is left. On quick sites it is off (`params['siteBlocks']['maps']`).
 - Ready templates are in `examples/` of the package; a saved copy belongs to the site and is never updated.
