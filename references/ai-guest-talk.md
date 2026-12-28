@@ -53,6 +53,10 @@ Verified on 2026-12-28 (`cms-ai-service` `SiteLife`, `SitePaid`, `SiteRemoval`; 
 - A subscriber of `PaymentAllocator` events needs three things: a row unique by bill and service written in the transaction of the change (the events may repeat), a periodic look over the bills (an event dies with its process between the commit and
   the delivery), and a mark on the bills paid before it appeared, or the first pass renews them backwards.
 - The term is counted from the day of the payment (`shop_bill.paid_at`), not from the day the CRM has learned of it: from the end of the term when it was not over that day, else from the payment.
+- The price of a period is in the service (`cms_deal.amount`): a bill of its multiple is so many periods, a smaller one and any bill of a service without a price renew nothing and tell the employee. The service of a site made by a request is
+  created with `SiteOrders::PRICE` (or params `cmsAi.client.siteOrder.price`), the only place of the CRM; nothing writes the price afterwards but a person. A price starts nothing by itself: no code of the CRM makes bills, sends reminders or
+  switches services off by `amount`.
+- The same number is promised by the page of the site (`Offer::YEAR` of skeeks-site-portal, another installation): change both together. The page sends its terms with every talk, and `SiteOrders::differs()` writes a warning when the prices part.
 - `paid_at` taken off never shortens a term or switches a site off: the employee is told. A refund is an outgoing payment (`is_debit = 0`) and leaves the bill paid. A bill our own contractor pays may be tied to a service too: it is not the client's money.
 - A notice of a term is keyed by the end it is about. When the end changes, the unread rows are marked read: a delivery that waits for the morning asks the row again and does not go.
 - A notice needs a chain of recipients that ends with the administrators; an employee who works no more is passed over.
