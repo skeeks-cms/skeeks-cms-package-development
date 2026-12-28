@@ -47,7 +47,7 @@ Register the class name only, the package does not depend on `cms-site-blocks`:
   a template passes at most two links. `cache()` includes the tags of linked records (`ContentRecords::tags()`), and is `null` when a linked
   content checks access per record.
 - Data that change by themselves (publication dates) are reported in `ItemList::$until`.
-- Equal values of a sort are ordered by id, otherwise paging repeats and loses elements.
+- Equal values of a sort are ordered by id, otherwise paging repeats and loses elements. Records of one date are ordered by their priority first.
 - Attribute names of HTML come in lower case: compare codes from them without case.
 - Origins (`content_element:90`, or only the kind when the number reveals something) become `data-sx-item`. The attributes
   `data-sx-block`, `data-sx-list`, `data-sx-item` are set by the platform only and removed from everything an author writes.
@@ -135,7 +135,11 @@ Verified 2026-12-28 on a disposable stand (step Ш2-3г): `skeeks/cms` 6.4.9.112
 - **Places** are `header` and `footer`, the condition is empty or `tree`. The nearest section above wins, then the site. A search, a login, a cabinet and an error page have no section.
 - **Limits of their own** (`areaLimits`), apart from the page and from each other: a long page must not leave the site without a header. A limit hit by a block cancels the whole header, any other
   error of a block is its fallback. A failed header leaves no trace: new state that changes the output belongs to `remembered()` and to the swap of `showArea()`.
-- **The ready header is never cached whole**: the login is in it. Blocks and the menu of the phone are.
+- **The assembled header is cached in pieces with places between them** (`page/AreaCache`, `page/AreaTrace`). Search, login, the menu of the phone, forms and every block that is not proved to be safe stay places and run on each request: a block
+  of another package's source, with `current`, `same`, `from`, `until`, with `page` or `section` in its template, with a map or choices, without `view`, with an error, or whose source returns `null` from `cache()`. From the cache the template engine
+  is not loaded, and the header, the footer and the text of the page cost one query together.
+- **A new dependency of the output goes into the key or makes the block a place.** Tags are taken before the block reads its own cache; the header lives no longer than any of its pieces. Every such change is covered by `tests/stand/kept.php`:
+  the answer from the cache is compared with the answer of an empty cache over mixed pages, visitors, languages, hosts and sites.
 - **Ready parts** `search`, `login`, `mobile-menu` live in the tag `AreaPartTag`; what stands where is decided by the class of the tag, and `sample()` lets the check see the markup. Class names
   `sx-part-…` are a contract with authors and never change. Everything a part takes from data goes through `AreaPart::encode()`.
 - **What a place hides counts.** Under a template lies `header_custom_html` of the theme. Switching the place off, a return or a section may bring its script to the visitor, so
@@ -214,7 +218,11 @@ The file of a theme's compiled CSS is common to all visitors, so a theme that wr
 - `updateAttributes()`, `updateAll()` and SQL raise no events: the block changes at the end of the period, or after
   `TagDependency::invalidate(Yii::$app->cache, Yii::$app->skeeks->site->cacheTag)` (the button of the administration does the same).
 - A link field without a configured content type may lead anywhere: one content with access per record makes such blocks uncacheable. Set the type.
-- A menu caches its tree once and the HTML by the set of open items, not by the address of the page.
+- A menu caches its tree once and the HTML by the set of open items, not by the address of the page. A template that names neither `active` nor `open` has one copy for all pages.
+- `menu` takes its first level from `root` or from `items="catalog|uslugi/seo"`, never both. A switched-off or deleted section leaves the menu with a notice; before publication an unknown one is an error (`CheckedParams`), a switched-off one a warning.
+- A short name for menus is an ordinary property of the section type (`cms_tree_type_property_create` in `cms-mcp`), read as `item.props.short_name`. Such a property has no site: it belongs to the whole installation.
+- `{{ total }}` is the number of matching records, `{{ count }}` of the shown ones. A wrapper with a number and without `{{ items }}` loads no records: the source counts them (`CountedSource`).
+- `contacts`: `phones[].text` is the number for people, `hours` and `hours_full` the working time as one line, on the site and on each address. `value`, `url` and `schedule` keep their meaning.
 - Smaller pictures differ between a phone and a computer (`seo.is_webp`, `seo.is_mobile_webp`): both belong to the key.
 
 ## CSS of a site written by its editor
