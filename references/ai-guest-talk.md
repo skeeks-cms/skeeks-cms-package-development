@@ -44,6 +44,35 @@ Verified in source on 2026-12-27: `SiteTalkRules` (`helper`, `untrue`, `greeted`
 - The page greets and introduces, the talk does not do it again. The studio speaks as «мы»; people are named only when asked, and then the answer is the truth even if the model dodges.
 - A check of an untrue promise needs samples in both directions: the site's own terms («готовый сайт работает бесплатно») and the person's business («заказ за 10 минут») must pass.
 
+## Giving the ready site to the client
+
+Verified in source on 2026-12-28: `SiteHandovers`, `SiteHandover`, `TargetKind::open()`.
+
+- The row of the order (`cms_ai_site_order`) with `state = done` means that the site was made, not that it is ready. Ready is the brief `made`, the site on by the CRM's own data and, at the moment of sending, an answer 2xx.
+- Only an employee sends, by the common window (`client-sends.md`). Who and when is written on the row in the transaction of the message.
+- A date told to a client is the date of the service: `SiteHandoverTerm` puts the promised day into `cms_deal.end_at` only when the message is `sent` or an employee confirms, once, and never over a term, bill or payment that is there.
+  A text with another date is refused.
+- What the term does belongs to the hosting (`HostingLifecycleJobHandler`): the site is switched off after `end_at` and on again only when `end_at` is ahead — an emptied term does not switch it on.
+
+## A site after it has been given
+
+Verified on 2026-12-28 (`cms-ai-service` `SiteLife`, `SitePaid`, `SiteRemoval`; `tests/site-life-stand.php`, ten processes at once on one bill, the removal by the real `site:delete` among 14 sites).
+
+- **There is no renewal of services by payment in the CRM yet (П4).** Only services of sites made by a request are renewed, by a subscriber of its own; do not widen it to other services without the owner's decision.
+- A subscriber of `PaymentAllocator` events needs three things: a row unique by bill and service written in the transaction of the change (the events may repeat), a periodic look over the bills (an event dies with its process between the commit and
+  the delivery), and a mark on the bills paid before it appeared, or the first pass renews them backwards.
+- The term is counted from the day of the payment (`shop_bill.paid_at`), not from the day the CRM has learned of it: from the end of the term when it was not over that day, else from the payment.
+- The price of a period is in the service (`cms_deal.amount`): a bill of its multiple is so many periods, a smaller one and any bill of a service without a price renew nothing and tell the employee. The service of a site made by a request is
+  created with `SiteOrders::PRICE` (or params `cmsAi.client.siteOrder.price`), the only place of the CRM; nothing writes the price afterwards but a person. A price starts nothing by itself: no code of the CRM makes bills, sends reminders or
+  switches services off by `amount`.
+- The same number is promised by the page of the site (`Offer::YEAR` of skeeks-site-portal, another installation): change both together. The page sends its terms with every talk, and `SiteOrders::differs()` writes a warning when the prices part.
+- `paid_at` taken off never shortens a term or switches a site off: the employee is told. A refund is an outgoing payment (`is_debit = 0`) and leaves the bill paid. A bill our own contractor pays may be tied to a service too: it is not the client's money.
+- A notice of a term is keyed by the end it is about. When the end changes, the unread rows are marked read: a delivery that waits for the morning asks the row again and does not go.
+- A notice needs a chain of recipients that ends with the administrators; an employee who works no more is passed over.
+- Nothing irreversible is done by a schedule. The window shows what will be gone, the server asks everything again on the press, and the queued job asks the decisive fact (the same `end_at`, still over) once more right before the command.
+- `development` of a site ends when the client surely has the link, once: `TargetKind::given()`; an employee may put the mark back and no later handover takes it off.
+- Do not join tables of different packages by a string column: their collations differ between installations (`Illegal mix of collations`).
+
 ## Thinking with the person
 
 - An idea of the assistant is a wish, not a fact: `pages.ideas` after the person's own yes, `pages.refused` after his no. The model's word about the consent is checked against his message;
