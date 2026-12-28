@@ -500,6 +500,9 @@ Executable source remains the final source of truth.
 For SQL conditions in per-model permission checks, follow
 [model-access-queries.md](references/model-access-queries.md).
 
+For grouped SQL queries that must work both on MariaDB and on MySQL 8
+(`ONLY_FULL_GROUP_BY`), read [sql-group-by.md](references/sql-group-by.md).
+
 For task status transitions, timer side effects, the start of a task
 (fixed or planned, TaskPlanner), reminders, tasks made automatically by a
 package event, task comments/results and API integration, read
