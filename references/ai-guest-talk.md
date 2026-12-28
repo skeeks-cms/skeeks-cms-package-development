@@ -1,9 +1,21 @@
 # A talk with a guest before the sign-in
 
-Since 2026-12-28 the CRM side of this is the closed package `skeeks/cms-skeeks-site`, installed on skeeks.com only ([ai-extensions.md](ai-extensions.md)); classes `Site*` named below are there.
+Since 2026-12-28 the CRM side of this is the closed package `skeeks/cms-skeeks-site`, installed on skeeks.com only ([ai-extensions.md](ai-extensions.md)); classes `Talk*` and `Site*` named below are there.
 
-Verified in source on 2026-12-25: `skeeks/cms-ai-service` (`SiteTalk`, `SiteTalkRules`, `SiteContacts`), `skeeks-ai-runner` (`talk.mjs`),
-`skeeks/cms-ai-client` (`talk/`, `TalkController`). The design is `cms-skeeks-site/docs/site-talk.md`, fields are in its `docs/client-api.md`.
+Verified in source on 2026-12-25: `skeeks/cms-ai-service` (`Talk`, `SiteTalkRules`, `TalkContacts`), `skeeks-ai-runner` (`talk.mjs`),
+`skeeks/cms-ai-client` (`talk/`, `TalkController`). The design is `cms-skeeks-site/docs/talk.md` (any talk) and `docs/site-talk.md` (of a site), fields are in its `docs/client-api.md`.
+
+## The talk and what it is about
+
+Verified 2026-12-28, branch `site-split` of `cms-skeeks-site` (`tests/talk-border.php`; 628 requests to the model are byte for byte the same before and after the split).
+
+- Two parts, one direction: `src/talk` (the switch, limits and money, consent, marks, files, keeping, direct questions, addresses, the list, the request) knows the abstract `Scenario` only;
+  `src/site` implements it (`SiteScenario`) and may use the talk. The class is named in params (`skeeksTalk.scenario`), never by the talk.
+- Words about the thing and its price, the rules of the model, the fields and the fallback phrases come from the scenario. What the assistant is, whose models are behind it and where the words go
+  are the talk's: a scenario cannot forget them.
+- The model is asked by the talk alone. A scenario says what fits a field (`value`), what must not be promised (`promised`), what else is wrong (`troubles`) and what to say instead (`ways`).
+- Nothing in the contract for later: a method is added with the place that calls it, and the test fails for an idle one. It also fails for a class of the scenario named in the talk, comments included.
+- Moving such code: record the requests to the model and the answers to the page of the whole suites before and after, and compare them; the suites alone do not see a changed prompt.
 
 ## Borders
 
@@ -39,13 +51,13 @@ Verified in source on 2026-12-25: `skeeks/cms-ai-service` (`SiteTalk`, `SiteTalk
 
 ## Who speaks
 
-Verified in source on 2026-12-27: `SiteTalkRules` (`helper`, `untrue`, `greeted`), `Talk::helper()`.
+Verified in source on 2026-12-27: `TalkRules` (`helper`, `greeted`), `SiteTalkRules` (`untrue`), `Talk::helper()`.
 
 - The site names its assistant (`cmsAiClient.talk.helper`: `{name, he}`), the service has no name of its own. The name goes into the rules of the model, so only a word or two of letters is a name;
   anything else is ignored and the talk goes on without one.
 - The page greets and introduces, the talk does not do it again. The studio speaks as «мы»; people are named only when asked, and then the answer is the truth even if the model dodges.
 - What the program must say itself (who the assistant is, the address of the consent) is taken away from the model: not in its rules, not in the former replies it is shown. Its own words of the same are cut, so the truth is said once
-  (`SiteTalkDirect`, checked on answers of a real model, 2026-12-28).
+  (`TalkDirect`, checked on answers of a real model, 2026-12-28).
 - A model rewrites addresses with a wrong letter. Every address of its reply, buttons and ideas is compared with those the program knows; an unknown one is never shown, whatever it resembles.
 - A short question («сколько стоит?») is about our site and not about the business of the guest: decide it by a closed list of words, tell the model what is meant and check that the answer has it.
 - A fallback phrase must not swallow the answer to a direct question: first what is true in the rejected replies, or the answer of the program, then the question.
@@ -87,7 +99,7 @@ Verified on 2026-12-28 (`cms-ai-service` `SiteLife`, `SitePaid`, `SiteRemoval`; 
   grounds of a section are only `about`, `goal`, `contact`, `content`.
 - The end is his: «хватит» is understood by the program, and after it a question in the reply is refused.
 - A long talk is cut in steps of ten messages, or the provider's cache is lost at every message; the check of facts still has all his words.
-- Columns `description` and `source_data` of a deal hold 64 KB: a longer value is a refused deal, not a cut one. Whatever goes there passes `SiteRequests::fitted()`.
+- Columns `description` and `source_data` of a deal hold 64 KB: a longer value is a refused deal, not a cut one. Whatever goes there passes `TalkRequests::fitted()`.
 - Examples in the rules are repeated by the model word for word; the guard against telling the rules skips what is in «».
 
 ## A site the guest likes
@@ -116,7 +128,7 @@ tables. A race test needs answers that really cost what was reserved, otherwise 
 
 ## The brief sent by a person who signs in, and made into a site by an employee
 
-Verified 2026-12-26 on a stand with a test double of the model, branches `talk-to-staff` (`SiteTalk::sendAs`, `ClientSite::allows`, `SiteOrders`; suites `talk-send-http`,
+Verified 2026-12-26 on a stand with a test double of the model, branches `talk-to-staff` (`Talk::sendAs`, `ClientSite::allows`, `SiteOrders`; suites `talk-send-http`,
 `site-order-stand`, `site-order-http`, `talk-login.py`; five rules switched off in turn are caught).
 
 - One interface, two sites: what a key opens depends on the client it was given to (`SITE_OPERATIONS`), not on the scope alone. A person let into the chat has no chat by the key of
@@ -136,7 +148,7 @@ Verified 2026-12-26 on a stand with a test double of the model, branches `talk-t
 
 Verified 2026-12-26, branches `talk-brief-gaps`:
 
-- One message with everything in it makes the model write a priced service into the facts as well. The program compares (`SiteTalk::distinct`), after every answer and every corrected line: a fact goes only
+- One message with everything in it makes the model write a priced service into the facts as well. The program compares (`SiteTalkFacts::distinct`), after every answer and every corrected line: a fact goes only
   when all of its words are in one service, goods or contact line; a word more and it stays.
 - What is missing is said beside the button that sends, with a way to write it in; above a long list it is not read. The card of the deal says it first, and by the brief of the project once there is one.
 
@@ -153,7 +165,7 @@ Verified 2026-12-26 in Chrome and Firefox, branch `talk-brief-gaps` of `cms-ai-c
 
 ## Files of a guest and «Создать сайт»
 
-Verified 2026-12-26, branches `talk-create-files` (`SiteTalkFiles`, `SiteTalkPaper`, `SiteTalkOffer`; suites `site-talk-files-http`, `site-order-stand`, `talk.py`, also in Firefox; every rule broken in turn is caught).
+Verified 2026-12-26, branches `talk-create-files` (`TalkFiles`, `TalkPaper`, `SiteTalkOffer`; suites `site-talk-files-http`, `site-order-stand`, `talk.py`, also in Firefox; every rule broken in turn is caught).
 
 - A file is what its contents are; the ending of the name is written by the program. A picture is drawn anew (the place of the shot goes, the turn of the phone is applied first), a document is kept byte for byte.
 - A file of an anonymous person is read by PHP only, never by a program of the execution machine. Not read is not refused: it is still a file for the employee, and the person is told.
@@ -180,7 +192,7 @@ the states it shows are already told by the window's own status line.
 
 ## After the brief: a bot link is a key to the deal
 
-Verified 2026-12-27, branches `talk-thanks` (`SiteTalkAfter`, `chat\Invitations`; suites `site-talk-after-http`, `talk-thanks.py`, Chrome and Firefox).
+Verified 2026-12-27, branches `talk-thanks` (`TalkAfter`, `chat\Invitations`; suites `site-talk-after-http`, `talk-thanks.py`, Chrome and Firefox).
 
 - The site makes the links once, after the deal is committed, and keeps them sealed with the key of the talk; a repeat of `send` or `state` makes no new keys. No messenger, no bot or a failure means no button, never a refused request.
 - The page has the link only during the press: `href` holds the bare address of the bot, the QR code is a canvas, events and storages carry names only. Counters of outbound clicks and session recorders read `href`.
