@@ -64,6 +64,17 @@ same parameter. There are no templates, fields, `min-items` and places.
 - It is allowed in a page text, a section, a page of a record, the header, the footer and a wrapper; refused in a card, an empty list and a fragment.
 - `offers()` tells the API what can be put on this site. Codes and names only, never recipients.
 
+### A map and choices in a wrapper
+
+`{% part "map", point: "coords" %}` and `{% part "choices", field: "city" %}` stand in the `wrapper` of a block template (`content`, `section`; the map also `contacts`). How a list looks is decided by the template only: a block has no layout parameter.
+
+- They are built from the records of the list, with no second query; `limit` may be up to 200 with them, 60 otherwise.
+- The contract with authors: classes `sx-part-map`, `sx-part-choices`, `sx-part-choices__button`, the variable `--sx-map-height`, attributes `data-sx-hidden` and `data-sx-marked`, the event `sx:block:update` on the root of the block
+  (`detail.shown` — ids of visible records). A script that depends on the visible cards listens to that event.
+- A key of an outside service never goes into the HTML of a block: that HTML is cached and returned by the API. It is put into the page at every render.
+- An outside service is loaded when the visitor scrolls to it; without it the list stays and no empty box is left. On quick sites it is off (`params['siteBlocks']['maps']`).
+- Ready templates are in `examples/` of the package; a saved copy belongs to the site and is never updated.
+
 ## A page made of sections
 
 Verified 2026-12-27 on a disposable stand (step Ш2-3б; unreleased). View `site-sections` of a section's page, tables `cms_site_section`,
