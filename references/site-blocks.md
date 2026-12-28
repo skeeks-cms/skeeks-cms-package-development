@@ -52,6 +52,18 @@ Register the class name only, the package does not depend on `cms-site-blocks`:
 - Origins (`content_element:90`, or only the kind when the number reveals something) become `data-sx-item`. The attributes
   `data-sx-block`, `data-sx-list`, `data-sx-item` are set by the platform only and removed from everything an author writes.
 
+### Ready HTML instead of records
+
+A package that puts a working element and not records (the form of `skeeks/cms-module-form2`: `blocks\FormSource`, `<sx-block type="form" form="code" button="…">`) implements `skeeks\siteblocks\source\HtmlSourceInterface` and registers in the
+same parameter. There are no templates, fields, `min-items` and places.
+
+- `html()` is called for every visitor and never cached, inside the wrapper of a cached list too. Escape every parameter; `[` as well, when the text could become the old `[sx]…[/sx]` insertion, which the core looks for in ready HTML.
+- Do not call `run()` of a `WidgetRenderable` there: it writes the ready HTML into the common cache even when caching is off, and turns a failure into text. Render its template.
+- Nothing to show is `BlockError`: the visitor sees the fallback text, the reason goes to the journal. `check()` throws the same before publication and returns advice that does not stop it.
+- `sample()` names the tags: by `<form></form>` a form inside a form is refused before publication, and replaced by the fallback text if a text was saved past the check.
+- It is allowed in a page text, a section, a page of a record, the header, the footer and a wrapper; refused in a card, an empty list and a fragment.
+- `offers()` tells the API what can be put on this site. Codes and names only, never recipients.
+
 ## A page made of sections
 
 Verified 2026-12-27 on a disposable stand (step Ш2-3б; unreleased). View `site-sections` of a section's page, tables `cms_site_section`,
@@ -147,6 +159,7 @@ A draft may be put into a loaded record only while nobody can save it. The previ
 - the history of texts is off: its named lock would make a real save wait;
 - what other code calls stays an object. `seo->canUrl` is replaced by a silent one, not by `false`: lists with filters name their parameters to it, and the catalogue of a shop answered 500;
 - any page of the site can be signed (`cms_change_set_preview` with `url`), the visitor there is always a guest;
+- `\Yii::$app->params['siteBlocks']['preview']` holds the reason why nothing is sent from this page; an ordinary page has none. A package whose markup sends something or creates records switches it off by this parameter and shows the reason. All forms of the form constructor do (`ActiveFormConstructForm::turnOff()`), whatever their template is;
 - the theme record may be read before `EVENT_BEFORE_REQUEST`: its settings are set again on `beforeRender` of the theme.
 
 ## Scripts and the right to them

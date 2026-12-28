@@ -42,6 +42,9 @@ site: the package README, «Protection of public forms».
   widget's DOM id, because identical `registerJs()` strings are merged by Yii
   and two instances of one form would share one state. The stamp key is a
   unique column (`submit_key`): a repeated request returns the first result.
+- **Several forms on a page.** Ids of fields come from the model name, and it is one for all forms of the constructor: a template that may stand
+  twice gives its fields `BlockFormField`. The key of a field in the answer of the server stays the old one. Clearing a sent form never erases
+  `value` of checkboxes and radio buttons, only the mark: otherwise the second submission from the page is spoiled.
 - **Pluggable bot checks.** `BotCheckInterface::issue($token)` /
   `verify($token, $answer)` → passed / failed / unavailable, browser solver
   `sx.Form2Protection.solvers[type]`. The built-in `PowBotCheck` is a SHA-256
