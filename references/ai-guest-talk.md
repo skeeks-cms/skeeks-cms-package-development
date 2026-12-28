@@ -42,6 +42,12 @@ Verified in source on 2026-12-27: `SiteTalkRules` (`helper`, `untrue`, `greeted`
 - The site names its assistant (`cmsAiClient.talk.helper`: `{name, he}`), the service has no name of its own. The name goes into the rules of the model, so only a word or two of letters is a name;
   anything else is ignored and the talk goes on without one.
 - The page greets and introduces, the talk does not do it again. The studio speaks as «мы»; people are named only when asked, and then the answer is the truth even if the model dodges.
+- What the program must say itself (who the assistant is, the address of the consent) is taken away from the model: not in its rules, not in the former replies it is shown. Its own words of the same are cut, so the truth is said once
+  (`SiteTalkDirect`, checked on answers of a real model, 2026-12-28).
+- A model rewrites addresses with a wrong letter. Every address of its reply, buttons and ideas is compared with those the program knows; an unknown one is never shown, whatever it resembles.
+- A short question («сколько стоит?») is about our site and not about the business of the guest: decide it by a closed list of words, tell the model what is meant and check that the answer has it.
+- A fallback phrase must not swallow the answer to a direct question: first what is true in the rejected replies, or the answer of the program, then the question.
+- A false alarm of a check costs a second call and a worse reply: «люди всё проверяют» was taken for «всё собрано». Judge the text of a reply, not the fields the model claims to ask of.
 - A check of an untrue promise needs samples in both directions: the site's own terms («готовый сайт работает бесплатно») and the person's business («заказ за 10 минут») must pass.
 
 ## Giving the ready site to the client
