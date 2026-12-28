@@ -99,7 +99,7 @@ footer of the site: articles, dealers, works.
 
 ## The header and the footer
 
-Verified 2026-12-28 on a disposable stand (step Ш2-3г; unreleased): `skeeks/cms` after 6.4.9.111, `skeeks/cms-theme-unify-v2` after 2.2.2.11. Templates with
+Verified 2026-12-28 on a disposable stand (step Ш2-3г): `skeeks/cms` 6.4.9.112, `skeeks/cms-theme-unify-v2` 2.2.2.12, `skeeks/cms-site-blocks` 1.2.0. Templates with
 `purpose=header` and `purpose=footer`; without a template the theme prints its own, byte for byte as before.
 
 - **The point of the core** is `components.skeeks.siteAreas['<package>'] = callable(string $area): ?string`, asked by the first line of `views/header.php` and `views/footer.php` of the theme,
