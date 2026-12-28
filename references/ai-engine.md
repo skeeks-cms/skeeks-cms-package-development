@@ -71,6 +71,19 @@ never mixes with units or `UsageLimits`. Contract: `agentFinish.limits` [{window
 - A warning about a level (money below a threshold) is told when the level gets worse and forgotten only above the threshold, not on every check.
 - The backend list action shows no session flash: a button of a block on it says its result in the block.
 
+### What clients work on (verified 2026-12-28, branch `client-deepseek` of cms-ai-service and skeeks-ai-runner)
+
+A subscription is the studio's own: other people's orders go by a key. `cmsAi.client.engines` names the connections of clients and stands above the models.
+
+- Choosing a model is not the only way a run gets an engine: a chat keeps its own, a confirmation and a message added on the way go on with it, a queued run
+  was written earlier, a special work (`RunWork::engine`) brings one from the settings. So the list is asked in `ChatApi::createRun` (the last word) and before
+  every hand-over in `RunJobHandler`, not only where models are offered. In `followUp` it is said in the chat, never thrown: that is the transaction that saves an answer.
+- A supplier may take a picture for a model without sight and put a line in its place, without an error; the model then describes what it has not seen. The service
+  sends a chat with the person's picture to the seeing model of the same engine (`pictures` of the row, `ClientModels::forFiles`), and all later orders of the chat too.
+  The executor tells such a model so and takes pictures out of tool results (`src/folder/sight.mjs`): screenshots never reach the service's choice.
+- The limit of a day in money (`ClientSpend`) counts what is spent and an estimate for every run still working, and is asked before a newcomer's gift is made. A
+  balance check closes nothing by itself; for clients «the supplier takes no requests» refuses an order before it is written.
+
 The executor's test engine (`test`, `test-<profile>`) is never a profile of an installation by being listed in
 `cmsAi.engines`: `AiAccess::engineKeys` drops it unless `cmsAi.testEngine === true` (a stand set up for checks), so no
 right, no window and no order can reach it by default (verified 2026-12-21, `chat-api-stand`).
