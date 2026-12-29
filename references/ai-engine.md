@@ -95,6 +95,12 @@ A subscription is the studio's own: other people's orders go by a key. `cmsAi.cl
   tariff of 3 or 7 still leads one run: a number on a price page needs places at the executor.
 - A picture is taken before it is drawn and given back when it has not come out (`agentPicture {take|back}` with a token, table `cms_ai_picture`): a count at the end of
   a run let two runs draw above the limit. The service goes out before the executor.
+- The place of a service (`storage`, megabytes; cms-ai-service 1.35.0, skeeks-ai-runner 1.27.0) is counted by the executor, which writes the files; whose the projects are only
+  the service knows. So it names the space before EVERY write (`ClientStorage::name`, `PUT /spaces/<service>`) and at the start of a run (`agentStart.space`): a new way to add a
+  file of a client must call it. The history of Git and the trash are kept apart from «taken»: what a person deletes is free at once. A draft of a chat is a copy of the project's
+  files and takes place of its own.
+- Chats and files of a service whose term is over (`ClientCleanup`) are off until `cmsAi.client.cleanup` has both `delete` and `since`. Whatever keeps data of a client by a project
+  or a chat must be removed there too (`erase`) or by `RunWork::forget`.
 
 The executor's test engine (`test`, `test-<profile>`) is never a profile of an installation by being listed in
 `cmsAi.engines`: `AiAccess::engineKeys` drops it unless `cmsAi.testEngine === true` (a stand set up for checks), so no
