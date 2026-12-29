@@ -14,10 +14,18 @@ so a query that works on the local MariaDB stand can fail with error 1055.
 - A column that may differ inside the group belongs in the group key.
   Otherwise MariaDB silently returns one arbitrary value: an element used in two
   properties was listed in the filter of only one.
+- A total (`SUM`, `COUNT`) without `GROUP BY` must not select `id` next to it:
+  MySQL 8 answers with error 1140.
+- A column of a table joined by the group key (`tree.name` for `tree_id`) also
+  goes into `groupBy()`: the dependency is not recognised through a left join.
+- `HAVING` on a value of one row (`realPrice`) needs that row in the group. To
+  list parents by a price filter, group by parent and product, then take
+  `DISTINCT` parents; grouping by the parent alone checks one arbitrary product.
 - End an `ORDER BY` on a non-unique column with the primary key: the order of
   equal rows is not guaranteed.
 
-Verified in `CmsEavQueryFilterHandler` (`cms-eav-query-filter-handler`) and
-`ShopDataFiltersHandler` (`cms-shop`). The storefront loads the filter form by a
+Verified in `CmsEavQueryFilterHandler` (`cms-eav-query-filter-handler`),
+`ShopDataFiltersHandler` (`cms-shop`) and `CollectionsByProducts`
+(`theme-unify-shop`). The storefront loads the filter form by a
 separate pjax request (`PjaxLazyLoad`), so a catalog page answering 200 does not
 prove that its filters work: request the form too.
