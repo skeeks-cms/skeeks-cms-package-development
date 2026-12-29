@@ -84,6 +84,17 @@ Verified consumers: `CmsContractor.registration_date` and
 `CmsContractor.delivery_address` (skeeks/cms 6.4.9.48), read by
 `skeeks/cms-shop` `ShopDocument::createFromBill()` (3.2.7.36).
 
+## A migration moved to another package
+
+Verified 2026-12-28 (`cms-ai-service` → `cms-skeeks-site`, branches `site-split`; a copy of a live database, two clean ones and the way back).
+
+- The file moves unchanged with its class name: the history keeps the name, so an installation that has applied it runs nothing. The two versions of the packages must not meet, or the
+  same identity comes from two sources: the new package requires the first version of the old one without the files.
+- A column of a common table such a migration has added, which the common code still reads, gets a new migration in the common package that adds it only when it is missing. Its `safeDown` leaves
+  the column while the tables of the other package are there: there it belongs to the moved migration.
+- An installation updated without the new package keeps its empty tables: nothing is dropped behind its back. A new one does not get them.
+- Compare `SHOW CREATE TABLE` of a clean install of both packages with the one of the last common version: with all the tables the order of columns is the same too.
+
 ## Repeatable up, honest down
 
 MySQL DDL is not transactional: a run may stop between statements and be run

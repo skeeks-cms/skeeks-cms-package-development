@@ -81,7 +81,7 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
 
 ## Skills of a kind and their files (verified 2026-12-25, branches `site-skills` of cms-ai-service and `site-skill-files` of skeeks-ai-runner)
 
-- Skills of a site lie in `cms-ai-service/knowledge/targets/<kind>/`. One text serves an employee and a client: a line that begins with
+- The text about the kind itself lies in `cms-ai-service/knowledge/targets/<kind>/`; the skills a site is made with — in the package of that work (`cms-skeeks-site/knowledge`, given by `RunWork` as a mode of `Skills`). One text serves an employee and a client: a line that begins with
   `[сотруднику] ` or `[клиенту] ` is for one of them. Never a second copy of the text.
 - A skill may have `files/`: only their names go with the run, a text is asked for by its name (`agentSkillFile`) and with `save_to` goes
   straight into the draft. An older executor or service works with the text of the skill alone, so the text must make sense without files.
@@ -105,7 +105,7 @@ quick site of the stand (branches `ai-quick-sites`, `cms-hosting` `ai\QuickSiteT
 
 ## The brief of a site (verified 2026-12-25 on a stand with a test engine, branches `site-brief`)
 
-- What a site is made by is data of the project (`SiteBrief` of cms-ai-service), not a text of the chat. A field keeps whose word it is: `said` > `seen` > `chosen`; a weaker
+- What a site is made by is data of the project (`SiteBrief` of cms-skeeks-site, as all classes `Site*` below), not a text of the chat. A field keeps whose word it is: `said` > `seen` > `chosen`; a weaker
   one never replaces a stronger. What is needed, asked and never asked comes from the kind of site (`SiteKinds`), the same data for questions, the card and the check.
 - «The person has said it» is told by the executor, by sense: phones, hours, dates and prices also in words. A false refusal costs a question, so there are two ways round, both
   leave a note on the card: his very words (`quote`) and the named picture (`file`). A picture in the chat vouches for nothing by itself.

@@ -18,6 +18,7 @@ Limits and tests are in the packages' `AGENTS.md`.
   same text long ago, and the same change never removes it by the limit. `before` of an answer is found by the text itself.
 - Saves that change these texts of one record go one after another under a named lock of the database, without a transaction
   around the save: what packages do after a save works as before. A save that waits over 3 seconds goes on without the lock.
+  The lock is taken on the master (`useMaster()`): with replicas Yii sends `SELECT GET_LOCK()` to one of them, where nobody waits for it.
 - A revision is written right after the UPDATE and before the handlers of the save. When a handler fails, the former text is in the
   history and the exception of the handler comes out unchanged; when the save was inside a transaction that is rolled back, its
   history goes with it. A handler that saves the record once more does not break the chain.
@@ -33,6 +34,13 @@ Limits and tests are in the packages' `AGENTS.md`.
   piece in the text of that moment, so changes of others beside it stay. A refusal is `RevisionException` with `reason`.
 - `state($record)` gives `[field => ['revision' => '12-9f8e…', 'number' => 12]]`. The second half is a fingerprint of the text,
   so a change past the history is noticed as well; a bare number is accepted too.
+- A whole text in place of the one that was read: `set($record, $field, $value, $state)`; `null` takes a setting of a theme away.
+- Several texts together (from 6.4.9.110): `together($records, $change)`. A named lock taken inside of somebody's transaction is given back before the
+  commit, and the next save reads the former text; `together()` holds the locks of all the records until the commit and takes them in one order.
+  It relies on several named locks of one connection: MySQL 5.7.5, MariaDB 10.0.2 and newer. Lock your own rows first in `$change`, read after that. Without a lock and after a deadlock it refuses (`busy`), it never goes on as a save does.
+- Revisions something still leads to: `siteRevisions.keepers['<code>'] = callable(int[] $ids): int[]`, those of them the limits must leave.
+- A package may keep more attributes: `siteRevisions.treeFields` of a section (from 6.4.9.110), `elementFields` of a record (from 6.4.9.114). It is changed as a whole. What must be true before such
+  a value is put or returned is a callable of `siteRevisions.guards`: it is asked under the locks and refuses with an exception; ordinary saves are not asked.
 - A return: `restore($revision, $state, $confirm)`. With somebody else's later change it changes nothing and gives `later`; it
   goes on only with `$confirm` and the whole `revision` of that very answer: the number and the fingerprint must both be the present
   ones. The text alone is not enough, others may have changed it and put it back since; the bare number is not either. A piece
