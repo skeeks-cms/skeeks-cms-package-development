@@ -250,3 +250,11 @@ in pieces and scrolling up never reached its start). Show and page a chat by
 time, and poll for new messages from the largest id of the chat, not from the
 last one shown. An import collects all pages first and stores them oldest
 first, so new imports are numbered in time order too.
+
+## Invitations made by a site
+
+Verified 2026-12-27, branch `talk-thanks` (`chat\Invitations`, `ChatIdentities::invite(…, $greeting)`; `tests/chat-links-stand.php`).
+
+- Another package invites a person to a bot only through `chat\Invitations` (`issue`, `opened`, `of`), asked by `class_exists()`: it picks one working bot per messenger and answers with nothing when this installation does not receive bot messages (`botReceive`).
+- What the bot says to who has opened a link belongs to the invitation (`cms_comm_link_token.greeting`), not to a condition in the handler. No contents of the record there.
+- An employee who opens such a link links nothing: the handler skips identities of workers. Test with somebody else's messenger account.
