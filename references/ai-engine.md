@@ -88,6 +88,13 @@ A subscription is the studio's own: other people's orders go by a key. `cmsAi.cl
   balance check closes nothing by itself; for clients «the supplier takes no requests» refuses an order before it is written.
 - An answer holds 20 000 characters on both sides (`src/executor/answer.mjs`, `RunBridge::ANSWER`; the column is `text`, 65 535 bytes). Raise the service first:
   an older one cuts the end of a longer answer, where the lines of the program stand. A longer text ends at a word and says it is not whole.
+- Numbers of a service come from one place (`ClientTariff`, cms-ai-service 1.34.0): its own in `cms_ai_account`, else of its tariff (`cmsAi.units.tariffs`, keys `parallel`,
+  `pictures`), else the usual one. A service that is over or off has the usual one. All people of a company share them.
+- Whose turn it is among clients — `ClientQueue`, asked before every hand-over. `cmsAi.client.parallel` is less than the executor's `runs.maxConcurrent` and than the
+  `maxConcurrent` of this service there (two settings, raise both): the difference is the studio's place. One service never takes all places, so with two places a
+  tariff of 3 or 7 still leads one run: a number on a price page needs places at the executor.
+- A picture is taken before it is drawn and given back when it has not come out (`agentPicture {take|back}` with a token, table `cms_ai_picture`): a count at the end of
+  a run let two runs draw above the limit. The service goes out before the executor.
 
 The executor's test engine (`test`, `test-<profile>`) is never a profile of an installation by being listed in
 `cmsAi.engines`: `AiAccess::engineKeys` drops it unless `cmsAi.testEngine === true` (a stand set up for checks), so no
