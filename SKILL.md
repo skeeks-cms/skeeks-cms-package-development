@@ -510,6 +510,10 @@ package event, task comments/results and API integration, read
 For discounted storefront prices and totals for selected quantities, read
 [storefront-pricing.md](references/storefront-pricing.md).
 
+For a product card in a list, slider, comparison or block (price, discount, stock,
+button, ready set for a custom template, why it is never cached), read
+[storefront-product-card.md](references/storefront-product-card.md).
+
 For storefront profiling, HTML compression and product-list query batching, read
 [storefront-performance.md](references/storefront-performance.md).
 

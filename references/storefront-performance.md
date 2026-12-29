@@ -31,13 +31,14 @@ unfiltered `shopStoreProducts` ActiveRecord relation with a filtered subset.
 The snapshot keeps filtered stock separately and does not change price,
 discount, offer selection or permission logic.
 
-The existing `theme-unify-shop` catalog and product slider preload `image`,
-`images`, `shopProduct.baseProductPrice` and `shopProduct.shopProductPrices`, then
-pass the snapshot through Yii ListView `viewParams`. Individual/custom card
-renders retain the old query path when no matching snapshot is supplied. Theme
-updates tolerate an older cms-shop without ProductCardData; stock/flag batching
-starts when the helper becomes available. Project-overridden list templates must
-adopt the same preload/viewParams contract to obtain the same improvement.
+Since cms-shop 3.2.7.57 `ProductCardData::load($models, $shop)` also fills the
+ordinary relations of the listed models in one query per relation: unit, prices,
+main product, offer parent, photos of both, property values, and the cheapest
+offer. The template preloads only `image`, `images`, `shopProduct`, calls `load()`
+once for the page and passes the snapshot to the card. The same applies to any
+place that draws several cards (list, slider, comparison) and to project
+templates. Card rules and what may be cached:
+[storefront-product-card.md](storefront-product-card.md).
 
 Reuse ActiveDataProvider's current-page models for emptiness checks; do not run
 `query->one()` before rendering the same list. Preserve query filters, ordering,
