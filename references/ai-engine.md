@@ -71,7 +71,7 @@ never mixes with units or `UsageLimits`. Contract: `agentFinish.limits` [{window
 - A warning about a level (money below a threshold) is told when the level gets worse and forgotten only above the threshold, not on every check.
 - The backend list action shows no session flash: a button of a block on it says its result in the block.
 
-### What clients work on (verified 2026-12-28, branch `client-deepseek` of cms-ai-service and skeeks-ai-runner)
+### What clients work on (cms-ai-service 1.33.0, skeeks-ai-runner 1.25.0)
 
 A subscription is the studio's own: other people's orders go by a key. `cmsAi.client.engines` names the connections of clients and stands above the models.
 
@@ -86,6 +86,8 @@ A subscription is the studio's own: other people's orders go by a key. `cmsAi.cl
   clients and the share of the studio's connection left to them. An order is taken with any balance above zero, so without it a picture made a debt.
 - The limit of a day in money (`ClientSpend`) counts what is spent and an estimate for every run still working, and is asked before a newcomer's gift is made. A
   balance check closes nothing by itself; for clients «the supplier takes no requests» refuses an order before it is written.
+- An answer holds 20 000 characters on both sides (`src/executor/answer.mjs`, `RunBridge::ANSWER`; the column is `text`, 65 535 bytes). Raise the service first:
+  an older one cuts the end of a longer answer, where the lines of the program stand. A longer text ends at a word and says it is not whole.
 
 The executor's test engine (`test`, `test-<profile>`) is never a profile of an installation by being listed in
 `cmsAi.engines`: `AiAccess::engineKeys` drops it unless `cmsAi.testEngine === true` (a stand set up for checks), so no
