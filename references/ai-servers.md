@@ -36,6 +36,15 @@ executor for several services — [ai-executor-services.md](ai-executor-services
 - A new service goes only to a server heard of lately by the check. None — the service is made with an empty server, the person is told «начнём чуть позже», the
   administrators are notified, the next order tries again. By hand the server is changed only while the service has no project, under the lock every new project takes too.
 
+## Servers in different countries
+
+- The country is a property of the server and is written down with the service when it is made. No room at home — the service waits; it is never placed abroad by itself, because
+  the client has agreed to where his files are. Several countries and no `client.country` in the settings — nobody guesses. An employee may choose another one while the
+  service is empty.
+- What the assistant says of where the files are follows from the country of the service's own server. Not named — no country is told.
+- A model is offered to a client only when his server has it (`ClientModels::all()`; `configured()` — by the settings alone, for choosing a server).
+- The address of the gateway of models belongs to the executor's settings, the CRM keeps its name with the server: a second gateway is an addition, not a change.
+
 ## Pictures from the machine that has the subscription
 
 - A provider `executor` beside `codex` (remote: `check()` and `draw()` instead of a launch). The machine with the subscription lists who it draws for (`draw.clients`), each
