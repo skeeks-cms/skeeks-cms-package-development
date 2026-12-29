@@ -44,3 +44,23 @@ executor for several services — [ai-executor-services.md](ai-executor-services
 - The asking side makes the number of the request, so a lost answer is asked again and never drawn twice. A request nobody asks about is stopped.
 - Counted once, where the picture arrives (`usage.images`); the permit of the CRM is given back when it does not. What is left of the studio's connection travels back
   with the picture and reaches `EngineLimits` under the name of that connection.
+
+## The shared gateway of models
+
+Verified 2026-12-29 against the local package `skeeks-ai-gateway` 0.1.0 (45 scenarios, the installation in a container), `sandbox/gateway.mjs` of the executor (20) and
+`Gateway` of `cms-ai-service` (16); the whole way with the real Claude Code 2.1 and a fake supplier: tokens and units of the run, of the ledger and of the debit were equal.
+Not run: the real supplier, several machines.
+
+- Keys of suppliers live in the gateway only; an executor has a key of its own that is taken away by a line of settings. Only API keys: subscriptions never go through.
+- A request needs both: the executor's key and a **pass** of the run signed by the CRM (ES256, so a gateway holds only the public half) for this very executor. The engine
+  sees neither.
+- The number of a request is made by the asking side and is unique for good: in the gateway, over its restart, and in the CRM over two gateways. That is what makes the
+  ledger fit for a debit.
+- The bound is checked and the reserve taken in one step without an `await`; the line «open» is on the disk before the supplier is asked. Streams that break are counted by
+  what has come, a request without a single number — by its reserve.
+- A spare gateway is asked only when the first one surely has not taken the request (no connection, or `X-Skeeks-AI-Failover`). An answer that has begun is never repeated.
+- A bound of ours is its own reason (`spend`), not a limit of the supplier: otherwise one client's bound would close the connection for all.
+- Refused by the supplier at the first request, Claude Code still reports one turn and an answer without tokens. It is no call of the model: taken for one, the CRM debits
+  the minimum by time for nothing.
+- Versions are in the address (`/v1/…`); the caller of the second kind, a program on a person's own computer (`/v1/app`), is refused in words until it has a sign-in of its own
+  and is debited by the ledger. Clients without local work (a web page, a phone) talk to the CRM and never to the gateway.
