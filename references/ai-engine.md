@@ -99,6 +99,8 @@ A subscription is the studio's own: other people's orders go by a key. `cmsAi.cl
   the service knows. So it names the space before EVERY write (`ClientStorage::name`, `PUT /spaces/<service>`) and at the start of a run (`agentStart.space`): a new way to add a
   file of a client must call it. The history of Git and the trash are kept apart from «taken»: what a person deletes is free at once. A draft of a chat is a copy of the project's
   files and takes place of its own.
+- A chat is seen and deleted by its author alone. The one exception (`ClientLeft`, cms-ai-service 1.37.0): chats of a person without access to a company's service may be deleted, never
+  read, by whoever has full access to it; access and the number shown are asked again under the lock. `ChatApi::erase` checks no owner: only a caller that has may use it.
 - Chats and files of a service whose term is over (`ClientCleanup`) are off until `cmsAi.client.cleanup` has both `delete` and `since`. Whatever keeps data of a client by a project
   or a chat must be removed there too (`erase`) or by `RunWork::forget`.
 
