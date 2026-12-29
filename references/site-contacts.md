@@ -1,6 +1,6 @@
 # Contacts of a site: phones, emails, addresses, social links
 
-Verified 2026-12-28 on a disposable stand against the unreleased `skeeks/cms` after 6.4.9.113, `skeeks/cms-mcp` after 1.0.36 and
+Verified 2026-12-28 on a disposable stand on what became `skeeks/cms` 6.4.9.114, `skeeks/cms-mcp` 1.0.37 and
 `skeeks/cms-site-blocks` after 1.3.0 (step Ш2-6 of `platform-plan/sites`).
 
 - `cms_site_phone`, `cms_site_email`, `cms_site_address`, `cms_site_social` have `is_active`. A record is hidden instead of being deleted; the API has no deletion.

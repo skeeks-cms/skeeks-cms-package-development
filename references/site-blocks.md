@@ -22,7 +22,7 @@ prints the text of a section or a record **on its own page**, the own header or 
 ### Titles and descriptions
 
 `\Yii::$app->skeeks->metaText($text, $stripTags)` is the same point for `meta_title` and `meta_description`: a block becomes a plain text, not HTML; the caller escapes it as before.
-Verified 2026-12-28 on a disposable stand against the unreleased `skeeks/cms` after 6.4.9.113 and `skeeks/cms-site-blocks` after 1.3.0 (step Ш2-6).
+Verified 2026-12-28 on a disposable stand on what became `skeeks/cms` 6.4.9.114 and `skeeks/cms-site-blocks` 1.4.0 (step Ш2-6).
 
 - No block in the text — the same bytes, no package asked. No package, an error, a tag left — the fallback text. A visitor never sees the tag.
 - The controllers of sections and records call it already. Code that prints these fields itself must call it: `web\View::beginPage()` replaces blocks by fallback texts only in `$view->title` and
