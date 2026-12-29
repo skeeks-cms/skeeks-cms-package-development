@@ -369,6 +369,10 @@ Read the relevant reference completely before acting:
   bridge key, a run as service and number, folders per service, shared engines
   and a per-service share of runs), read
   [references/ai-executor-services.md](references/ai-executor-services.md).
+- For several executors of one SkeekS AI service (where a client's service lives,
+  a key per server, a silent server that holds nobody, a queue per server,
+  pictures drawn by the machine that has the subscription), read
+  [references/ai-servers.md](references/ai-servers.md).
 - For the life cycle of SkeekS AI working folders (deleted chats and the project
   trash with a term, nothing removed for good by a request, journal-first moves
   settled after a crash, chats «without files», deleted or disabled sites,
