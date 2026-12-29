@@ -502,6 +502,9 @@ Executable source remains the final source of truth.
 For SQL conditions in per-model permission checks, follow
 [model-access-queries.md](references/model-access-queries.md).
 
+For grouped SQL queries that must work both on MariaDB and on MySQL 8
+(`ONLY_FULL_GROUP_BY`), read [sql-group-by.md](references/sql-group-by.md).
+
 For task status transitions, timer side effects, the start of a task
 (fixed or planned, TaskPlanner), reminders, tasks made automatically by a
 package event, task comments/results and API integration, read
@@ -542,6 +545,13 @@ For the active theme of a site (one per site, `CmsTheme::activate()`,
 mode (no fancybox, galleries by the site's own script) and default templates of
 a package for element and section pages that a theme overrides, read
 [site-themes.md](references/site-themes.md).
+
+For live data in the text of pages (`<sx-block>`, `skeeks/cms-site-blocks`), the output point of trusted HTML
+`Skeeks::trustedHtml()` that theme and project templates call, live data in titles and descriptions (`Skeeks::metaText()`), a data source of a package, change sets of a site (drafts published and
+returned together, `change_set_id`), an own page of a record, the header and the footer by templates of the site (`Skeeks::$siteAreas`) and a page shown with drafts, read [site-blocks.md](references/site-blocks.md).
+
+For phones, emails, addresses and social links of a site shown to visitors (hidden ones, an address without a point, who may read all of them), read
+[site-contacts.md](references/site-contacts.md).
 
 For the history of texts of sections, records and themes (`siteRevisions`),
 changing a piece of a text, returning a former one over later changes and the
