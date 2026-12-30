@@ -228,6 +228,12 @@ Verified 2026-12-25 (`src/folder/antigravity.mjs`, `tests/fake-antigravity.mjs`,
 - A program's own web tool that no permission rule names is refused by its hook; where a failing hook lets the call
   through, the hook is a single `echo` of the decision, and the double runs it through the shell to prove it.
 
+## Official programs on the gateway host (verified 2026-12-30)
+
+With folder auth `remote`, Codex and Antigravity run on the gateway host. The remote program's workspace is empty and read-only. Project operations are calls to the original run's MCP dispatcher, including `shell_run` in the project node's isolated environment. Never send provider login files, the bridge key or an MCP bearer across this boundary. Tool results can contain file contents. A session on the gateway is separate from the project and has its own lifecycle.
+
+The CRM signs the profile, engine, owner and chat together with the existing service and executor. The gateway matches the profile before opening one ledger record per CLI launch. CLI totals include cached input, the ledger stores input minus cached, and CRM adds cached back once. Codex journal recovery and the final event describe the same turn. Take the increase over the prior session totals once. Antigravity reports incremental step usage. Missing figures after interruption do not prove zero consumption. See runner tests/remote-real.mjs and gateway tests/subscriptions.mjs.
+
 ## What differs between program versions
 
 Check an adapter against the real program before trusting it
