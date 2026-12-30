@@ -57,6 +57,9 @@ Register the class name only, the package does not depend on `cms-site-blocks`:
   a template passes at most two links. `cache()` includes the tags of linked records (`ContentRecords::tags()`), and is `null` when a linked
   content checks access per record.
 - Data that change by themselves (publication dates) are reported in `ItemList::$until`.
+- Site time comes only from `skeeks\siteblocks\SiteTime`: the zone of the formatter, not of the application (project templates run the application in UTC). `date()`,
+  `strtotime()` and `Yii::$app->timeZone` print or compare a time shifted by hours. A stored period is the wall time the author wrote and is never converted.
+  A date property without a time holds midnight of the application or of the site, by the picker that saved it: `SiteTime::value($value, true)` keeps the day.
 - Equal values of a sort are ordered by id, otherwise paging repeats and loses elements. Records of one date are ordered by their priority first.
 - Attribute names of HTML come in lower case: compare codes from them without case.
 - Origins (`content_element:90`, or only the kind when the number reveals something) become `data-sx-item`. The attributes
