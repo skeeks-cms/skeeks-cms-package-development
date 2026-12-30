@@ -232,6 +232,8 @@ Verified 2026-12-25 (`src/folder/antigravity.mjs`, `tests/fake-antigravity.mjs`,
 
 For Codex in the project sandbox, the per-launch gateway sends a signed request for each model call. The shared gateway's `responses` provider accepts POST /responses or /v1/responses. Read terminal response.usage once per call, subtract cached input once and keep reasoning inside output. Do not add CLI totals to these ledger rows. The gateway test tests/codex-responses.mjs uses the real CLI and a synthetic supplier. It does not establish entitlement to use a ChatGPT plan.
 
+For a personal Codex plan the project node uses gateway auth with personalPlan enabled, an owner restriction, a separate local session home and no login files. A signed POST to /models supplies model_catalog_json for the installed CLI. Each /responses call needs a fresh request ID and the same signed personal scope. Only the gateway-side helper talks to the official login manager. One active account directory per profile, shared by every consumer of that login. Renew on demand, coalesce renewals and never replay inference automatically after HTTP 401. Keep secrets out of the profile registry. See gateway tests/codex-plan.mjs and runner tests/codex-plan-real.mjs.
+
 ## Official programs on the gateway host (verified 2026-12-30)
 
 With folder auth `remote`, Codex and Antigravity run on the gateway host with an empty read-only local workspace. The original run's MCP dispatcher handles service tools and, by default, project commands via `shell_run`. Never send provider login files, the bridge key or an MCP bearer across this boundary. Tool results can contain file contents. A session on the gateway is separate from the project and has its own lifecycle.
