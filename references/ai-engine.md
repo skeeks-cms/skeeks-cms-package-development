@@ -71,6 +71,39 @@ never mixes with units or `UsageLimits`. Contract: `agentFinish.limits` [{window
 - A warning about a level (money below a threshold) is told when the level gets worse and forgotten only above the threshold, not on every check.
 - The backend list action shows no session flash: a button of a block on it says its result in the block.
 
+### What clients work on (cms-ai-service 1.33.0, skeeks-ai-runner 1.25.0)
+
+A subscription is the studio's own: other people's orders go by a key. `cmsAi.client.engines` names the connections of clients and stands above the models.
+
+- Choosing a model is not the only way a run gets an engine: a chat keeps its own, a confirmation and a message added on the way go on with it, a queued run
+  was written earlier, a special work (`RunWork::engine`) brings one from the settings. So the list is asked in `ChatApi::createRun` (the last word) and before
+  every hand-over in `RunJobHandler`, not only where models are offered. In `followUp` it is said in the chat, never thrown: that is the transaction that saves an answer.
+- A supplier may take a picture for a model without sight and put a line in its place, without an error; the model then describes what it has not seen. The service
+  sends a chat with the person's picture to the seeing model of the same engine (`pictures` of the row, `ClientModels::forFiles`), and all later orders of the chat too.
+  The executor tells such a model so and takes pictures out of tool results (`src/folder/sight.mjs`): screenshots never reach the service's choice.
+- One generator of the executor draws for every engine; the built-in means of the engines are off (Codex `image_generation = false`, `agy` by the hook, Claude Code has
+  none). What a run of a client may draw is told at its start (`ClientPictures` → `agentStart.pictures {left, why}`): the least of his units, his day, the day of all
+  clients and the share of the studio's connection left to them. An order is taken with any balance above zero, so without it a picture made a debt.
+- The limit of a day in money (`ClientSpend`) counts what is spent and an estimate for every run still working, and is asked before a newcomer's gift is made. A
+  balance check closes nothing by itself; for clients «the supplier takes no requests» refuses an order before it is written.
+- An answer holds 20 000 characters on both sides (`src/executor/answer.mjs`, `RunBridge::ANSWER`; the column is `text`, 65 535 bytes). Raise the service first:
+  an older one cuts the end of a longer answer, where the lines of the program stand. A longer text ends at a word and says it is not whole.
+- Numbers of a service come from one place (`ClientTariff`, cms-ai-service 1.34.0): its own in `cms_ai_account`, else of its tariff (`cmsAi.units.tariffs`, keys `parallel`,
+  `pictures`), else the usual one. A service that is over or off has the usual one. All people of a company share them.
+- Whose turn it is among clients — `ClientQueue`, asked before every hand-over. `cmsAi.client.parallel` is less than the executor's `runs.maxConcurrent` and than the
+  `maxConcurrent` of this service there (two settings, raise both): the difference is the studio's place. One service never takes all places, so with two places a
+  tariff of 3 or 7 still leads one run: a number on a price page needs places at the executor.
+- A picture is taken before it is drawn and given back when it has not come out (`agentPicture {take|back}` with a token, table `cms_ai_picture`): a count at the end of
+  a run let two runs draw above the limit. The service goes out before the executor.
+- The place of a service (`storage`, megabytes; cms-ai-service 1.35.0, skeeks-ai-runner 1.27.0) is counted by the executor, which writes the files; whose the projects are only
+  the service knows. So it names the space before EVERY write (`ClientStorage::name`, `PUT /spaces/<service>`) and at the start of a run (`agentStart.space`): a new way to add a
+  file of a client must call it. The history of Git and the trash are kept apart from «taken»: what a person deletes is free at once. A draft of a chat is a copy of the project's
+  files and takes place of its own.
+- A chat is seen and deleted by its author alone. The one exception (`ClientLeft`, cms-ai-service 1.37.0): chats of a person without access to a company's service may be deleted, never
+  read, by whoever has full access to it; access and the number shown are asked again under the lock. `ChatApi::erase` checks no owner: only a caller that has may use it.
+- Chats and files of a service whose term is over (`ClientCleanup`) are off until `cmsAi.client.cleanup` has both `delete` and `since`. Whatever keeps data of a client by a project
+  or a chat must be removed there too (`erase`) or by `RunWork::forget`.
+
 The executor's test engine (`test`, `test-<profile>`) is never a profile of an installation by being listed in
 `cmsAi.engines`: `AiAccess::engineKeys` drops it unless `cmsAi.testEngine === true` (a stand set up for checks), so no
 right, no window and no order can reach it by default (verified 2026-12-21, `chat-api-stand`).

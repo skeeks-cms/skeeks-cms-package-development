@@ -369,6 +369,11 @@ Read the relevant reference completely before acting:
   bridge key, a run as service and number, folders per service, shared engines
   and a per-service share of runs), read
   [references/ai-executor-services.md](references/ai-executor-services.md).
+- For several executors of one SkeekS AI service (where a client's service lives,
+  a key per server, a silent server that holds nobody, a queue per server,
+  pictures drawn by the machine that has the subscription, the shared gateway of
+  models with passes of runs and its ledger), read
+  [references/ai-servers.md](references/ai-servers.md).
 - For the life cycle of SkeekS AI working folders (deleted chats and the project
   trash with a term, nothing removed for good by a request, journal-first moves
   settled after a crash, chats «without files», deleted or disabled sites,
@@ -501,6 +506,9 @@ Executable source remains the final source of truth.
 
 For SQL conditions in per-model permission checks, follow
 [model-access-queries.md](references/model-access-queries.md).
+
+For grouped SQL queries that must work both on MariaDB and on MySQL 8
+(`ONLY_FULL_GROUP_BY`), read [sql-group-by.md](references/sql-group-by.md).
 
 For task status transitions, timer side effects, the start of a task
 (fixed or planned, TaskPlanner), reminders, tasks made automatically by a
