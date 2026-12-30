@@ -32,14 +32,43 @@ offers. A new field of the set must be added to the full-set check of the test.
 `Money::__toString()` converts the object itself to the site currency. Compare amounts
 before printing and print a clone when the original is needed later.
 
-## No storage of ready cards
+## Storing a ready card
 
-Do not keep a rendered card, price, stock, button or mark in a shared cache, a static
-field or between visitors, even for a minute. The price depends on the login, roles,
-price types, coupon of the draft order, currency, stores and site settings.
-`ProductWidgetCache` turns off both widget caches of product blocks for this reason; a
-block on another widget or `beginCache` follows the same rule. Prices and stock also
-change without ActiveRecord events (GPD receiver, automatic prices, store actions).
+The price depends on the login, roles, price types, coupon of the draft order,
+currency, stores and site settings, and prices and stock change without ActiveRecord
+events (GPD receiver, automatic prices, store actions). So a rendered card, price,
+stock or button is never kept by time or tags alone, in a shared cache, a static field
+or between visitors. `ProductWidgetCache` turns off both widget caches of product
+blocks for this reason; a block on another widget or `beginCache` follows the same rule.
+
+The one allowed storage is a product block of `skeeks/cms-site-blocks`
+(`blocks\ProductSource` as a `SignedSource`, see [site-blocks.md](site-blocks.md)). It
+rests on two answers, and without either the block is shown and not stored:
+
+- **Whose prices** — `blocks\PriceSet`: price types and discounts of the visitor from the
+  same methods the calculation uses, stores, catalogue settings. There is no set for a
+  coupon in the cart, a project's own calculation (`helpers\PriceCalculation::isStandard()`)
+  or access per record. Finding it creates no buyer, cart or order.
+- **What the card is made of** — `blocks\ProductSignature`: the content, not a change
+  date, of everything the card reads. A new thing that changes a card goes into the
+  signature together with the change; a discount condition by a field the signature does
+  not know, and an 18+ product, are not stored. What the calculation takes from memory
+  (discounts, price types, settings) is signed from the same objects.
+
+## Products in blocks of a site
+
+`<sx-block type="product">` gives a template the set of `getVisitorData()`, photos,
+brand, collection and properties. No price rule lives in the source or in a template.
+
+- `{% cart_button item %}`, `{% favorite_button item %}`, `{% compare_button item %}` are
+  the only working buttons. They are drawn at every show from the current decision
+  (`getAction()`) and marks (`getVisitorMarks()`), from the storage too. When the product
+  cannot be put into the cart, the same tag is a link to its page.
+- `assets/classes/ProductButtons.js` sends the ordinary `sx.Shop` requests, so counters,
+  the sliding cart and analytics work by themselves, and repaints a mark by the answer
+  at every button of the product, standard cards included.
+- A refused addition shows the reason once (`Shop.js`) and fires `addRefused` instead of
+  `addProduct`; a theme that opened its cart in advance closes it on this event.
 
 ## Group loading
 
@@ -52,7 +81,8 @@ nested query, equal prices are resolved by the database.
 
 ## Checks
 
-- `cms-shop/tests/product-card.php`, `tests/product-card-relations.php`
+- `cms-shop/tests/product-card.php`, `tests/product-card-relations.php`,
+  `tests/product-purchase.php` (`PRODUCT_PURCHASE_TEST=local`)
   (`PRODUCT_CARD_TEST=local`, stand database, transaction with rollback);
 - `theme-unify-shop/tests/product-list-item.php [path to cms-shop]`: no shop rules in
   the template, lists and comparison load the data together;

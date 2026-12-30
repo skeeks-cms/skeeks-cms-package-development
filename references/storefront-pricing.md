@@ -35,14 +35,31 @@ alone does not permit showing it publicly. The total test covers both
 visibility states; with a hidden price the block emits no HTML or JS.
 
 At storefront order confirmation, cms-shop validates the saved basket in
-the checkout transaction before delivery and order creation. Availability
-uses the current site, publication window, stock visibility setting and
-offer parent. The active order supplies the buyer's price and discounts.
+the checkout transaction before delivery and order creation, by the purchase
+rule below. The active order supplies the buyer's price and discounts.
 An unavailable line blocks confirmation. Changed line prices are saved
 with recalculated totals and presented for review. Keep this check out of
 ordinary total recalculation and mini-cart rendering. The isolated
 checkout-contacts.php test covers stale prices, repeat submission and
 withdrawn items through the checkout action.
+
+## One purchase rule
+
+`helpers\ProductPurchase` answers add-product, add-products, buy-one-click and
+checkout. It owns only the visibility filter (site, active, published, active
+offer parent) and the refusal text for the buyer; the decision is
+`ProductCard::getAction()`, the same as the button of a card. Add a new sale
+condition to `getAction()`, not to `CartController`.
+
+- A set is added whole or not at all, checked before the first write.
+- One click is a request with a phone, so it accepts a product without a price
+  even when its cart button is forbidden.
+- Changing and removing a line that is already in the cart is not checked.
+- Checkout passes the stock-listing filter OR the button rule; a zero price
+  passes only when the button allows it, a negative one never.
+- The product page of `theme-unify-shop` asks `getAction()` for a product and
+  for the chosen offer too: a product the cart would refuse for its price gets
+  the request form.
 
 A price outside the storefront (feeds, external checkouts) and orders placed
 by an external checkout: [external-checkouts.md](external-checkouts.md).

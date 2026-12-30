@@ -507,11 +507,13 @@ For task status transitions, timer side effects, the start of a task
 package event, task comments/results and API integration, read
 [task-workflow.md](references/task-workflow.md).
 
-For discounted storefront prices and totals for selected quantities, read
+For discounted storefront prices, totals for selected quantities and the one rule of
+whether a product can be bought (cart, one click, checkout), read
 [storefront-pricing.md](references/storefront-pricing.md).
 
 For a product card in a list, slider, comparison or block (price, discount, stock,
-button, ready set for a custom template, why it is never cached), read
+button, ready set for a custom template, product blocks and their buttons, when a
+ready card may be stored), read
 [storefront-product-card.md](references/storefront-product-card.md).
 
 For storefront profiling, HTML compression and product-list query batching, read

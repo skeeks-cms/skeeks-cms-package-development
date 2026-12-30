@@ -44,7 +44,7 @@ Register the class name only, the package does not depend on `cms-site-blocks`:
 | `params()` | `Param` by name; `filter-*` is a family. An unknown or malformed parameter is an error of the block |
 | `type($params, $context)` | fields of one element as `template\Type`, with titles; what is not described never reaches a template |
 | `load($params, $context)` | `ItemList` of arrays: no models, no objects. The number of queries does not depend on the number of elements |
-| `cache($params, $context)` | `CacheRule` with tags and a variant, or `null` when the data depend on the visitor (prices, favorites) |
+| `cache($params, $context)` | `CacheRule` with tags and a variant, or `null` when the look cannot be told exactly; what differs between visitors goes into the variant |
 | `placeScopes($params, $context)` | conditions of places from narrow to wide |
 
 - The source itself limits the site, publication and access. `ids`, `section` and filters only narrow that.
@@ -61,6 +61,25 @@ Register the class name only, the package does not depend on `cms-site-blocks`:
 - Attribute names of HTML come in lower case: compare codes from them without case.
 - Origins (`content_element:90`, or only the kind when the number reveals something) become `data-sx-item`. The attributes
   `data-sx-block`, `data-sx-list`, `data-sx-item` are set by the platform only and removed from everything an author writes.
+
+### Data that change past the models
+
+A source whose records are changed by an exchange or direct SQL (products) implements `source\SignedSource`. Next to the ready block lie the ids of its
+records and a signature of everything their look depends on; every show compares the signature and nothing else, a difference rebuilds the block at once.
+
+- `signature()` holds the content, not a change date, and exactly what `loadIds()` will read: data taken from memory are signed from the same objects.
+- The block is built on one snapshot of the database (`cache\Snapshot`, REPEATABLE READ): `cache()` again, `visible()` or `ids()`, `signature()`, `loadIds()`.
+  Comparing the signature before and after a build does not replace it: a value that left and returned meanwhile would leave a wrong card under a right
+  signature. `prepare()` runs before the snapshot and creates what the build would create; nothing is written inside, to the database or a shared cache.
+- An open transaction of someone else, a preview of drafts or `null` from `cache()` / `signature()` (`return $context->live('the reason')`) — the block is
+  shown and not stored. The reason is in the log and in the answer of `cms_view_preview`.
+- `visible()` tells which stored records still fit. A record added past the models appears within `SiteBlocks::$listDuration` (5 minutes).
+
+### Working elements in a card
+
+`source\ElementSource` gives tags of a template (`ElementTag`), such as a cart button. The built block keeps an `ElementPlace` there, never HTML; `fill()` draws
+all elements of a block at every show, from the storage too. So everything personal is decided in `fill()`, and `ElementTag::FIELDS` lists only what may be stored.
+`data-sx-element` is set by the platform and removed from the text of authors. A cover over a card (18+) goes to `ItemList::$covers`.
 
 ### Ready HTML instead of records
 
