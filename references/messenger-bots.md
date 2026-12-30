@@ -17,7 +17,8 @@ A messenger driver package (`cms-communication-telegram`, `-max`) extends
   edits, `callback_id`, `chat_id` + `timestamp` for a start);
 - `parseUpdate(array)` → `bot\BotEvent[]` in the common form (ids are strings);
 - `send(BotOutgoing)` → the message id; one message (a text part within
-  `textLimit()`, or one file);
+  `textLimit()`, or one file with a text within `captionLimit()`; its default
+  0 means the driver never gets both, so a text cannot be lost);
 - `downloadFile()`, `setWebhook()/getWebhook()/deleteWebhook()`, `poll()`,
   `chatInterval()`, `webhookSecretHeader()`, `getMe()`;
 - optional capabilities have a refusing default in `MessengerDriver`, so a
@@ -232,10 +233,16 @@ Verified with `cms-communication` `tests/chat-mcp-stand.php` through
   otherwise a chat message reads as "a letter of a mailbox you cannot open".
 - A reply is checked, then sent: the check returns exactly what the client
   gets (the bot's signature line included) and a token of user, chat,
-  answered message and text; the send recomputes it, needs a new
+  answered message, text, files (id and content hash) and whether it is
+  signed; the send recomputes it, needs a new
   idempotency key (the shared `cms_comm_api_send` table, so a status tool
   must tell a chat send from a letter) and `confirm=true`. The AI mark is
   written by the server from the OAuth client.
+- `sign=false` sends from the bot itself (a post of a channel) with the same
+  rights, limit and confirmation; the message keeps `sent_by_user_id`, so the
+  CRM always knows the sender.
+- Files are ids of the caller's own `cms_storage_file_upload` uploads
+  (`services\AiChatFiles`), typed by content; the message stores its own copy.
 - Grant model: preparing (`write`) never implies sending; sending to a
   messenger reuses the existing client-messaging scope instead of a new one,
   because a new scope means a `cms-mcp` release and re-authorizing clients.
