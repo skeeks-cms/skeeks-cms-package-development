@@ -228,6 +228,10 @@ Verified 2026-12-25 (`src/folder/antigravity.mjs`, `tests/fake-antigravity.mjs`,
 - A program's own web tool that no permission rule names is refused by its hook; where a failing hook lets the call
   through, the hook is a single `echo` of the decision, and the double runs it through the shell to prove it.
 
+## Responses API (verified 2026-12-30)
+
+For Codex in the project sandbox, the per-launch gateway sends a signed request for each model call. The shared gateway's `responses` provider accepts POST /responses or /v1/responses. Read terminal response.usage once per call, subtract cached input once and keep reasoning inside output. Do not add CLI totals to these ledger rows. The gateway test tests/codex-responses.mjs uses the real CLI and a synthetic supplier. It does not establish entitlement to use a ChatGPT plan.
+
 ## Official programs on the gateway host (verified 2026-12-30)
 
 With folder auth `remote`, Codex and Antigravity run on the gateway host with an empty read-only local workspace. The original run's MCP dispatcher handles service tools and, by default, project commands via `shell_run`. Never send provider login files, the bridge key or an MCP bearer across this boundary. Tool results can contain file contents. A session on the gateway is separate from the project and has its own lifecycle.
