@@ -130,6 +130,23 @@ so it may implement its interface without a Composer requirement.
 - **A part of the header is drawn at every show.** In the stored header there is only its place, so what differs between visitors never enters the shared cache. A show creates
   nothing: no buyer, no order, no session. A failure of a part leaves the header in place and names the reason in the log.
 
+### Own cards in lists of the theme: place `list`
+
+A template made for a block may draw the cards of lists that the theme builds itself. The list decides which records to show, their order, grid, filter and
+loading of the next page; the template gives only its part `item`, with its CSS and fragments.
+
+- The place is `list.<source>`: `product`, `brand`, `collection`, `section`. A section of the catalog may have its own card, `brand` may not.
+- A source implements `source\RecordSource`: `loadRecords()` gets the records of the theme and returns **all** of them in the same order, without its own
+  selection. A missing record means `null` for the whole list: two kinds of cards are never mixed.
+- `source\ListPlaces` tells where the card will not appear (`listWarnings()`) and which pages show it (`listPages()`). It belongs to the package whose theme
+  draws the lists. For `section`, a source of the block package, the class is named in `params['siteBlocks']['sectionLists']`.
+- A source without a signature reads the records again: those of the theme were read before the cache tags. A card with a number that is valid for a time
+  lives no longer than the number (`ItemList::$until`, `SourceContext::expire()`).
+- A new list of the theme asks `skeeks\cms\shop\helpers\ListCards::of($source, $models, $cardFile)`; `null` means the standard card.
+  `$cardFile` is the standard card file: when a project replaces it, the project file wins.
+- **Ask `ListCards::has()` before `beginCache()`.** Ready HTML of the theme knows nothing about templates: an own card inside it would stay after the template
+  has changed and would lose its styles. `has()` is not a promise: when `of()` returns `null`, draw the standard cached HTML.
+
 ## A page made of sections
 
 Verified 2026-12-27 on a disposable stand (step Ш2-3б; unreleased). View `site-sections` of a section's page, tables `cms_site_section`,
@@ -300,3 +317,11 @@ kept in `View::$params`, because a page area without blocks creates no component
 `Tree::getUrl()` loads `redirectTree` lazily and recurses forever when redirects form a circle. A list resolves both in batch and with a
 limit (`ContentSource::urls()`, `source\Sections::urls()`). The URL rules remember the models they were asked about, so a partial
 `select()` always includes `code`, `dir`, `level`, `cms_site_id`, `redirect`, `redirect_tree_id`.
+
+## Tests of the package on the stand
+
+- An intentional fault counts only when the named test passes alone on the untouched code; `tests/stand/mutate.php` checks it first. A test that needs the
+  previous ones runs after them (`SX_UNTIL`), and the named test itself has to fail. Write new tests independent, the common start is `$GLOBALS['sxBefore']`.
+- Directories of the shop are common to the whole database. A test that changes them does it in an unfinished transaction, otherwise the tests running
+  beside it see the change.
+- The database of the stand is in memory. `tests/stand/clean.php` removes the sites left by tests and compares the records of the stand before and after.
