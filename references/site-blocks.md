@@ -110,6 +110,26 @@ same parameter. There are no templates, fields, `min-items` and places.
 - An outside service is loaded when the visitor scrolls to it; without it the list stays and no empty box is left. On quick sites it is off (`params['siteBlocks']['maps']`).
 - Ready templates are in `examples/` of the package; a saved copy belongs to the site and is never updated.
 
+### Fields, links and parts of another package
+
+`skeeks/cms-site-blocks` knows nothing about a shop. Besides whole sources a package may add three smaller things; each class is loaded only by the block package,
+so it may implement its interface without a Composer requirement.
+
+| Setting in `params['siteBlocks']` | Interface | What appears |
+|---|---|---|
+| `fields.section.<name>` | `source\FieldSource` | a field of a section: `item.products_count` in `section`, `menu`, the section of a record |
+| `links.<class of the property kind>` | `source\LinkSource` | a property that refers to records of the package: `item.props.brands[].name`, `filter-brands` |
+| `parts.<name>` | `page\PartSource` | a ready part of the own header and footer: `{% part "cart" %}` |
+
+- **A link field** works like the core ones: the same limits, one load for the whole block, `current` and `same`. `rows()` returns only what a visitor may see: a switched off
+  or deleted record is an empty value and is skipped in a list. `current()` names the record whose page is open; without it all such pages share one block.
+- **Data changed past the models in a source without a signature**: name a mark of the data by `SourceContext::vary()`; it becomes a part of `CacheRule::$variant`. The rule is
+  asked at every show, so the query behind the mark reads only the records the field really holds, never the whole directory. Ask the rule by `SourceContext::ruleOf()`,
+  a direct `cache()` loses the marks.
+- **Data valid for a time** (a number counted beforehand): `SourceContext::expire($until)`; the ready block does not live longer.
+- **A part of the header is drawn at every show.** In the stored header there is only its place, so what differs between visitors never enters the shared cache. A show creates
+  nothing: no buyer, no order, no session. A failure of a part leaves the header in place and names the reason in the log.
+
 ## A page made of sections
 
 Verified 2026-12-27 on a disposable stand (step Ш2-3б; unreleased). View `site-sections` of a section's page, tables `cms_site_section`,

@@ -70,6 +70,24 @@ brand, collection and properties. No price rule lives in the source or in a temp
 - A refused addition shows the reason once (`Shop.js`) and fires `addRefused` instead of
   `addProduct`; a theme that opened its cart in advance closes it on this event.
 
+### Brands, collections, numbers
+
+- Directories of a shop are common for all sites of an installation. `ShownProducts` is the only place that says which products a site shows now; a brand, a collection and
+  every number go through it. The exception is a property «Бренд» or «Коллекция» filled by an editor: a dealer may name a brand without products here.
+- Numbers are counted beforehand (`ProductCounts`), refreshed after 8 minutes and never older than 10. Counting on a show of a page is allowed only when nothing is stored.
+  Everything else (name, picture, switching off, order) is compared at every show.
+- The page of all brands of the theme counts differently: switched off products and variants too.
+
+### Cart, favorites and comparison in the own header
+
+- `HeaderParts` finds the buyer by `findShopUser()` and the order only when `shop_order_id` is set.
+- One script, `HeaderParts.js`, updates every `[data-sx-part]` on the page by the events of `sx.Shop`; the standard header keeps its own scripts.
+- An answer of the cart must carry the present sum: adding and removing recalculate the order on the spot, a quantity, a coupon and clearing answer by
+  `CartController::recalculatedOrder()`.
+- A site may have its own header, so the standard one is not shown. A view that needs an icon font or a script registers it itself (`helpers\CompareIcon` of the shop theme),
+  at the end of the body, so pages with the standard header do not change.
+- `ShopOrder::jsonSerialize()` goes to every page of a buyer. Load relations of the items together there and do not ask a relation whose key is empty: Yii queries it anyway.
+
 ## Group loading
 
 A new per-card read belongs in `ProductCardRelations`: one query per list, into the

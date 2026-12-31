@@ -52,6 +52,27 @@ The package's `AGENTS.md` owns the tool contract.
   property name, wherever code must find phones of arbitrary fields
   ([public-form-protection.md](public-form-protection.md)).
 
+## A kind of property from another package
+
+Register the handler in `components.cms.relatedHandlers`. `cms-shop` adds «Бренд» and «Коллекция» (`properties\ReferencePropertyType`).
+
+- **Give the kind its own letter** (`PropertyType::$code`, one character). Catalog filters, administration, imports and the exchange decide by the letter whose number the value is:
+  a brand under `E`, `T` or `L` would be taken for a record, a section or an option. With another letter `value_element_id` and `value_enum_id` stay empty, foreign keys watch them.
+- A list keeps its order by the ids of the rows: sort by the key in `initValue()`, return a list.
+- Yii binds a closure validator to the model: `$this` inside `addRules()` is not the handler, and a static closure cannot be bound.
+- A deleted record that already stands in the property must not stop saving the owner: a form and an import save all properties together.
+- `getAsHtml()` escapes a name: the grid of the administration prints it raw.
+- The package is removed and the property stays: the core reads it as a text, the first value only.
+
+Optional methods of the handler for the API (`cms-mcp` 1.0.38), without an interface, because the handler is loaded without that package too:
+`fromApi($value)` reads a value and throws `UserException` with the reason, `getApiHint(): string` says what to pass; it is answered as `value_hint`.
+
+## Required properties in the API
+
+Records and sections (`cms-mcp`, `RecordProperties`): a new one is refused without them by one answer with codes, names and hints; an update answers only for the passed properties,
+so an old record is not locked by another empty one; clearing a required one is refused. The check runs before the owner is saved, and `*_validate` says the same. Products are
+written by `saveProperties()` as before: without `properties` a new required one does not stop an exchange, with them all required ones are checked.
+
 ## Enum values
 
 - `cms_content_property_enum` rows belong to a list property only.
