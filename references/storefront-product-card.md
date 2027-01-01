@@ -88,6 +88,15 @@ brand, collection and properties. No price rule lives in the source or in a temp
   at the end of the body, so pages with the standard header do not change.
 - `ShopOrder::jsonSerialize()` goes to every page of a buyer. Load relations of the items together there and do not ask a relation whose key is empty: Yii queries it anyway.
 
+## One set, one price, one order
+
+- **Which products are shown** is decided by `blocks\ShownProducts::query()` and the rules of the shop inside it. A section, a brand, a collection, search, blocks and
+  every number next to them use it: a second rule makes the number differ from the list.
+- **The price** of a card is `getVisitorData()`, of a list ("from") `helpers\ListSummary`. A source, a view or a template has no formula of its own.
+- **The order** ends with the number of the record. Without it the loading of next pages repeats and loses products that share a price or a date.
+- **Discounts by roles**: `ProductPriceHelper::getUserShopDiscounts()`. A role from `defaultRoles` without a rule is allowed to everyone, so the access manager, which reads
+  all its tables, is not asked about it. Do not turn on `enableCaching` of the manager instead: a revoked right would work until the cache is flushed.
+
 ## Group loading
 
 A new per-card read belongs in `ProductCardRelations`: one query per list, into the
@@ -96,6 +105,9 @@ queries must be the same for 1, 20 and 40 products of every kind: simple, with
 offers, an offer, bound to a main product, with labels, with a conditional discount.
 The cheapest offer has one condition, `CheapestOffers::query()`; do not simplify its
 nested query, equal prices are resolved by the database.
+One list property of a product in a card (a label) is read by
+`ShopCmsContentElement::getCardEnum()`: it does not load the descriptions of all
+properties for the sake of one.
 
 ## Checks
 

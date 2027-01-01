@@ -147,6 +147,50 @@ loading of the next page; the template gives only its part `item`, with its CSS 
 - **Ask `ListCards::has()` before `beginCache()`.** Ready HTML of the theme knows nothing about templates: an own card inside it would stay after the template
   has changed and would lose its styles. `has()` is not a promise: when `of()` returns `null`, draw the standard cached HTML.
 
+### An own page of a record: place `page`
+
+A template with `purpose: page` draws the page of a record between the header and the footer. Records of a package (brands, collections) get it through
+`source\PageSource`, named in `params['siteBlocks']['pageSources'][<source code>]`. The source code is the same as the one of the blocks.
+
+- The controller of the package decides everything about the address first: whether the record is active, redirects, the counter, title and description. Only then it
+  asks `SiteBlocks::sourcePage($source, $record)`; `null` means the standard view. Without the block package, without a template and after any failure the
+  answer is `null`, so a visitor never sees a broken page.
+- A template of one record beats the common one. When it is broken or withdrawn the visitor sees the **standard** page, not the common template.
+- `page\OpenedPage` is one page being shown: `head()` changes breadcrumbs, title and robots and is undone when the template fails; `themeParts()` are parts made by
+  the theme (`catalog`): they are built before the rest, inserted as they are and do not count in the limits of a template.
+- **One owner of the rules of the page.** Breadcrumbs, title, `noindex`, structured data and the catalog live in a helper of the theme that both the standard view and
+  an own page call. A second copy drifts, and search engines are told different things.
+- Fields that only a page has are data in `item` (`pageItem()`), not ready HTML, and are counted only when the template names them. `$isShown = false` is a preview:
+  nothing may be created or saved.
+- `openedRecord()` is asked on every page with blocks: no queries in it.
+
+### What `current` means
+
+`PageSource::currentId($source, $record)` tells which record of another source is "current" on this page: the brand of an open collection, for example.
+
+- `null`: there is no such relation at all; the block is refused before publishing.
+- `0`: the relation exists, but this record has none, or it is switched off; the list is empty and the block disappears with its heading.
+- The value goes on as an `int`. A source must tell it from a code made of digits: a brand may have the code `2024`.
+
+### A second request for a part of the page
+
+Lists of the theme load filters and next pages by a second request to the same address (`PjaxLazyLoad`). On an own page:
+
+- answer it with the catalog alone, before the template and its blocks are built, and recognise it by a container that only an own page has;
+- recognise both ways: the header `X-Pjax-Container` and the parameter `_pjax` of the address, because the loading after filters comes without the header;
+- count widgets of the catalog from a fixed number: scripts find each other by widget ids, and the second request has none of the widgets that stood above.
+
+### Portions of a list: "Show more"
+
+- A source with portions implements `source\PagedSource`: `ids()` gives all numbers in order, `loadIds()` the records of one portion. `SignedSource` already is one.
+  The order must be unambiguous: with equal values the number of the record decides.
+- **An open endpoint accepts only what the site has signed.** The key signs the attributes of the tag, the open page and the versions of the template. Nothing about
+  the visitor is in it: price, stock and access are decided again at every request. Never take parameters of a block from the browser.
+- Numbers sent by the browser may only exclude records that are in the list of this very visitor. A portion is "the first ones not shown yet"; an offset loses and
+  repeats records when the list changes.
+- The button is drawn at every show and is not kept in the ready block: the key would expire earlier than the cache.
+- Two sites on common code must not accept the signatures of each other: what belongs to the site only is a part of the secret.
+
 ## A page made of sections
 
 Verified 2026-12-27 on a disposable stand (step Ш2-3б; unreleased). View `site-sections` of a section's page, tables `cms_site_section`,
@@ -325,3 +369,8 @@ limit (`ContentSource::urls()`, `source\Sections::urls()`). The URL rules rememb
 - Directories of the shop are common to the whole database. A test that changes them does it in an unfinished transaction, otherwise the tests running
   beside it see the change.
 - The database of the stand is in memory. `tests/stand/clean.php` removes the sites left by tests and compares the records of the stand before and after.
+- Compare whole pages with the previous release byte by byte, one kind of device at a time and with an empty cache: fragments kept by the theme remember the format of
+  images (`webp` or `jpg`) of the first visitor.
+- A faster calculation of prices or access is accepted only after comparing it with the previous one on all combinations of roles, rules and default roles, and with
+  answers named in advance: a comparison alone does not see a common mistake.
+- Measure speed on mains power only, in pairs, with the order of the two sides alternating; give the quarters, not only the median.
