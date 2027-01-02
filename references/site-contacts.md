@@ -11,3 +11,9 @@ Verified 2026-12-28 on a disposable stand on what became `skeeks/cms` 6.4.9.114,
 - Contacts of one address (`cms_site_address_phone`, `cms_site_address_email`) have no switch: they go together with the address.
 - `latitude` and `longitude` of an address are both set or both NULL, a half is a validation error. Draw a map only when at least one shown address has a point.
 - Saving a contact drops the cache of blocks and of the assembled header by the tag of the table; a query past the model does not.
+
+## Working hours through the API
+
+`work_time` of the site, an address and a store has one form, the one the administration keeps and the theme and blocks read:
+`[{"day":[1,2,3,4,5],"startHour":9,"startMinutes":0,"endHour":19,"endMinutes":0}]`. `skeeks/cms-mcp` checks it in one place (`services\WorkTime`) for every record
+and refuses the rest with an example; the same list as a JSON string is accepted. A free-form field saved "successfully" and shown nowhere is worse than a refusal.

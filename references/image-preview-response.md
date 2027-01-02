@@ -30,3 +30,11 @@ unsupported source formats deliberately return the original URL. The Unify
 left-news item reserves 60x60 pixels with object-fit: cover even for that fallback.
 After a template change, invalidate the relevant widget TagDependency using the
 real web cache configuration; console and web FileCache paths can differ.
+
+## Requests for one preview come together
+
+The first visitors ask for the same picture at once. The controller makes it under a random name in the same folder and puts it in its place by `rename()`:
+a reader never gets a half of it, and after a full disk no damaged file stays to be served later. The temporary file is removed in `finally`.
+
+Making the folders and the link tolerates a neighbour that did it first: after an error look whether the thing is there (`clearstatcache()`), and only then go on.
+Any other error is thrown, as before. `tests/image-preview-race.php` runs real simultaneous requests.

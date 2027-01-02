@@ -34,6 +34,10 @@ silently opens the first unfiltered page. Declaration happens in two ways:
 
 Verified on `skeeks/cms-ceramic3d` «Готовые проекты» (`?room=`, `?page=`).
 
+A part of the page that comes by a second request (filters by `PjaxLazyLoad`) declares its params too late: the first request has already redirected a visitor who opened
+an address with a filter. Whoever builds the first answer declares them: `CollectionPage::catalog()` of `theme-unify-shop` names `f` itself. Check by opening the
+address directly, not by clicking the filter.
+
 ## Empty listings
 
 The listing itself decides emptiness: `theme-unify-shop`

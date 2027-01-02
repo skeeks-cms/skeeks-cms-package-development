@@ -273,6 +273,10 @@ meant for are checked together, as they will be after the set (`SiteBlocks::with
   schema does not name it refuses. Your own tool that honours drafts names `change_set_id` in its schema; otherwise do nothing.
 - A tool of `cms-mcp` gets drafts through `params['cmsMcp']['changeSets']` (`tools\ChangeSetsInterface`), without a dependency.
 - Whatever a published set can bring back is kept from the limits of the history by `siteRevisions.keepers`.
+- What a set does not hold is said before publishing, in `not_in_set`: contacts, logo, hours, forms, stores and settings of a shop, texts of brands and collections,
+  `font_css`, files, new sections. A new kind of a thing changes this list too.
+- A new section is created with `publish=false` and switched on after the set is published. A returned set is not published again: editions already saved go into a new
+  one by `add_view`.
 
 ## A page with drafts
 
@@ -374,3 +378,7 @@ limit (`ContentSource::urls()`, `source\Sections::urls()`). The URL rules rememb
 - A faster calculation of prices or access is accepted only after comparing it with the previous one on all combinations of roles, rules and default roles, and with
   answers named in advance: a comparison alone does not see a common mistake.
 - Measure speed on mains power only, in pairs, with the order of the two sides alternating; give the quarters, not only the median.
+- A fault is noticed only by the named failure. A timeout, a broken file or a lock of a neighbour is «did not take place»: run it again, alone. In a browser keep a control
+  run without a fault beside them: when the page does not open at all, every fault looks noticed.
+- Ready behaviour and the order of work (`examples`, `docs/shop-by-api.md`) are answers of the API. Tests publish the examples unchanged and check every tool and parameter
+  the text names against the real schemas (`ready.published`, `ready.guide`).

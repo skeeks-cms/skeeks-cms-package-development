@@ -96,6 +96,16 @@ brand, collection and properties. No price rule lives in the source or in a temp
 - **The order** ends with the number of the record. Without it the loading of next pages repeats and loses products that share a price or a date.
 - **Discounts by roles**: `ProductPriceHelper::getUserShopDiscounts()`. A role from `defaultRoles` without a rule is allowed to everyone, so the access manager, which reads
   all its tables, is not asked about it. Do not turn on `enableCaching` of the manager instead: a revoked right would work until the cache is flushed.
+- **"Ours on this site"** for brands and collections is `helpers\CatalogProducts::counts()`: a brand is ours when the site shows a product of it now. The
+  directories are common and have no site of their own (a section has `cms_site_id`), so the API says «not shown here», never «foreign»: a new brand has no products yet.
+  The numbers are kept for up to ten minutes and nothing resets them. **Do not use them for the number over a listing**: after a change of stock it would not match the list
+  under it. The listing counts its own query.
+- **All numbers of a section** (products, offers, prices, ratings) are read by one pass, `helpers\SectionSummary`. A query more complex than conditions and joins
+  (DISTINCT, UNION, HAVING of its own) is counted by the previous code. Both write one cache entry for a day, so values, types and the order of keys must be the same.
+  The theme takes the number of the list from `totalOf()`, only when it has been counted in this very request, not read from the cache.
+- **Equal products go by number**, and the direction belongs to the list: ascending in the slider of the theme (`TopProductsDataProvider`), descending in blocks
+  (`ProductSource`). A shortcut for the first N must give the same order as its full query, ties included.
+- "Has a price" is written `price + 0 > 0` on purpose: without `+ 0` MariaDB 10.5 walks the prices of the whole catalog by their index. Check the plan before "simplifying".
 
 ## Group loading
 
